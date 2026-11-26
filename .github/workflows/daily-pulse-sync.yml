@@ -1,0 +1,104 @@
+name: Daily TWSE Pulse Sync & Deploy (08:00 & 18:00 TST)
+
+on:
+  schedule:
+    # 週一至週五 08:00 台灣時間 (UTC+8) = 00:00 UTC（盤前同步）
+    - cron: '0 0 * * 1-5'
+    # 週一至週五 18:00 台灣時間 (UTC+8) = 10:00 UTC（盤後同步）
+    - cron: '0 10 * * 1-5'
+  push:
+    branches: [ main ]
+    paths:
+      - 'public/index.html'
+      - 'scripts/**'
+  workflow_dispatch:
+    inputs:
+      session:
+        description: '同步時段'
+        type: choice
+        options:
+          - postmarket
+          - premarket
+        default: postmarket
+      dry_run:
+        description: 'Dry-run（不發 Telegram 通知）'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'twse-pulse-pages'
+  cancel-in-progress: false
+
+jobs:
+  sync-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      TZ: Asia/Taipei
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Determine session (premarket 08:00 vs postmarket 18:00)
+        id: session_detect
+        run: |
+          if [ -n "${{ github.event.inputs.session }}" ]; then
+            echo "session=${{ github.event.inputs.session }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "0 0 * * 1-5" ]; then
+            echo "session=premarket" >> "$GITHUB_OUTPUT"
+          else
+            HOUR=$(date +%H)
+            if [ "$HOUR" -lt 13 ]; then
+              echo "session=premarket" >> "$GITHUB_OUTPUT"
+            else
+              echo "session=postmarket" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Fetch 6 official TWSE endpoints snapshot
+        run: |
+          python3 scripts/fetch_twse_snapshot.py --session "${{ steps.session_detect.outputs.session }}"
+
+      - name: Commit updated data snapshot to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(pulse): sync TWSE snapshot (${{ steps.session_detect.outputs.session }} $(date +%Y-%m-%d))"
+            git push
+          fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload public/ to Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'public'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Send Telegram Pulse update
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        env:
+          TWSE_PULSE_URL: ${{ steps.deployment.outputs.page_url || vars.TWSE_PULSE_URL || 'https://jaykao1115.github.io/twse-pulse/' }}
+        run: |
+          python3 scripts/notify_telegram.py

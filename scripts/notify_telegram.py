@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""讀取 public/data/meta.json 並於每日盤前／盤後同步後推播 TWSE Pulse 摘要至 Telegram。"""
+
+from __future__ import annotations
+
+import json
+import os
+import ssl
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+META_PATH = PROJECT_ROOT / "public" / "data" / "meta.json"
+
+
+def build_message(meta: dict, pulse_url: str) -> str:
+    session_label = meta.get("session_label", "每日同步")
+    updated = meta.get("updated_at_taipei", "--")
+    trade_date = meta.get("trade_date", "--")
+    t86_date = meta.get("t86_date", "--")
+    taiex = meta.get("taiex", "--")
+    chg = meta.get("taiex_change", "--")
+    val_bn = meta.get("trade_value_billion_twd")
+    val_str = f"{val_bn:,.2f} 億元" if isinstance(val_bn, (int, float)) else "無法確認"
+    counts = meta.get("endpoint_counts") or {}
+    ok_eps = sum(1 for v in counts.values() if isinstance(v, int) and v > 0)
+
+    lines = [
+        f"⚡ TWSE Pulse 平台已更新（{session_label}）",
+        f"🕒 同步時間：{updated}",
+        f"📅 行情日：{trade_date}｜T86 日：{t86_date}",
+        f"📈 加權指數：{taiex}（漲跌 {chg}）｜成交金額：{val_str}",
+        f"🛰️ 官方端點狀態：{ok_eps}/6 正常（上市個股 {meta.get('stock_count', 0)} 筆）",
+    ]
+
+    top_both = meta.get("top_both_buy_5") or []
+    if top_both:
+        lines.append("\n🔥 T86 土洋合買焦點（外資>0、投信>0、合計≥500張）：")
+        for s in top_both:
+            lines.append(
+                f"• {s['code']} {s['name']}｜三大法人 +{s['total_lots']:,} 張（外資 +{s['foreign_lots']:,}／投信 +{s['trust_lots']:,}）"
+            )
+
+    if pulse_url:
+        lines.append(f"\n🔗 開啟 TWSE Pulse 儀表板：{pulse_url}")
+
+    lines.append("\n⚠️ 內容僅供研究參考，投資人應自行評估風險")
+    return "\n".join(lines)
+
+
+def main() -> int:
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    pulse_url = os.getenv("TWSE_PULSE_URL", "").strip()
+
+    if not META_PATH.exists():
+        print("找不到 public/data/meta.json，略過 Telegram 推播。")
+        return 0
+
+    meta = json.loads(META_PATH.read_text(encoding="utf-8"))
+    text = build_message(meta, pulse_url)
+
+    if not token or not chat_id:
+        print("未設定 TELEGRAM_BOT_TOKEN 或 TELEGRAM_CHAT_ID，以下為預覽訊息：\n" + text)
+        return 0
+
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    payload = {
+        "chat_id": chat_id,
+        "text": text[:4000],
+        "disable_web_page_preview": False,
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    ctx = ssl.create_default_context()
+    try:
+        with urllib.request.urlopen(req, timeout=30, context=ctx) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+            print("Telegram 推播結果:", json.dumps(res, ensure_ascii=False))
+    except urllib.error.HTTPError as exc:
+        print(f"Telegram 推播失敗 HTTP {exc.code}: {exc.read().decode('utf-8', errors='replace')[:300]}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
