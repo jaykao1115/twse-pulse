@@ -1,56 +1,56 @@
 {
   "session": "postmarket",
   "session_label": "盤後 18:00",
-  "updated_at_taipei": "2026-11-27 02:55 Asia/Taipei",
-  "trade_date": "115/11/26",
-  "t86_date": "20261126",
-  "taiex": "39,151.81",
-  "taiex_change": "956.38",
-  "trade_value_billion_twd": 8453.37,
+  "updated_at_taipei": "2026-11-27 18:48 Asia/Taipei",
+  "trade_date": "115/11/27",
+  "t86_date": "20261127",
+  "taiex": "39,308.08",
+  "taiex_change": "156.27",
+  "trade_value_billion_twd": 6946.61,
   "stock_count": 1395,
   "endpoint_counts": {
     "STOCK_DAY_ALL": 1395,
     "BWIBBU_ALL": 1088,
-    "STOCK_DAY_AVG_ALL": 35990,
-    "FMTQIK": 19,
+    "STOCK_DAY_AVG_ALL": 36375,
+    "FMTQIK": 20,
     "MI_INDEX": 267,
-    "T86": 1361
+    "T86": 1354
   },
   "top_both_buy_5": [
     {
-      "code": "3481",
-      "name": "群創",
-      "foreign_lots": 24423,
-      "trust_lots": 4,
-      "total_lots": 26655
-    },
-    {
-      "code": "6770",
-      "name": "力積電",
-      "foreign_lots": 16395,
-      "trust_lots": 122,
-      "total_lots": 19771
-    },
-    {
       "code": "2317",
       "name": "鴻海",
-      "foreign_lots": 12691,
-      "trust_lots": 737,
-      "total_lots": 14936
+      "foreign_lots": 8216,
+      "trust_lots": 275,
+      "total_lots": 8915
     },
     {
       "code": "2344",
       "name": "華邦電",
-      "foreign_lots": 10797,
-      "trust_lots": 22,
-      "total_lots": 11832
+      "foreign_lots": 3938,
+      "trust_lots": 3015,
+      "total_lots": 6787
+    },
+    {
+      "code": "2002",
+      "name": "中鋼",
+      "foreign_lots": 4728,
+      "trust_lots": 44,
+      "total_lots": 5842
     },
     {
       "code": "2408",
       "name": "南亞科",
-      "foreign_lots": 7052,
-      "trust_lots": 439,
-      "total_lots": 8572
+      "foreign_lots": 4582,
+      "trust_lots": 1254,
+      "total_lots": 5648
+    },
+    {
+      "code": "2313",
+      "name": "華通",
+      "foreign_lots": 3505,
+      "trust_lots": 2423,
+      "total_lots": 4702
     }
   ]
 }
