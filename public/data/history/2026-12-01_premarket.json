@@ -1,0 +1,56 @@
+{
+  "session": "premarket",
+  "session_label": "盤前 08:00",
+  "updated_at_taipei": "2026-12-01 09:17 Asia/Taipei",
+  "trade_date": "115/11/30",
+  "t86_date": "20261130",
+  "taiex": "41,119.55",
+  "taiex_change": "1,811.47",
+  "trade_value_billion_twd": 10444.33,
+  "stock_count": 1395,
+  "endpoint_counts": {
+    "STOCK_DAY_ALL": 1395,
+    "BWIBBU_ALL": 1088,
+    "STOCK_DAY_AVG_ALL": 36757,
+    "FMTQIK": 21,
+    "MI_INDEX": 266,
+    "T86": 1354
+  },
+  "top_both_buy_5": [
+    {
+      "code": "2618",
+      "name": "長榮航",
+      "foreign_lots": 25604,
+      "trust_lots": 11870,
+      "total_lots": 38253
+    },
+    {
+      "code": "2303",
+      "name": "聯電",
+      "foreign_lots": 12242,
+      "trust_lots": 19146,
+      "total_lots": 32013
+    },
+    {
+      "code": "3481",
+      "name": "群創",
+      "foreign_lots": 22983,
+      "trust_lots": 1227,
+      "total_lots": 26442
+    },
+    {
+      "code": "2002",
+      "name": "中鋼",
+      "foreign_lots": 22133,
+      "trust_lots": 100,
+      "total_lots": 21317
+    },
+    {
+      "code": "2610",
+      "name": "華航",
+      "foreign_lots": 9536,
+      "trust_lots": 6411,
+      "total_lots": 17327
+    }
+  ]
+}

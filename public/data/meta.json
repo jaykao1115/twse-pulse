@@ -1,7 +1,7 @@
 {
-  "session": "postmarket",
-  "session_label": "盤後 18:00",
-  "updated_at_taipei": "2026-11-30 19:02 Asia/Taipei",
+  "session": "premarket",
+  "session_label": "盤前 08:00",
+  "updated_at_taipei": "2026-12-01 09:17 Asia/Taipei",
   "trade_date": "115/11/30",
   "t86_date": "20261130",
   "taiex": "41,119.55",
@@ -11,10 +11,10 @@
   "endpoint_counts": {
     "STOCK_DAY_ALL": 1395,
     "BWIBBU_ALL": 1088,
-    "STOCK_DAY_AVG_ALL": 36404,
+    "STOCK_DAY_AVG_ALL": 36757,
     "FMTQIK": 21,
     "MI_INDEX": 266,
-    "T86": 1350
+    "T86": 1354
   },
   "top_both_buy_5": [
     {
@@ -28,8 +28,8 @@
       "code": "2303",
       "name": "聯電",
       "foreign_lots": 12242,
-      "trust_lots": 19267,
-      "total_lots": 32134
+      "trust_lots": 19146,
+      "total_lots": 32013
     },
     {
       "code": "3481",
