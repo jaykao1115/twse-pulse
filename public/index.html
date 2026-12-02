@@ -193,6 +193,10 @@
             <span>自選觀察清單與交易計畫</span>
             <span id="tabWatchlistCount" class="text-[11px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 tabular-nums">0</span>
           </button>
+          <button data-tab="paper-ledger" class="tab-btn px-4 py-2 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center gap-1.5 transition cursor-pointer">
+            <span>模擬帳本與選股稽核</span>
+            <span id="tabLedgerCount" class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 tabular-nums">0</span>
+          </button>
         </nav>
 
         <!-- 6 支端點燈號列 -->
@@ -474,6 +478,131 @@
       <div id="watchlistEmptyBox" class="hidden terminal-card rounded-2xl py-14 px-6 text-center space-y-2">
         <p class="text-sm font-medium text-gray-300">目前自選觀察清單為空</p>
         <p class="text-xs text-gray-500">可直接在上方輸入代碼加入，或在「潛力個股與籌碼篩選器」點擊星號追蹤標的。</p>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4：模擬帳本與選股稽核 ==================== -->
+    <section id="tab-paper-ledger" class="tab-section hidden space-y-5">
+      <!-- 誠實揭露與資料狀態橫幅 -->
+      <div class="terminal-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-semibold text-white">模擬帳本與盤前／盤後選股稽核</h2>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Paper-Trade / Research Only
+            </span>
+          </div>
+          <p id="ledgerMetaSubtitle" class="text-xs text-gray-400 leading-relaxed">
+            自動整合 <code class="text-sky-300">twse-premarket-brief</code> 盤前選股與 <code class="text-sky-300">twse-postmarket-brief</code> 盤後確定性 OHLC 稽核；採 NT$ 100,000 起始資金與真實台股成本（0.28 折手續費＋證交稅）。當沖名單僅供觀察，嚴禁自動化實盤。
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnReloadLedger" type="button" class="px-3.5 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 text-xs font-medium transition cursor-pointer">
+            重新載入帳本
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 張 KPI 卡片 -->
+      <div id="ledgerKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+
+      <!-- 淨值曲線 vs TAIEX + 鎖定樣本外實證基準 -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <div class="terminal-card rounded-2xl p-4 sm:p-5 xl:col-span-2 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-white">模擬帳本淨值曲線 vs 加權指數（起始 100,000）</h3>
+              <p class="text-[11px] text-gray-400 mt-0.5">20 日等權持有波段模擬單（含真實成本估算）與同期 TAIEX 正規化淨值對照</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] text-gray-400">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-sky-400 inline-block"></span>模擬帳本</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-400/80 inline-block border-t border-dashed border-amber-400"></span>加權指數 (TAIEX)</span>
+            </div>
+          </div>
+          <div id="ledgerEquityChart" class="w-full min-h-[220px] flex items-center justify-center text-xs text-gray-500">
+            載入模擬帳本資料中...
+          </div>
+        </div>
+
+        <div class="terminal-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h3 class="text-sm font-semibold text-white">703 日鎖定樣本外實證基準</h3>
+            <p id="ledgerOosSpan" class="text-[11px] text-gray-400 mt-0.5">單次觸碰 Locked OOS（191 交易日）</p>
+          </div>
+          <div id="ledgerOosRefBox" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- 目前模擬持股 + 最新量化候選名單 -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <div class="terminal-card rounded-2xl p-4 sm:p-5 xl:col-span-2 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-white">目前模擬持股明細（Mark-to-Market）</h3>
+              <p class="text-[11px] text-gray-400 mt-0.5">點擊股票代號可開啟深度分析抽屜；持股滿 20 交易日自動結算轉入歷史已平倉紀錄</p>
+            </div>
+            <span id="ledgerPositionsSummary" class="text-[11px] text-gray-400 tabular-nums">0 筆</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs whitespace-nowrap">
+              <thead class="text-[11px] text-gray-400 border-b border-[#1f2937]">
+                <tr>
+                  <th class="py-2 pr-3">代號／名稱</th>
+                  <th class="py-2 px-2">進場日</th>
+                  <th class="py-2 px-2 text-right">進場開盤</th>
+                  <th class="py-2 px-2 text-right">最新收盤</th>
+                  <th class="py-2 px-2 text-right">持有天數</th>
+                  <th class="py-2 px-2 text-right">毛報酬</th>
+                  <th class="py-2 pl-2 text-right">估計淨報酬</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerPositionsBody" class="divide-y divide-[#1f2937]/60 tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="terminal-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-white">最新盤前／盤後候選名單</h3>
+              <p id="ledgerCandidatesMeta" class="text-[11px] text-gray-400 mt-0.5">--</p>
+            </div>
+          </div>
+          <div id="ledgerCandidatesBox" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- 每日盤前選股 → 盤後客觀 OHLC 稽核紀錄表 -->
+      <div class="terminal-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-semibold text-white">每日選股客觀 OHLC 稽核紀錄</h3>
+            <p class="text-[11px] text-gray-400 mt-0.5">以 TWSE 官方開／高／低／收與真實交易成本自動核算，取代主觀評分</p>
+          </div>
+          <div class="flex items-center gap-1.5" role="group" aria-label="稽核類型篩選">
+            <button type="button" data-ledger-filter="all" class="ledger-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-sky-500/20 text-sky-300 border-sky-500/50">全部</button>
+            <button type="button" data-ledger-filter="swing" class="ledger-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-[#0b0f17] text-gray-300 border-[#1f2937] hover:border-gray-600">波段 (Swing)</button>
+            <button type="button" data-ledger-filter="daytrade" class="ledger-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-[#0b0f17] text-gray-300 border-[#1f2937] hover:border-gray-600">當沖觀察</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs whitespace-nowrap">
+            <thead class="text-[11px] text-gray-400 border-b border-[#1f2937]">
+              <tr>
+                <th class="py-2 pr-3">日期</th>
+                <th class="py-2 px-2">類型</th>
+                <th class="py-2 px-2">代號／名稱</th>
+                <th class="py-2 px-2 text-right">開盤</th>
+                <th class="py-2 px-2 text-right">最高／最低</th>
+                <th class="py-2 px-2 text-right">收盤</th>
+                <th class="py-2 px-2 text-right">開→收</th>
+                <th class="py-2 px-2 text-right">估計淨報酬</th>
+                <th class="py-2 pl-2 text-right">客觀判定</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerAuditBody" class="divide-y divide-[#1f2937]/60 tabular-nums"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
@@ -3013,11 +3142,387 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
         }
       }
 
+      // =========================================================================
+      // 13. 模擬帳本與盤前／盤後選股稽核（Paper-Trade Ledger）
+      // =========================================================================
+      const paperLedgerState = {
+        data: null,
+        filter: 'all',
+        loading: false,
+      };
+
+      function ledgerEsc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function ledgerToneClass(val) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return 'text-gray-400';
+        const n = Number(val);
+        if (n > 0) return 'text-[#ef4444]';
+        if (n < 0) return 'text-[#22c55e]';
+        return 'text-gray-300';
+      }
+
+      function fmtLedgerPct(val) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return '--';
+        const n = Number(val);
+        return `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
+      }
+
+      function fmtLedgerPrice(val) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return '--';
+        return Number(val).toFixed(2);
+      }
+
+      function renderLedgerEquitySvg(curve) {
+        const container = document.getElementById('ledgerEquityChart');
+        if (!container) return;
+        if (!Array.isArray(curve) || curve.length === 0) {
+          container.innerHTML = '<div class="text-xs text-gray-500 py-10">尚無模擬帳本追蹤曲線資料，待每日排程同步後自動顯示。</div>';
+          return;
+        }
+
+        const w = 680;
+        const h = 220;
+        const pad = { top: 20, right: 24, bottom: 32, left: 62 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+
+        const allVals = [];
+        curve.forEach((p) => {
+          if (typeof p.portfolio_equity === 'number') allVals.push(p.portfolio_equity);
+          if (typeof p.taiex_equity === 'number') allVals.push(p.taiex_equity);
+        });
+        if (allVals.length === 0) {
+          container.innerHTML = '<div class="text-xs text-gray-500 py-10">尚無有效淨值點位。</div>';
+          return;
+        }
+
+        let minV = Math.min(...allVals, 100000);
+        let maxV = Math.max(...allVals, 100000);
+        const span = Math.max(maxV - minV, 1000);
+        minV -= span * 0.12;
+        maxV += span * 0.12;
+
+        const xOf = (i) => (curve.length === 1 ? pad.left + plotW / 2 : pad.left + (i / (curve.length - 1)) * plotW);
+        const yOf = (v) => pad.top + ((maxV - v) / (maxV - minV)) * plotH;
+
+        const yTicks = 4;
+        let gridSvg = '';
+        for (let t = 0; t <= yTicks; t++) {
+          const v = minV + ((maxV - minV) * t) / yTicks;
+          const y = yOf(v);
+          gridSvg += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${w - pad.right}" y2="${y.toFixed(1)}" stroke="#1f2937" stroke-width="1" />`;
+          gridSvg += `<text x="${pad.left - 8}" y="${(y + 3).toFixed(1)}" fill="#6b7280" font-size="10" text-anchor="end">${Math.round(v).toLocaleString('en-US')}</text>`;
+        }
+
+        const baseLineY = yOf(100000);
+        gridSvg += `<line x1="${pad.left}" y1="${baseLineY.toFixed(1)}" x2="${w - pad.right}" y2="${baseLineY.toFixed(1)}" stroke="#374151" stroke-dasharray="3 3" stroke-width="1" />`;
+
+        const portPts = curve.map((p, i) => `${xOf(i).toFixed(1)},${yOf(p.portfolio_equity).toFixed(1)}`).join(' ');
+        const taiexValid = curve
+          .map((p, i) => (typeof p.taiex_equity === 'number' ? `${xOf(i).toFixed(1)},${yOf(p.taiex_equity).toFixed(1)}` : null))
+          .filter(Boolean)
+          .join(' ');
+
+        let xLabels = '';
+        const step = Math.max(1, Math.ceil(curve.length / 6));
+        curve.forEach((p, i) => {
+          if (i === 0 || i === curve.length - 1 || i % step === 0) {
+            xLabels += `<text x="${xOf(i).toFixed(1)}" y="${h - 8}" fill="#9ca3af" font-size="10" text-anchor="middle">${ledgerEsc(p.date.slice(5))}</text>`;
+          }
+        });
+
+        const dotsSvg = curve
+          .map((p, i) => {
+            const cx = xOf(i).toFixed(1);
+            const cy = yOf(p.portfolio_equity).toFixed(1);
+            const label = `${p.date}｜模擬 NT$ ${Math.round(p.portfolio_equity).toLocaleString('en-US')} (${fmtLedgerPct(p.portfolio_cum_ret_pct)})`;
+            return `<circle cx="${cx}" cy="${cy}" r="3.5" fill="#38bdf8" stroke="#0b0f17" stroke-width="1.5"><title>${ledgerEsc(label)}</title></circle>`;
+          })
+          .join('');
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto max-h-[250px]" role="img" aria-label="模擬帳本淨值與加權指數走勢圖">
+            ${gridSvg}
+            ${taiexValid ? `<polyline fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4" stroke-opacity="0.85" points="${taiexValid}" />` : ''}
+            <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${portPts}" />
+            ${dotsSvg}
+            ${xLabels}
+          </svg>
+        `;
+      }
+
+      function renderPaperLedger() {
+        const data = paperLedgerState.data;
+        const badge = document.getElementById('tabLedgerCount');
+        const kpiGrid = document.getElementById('ledgerKpiGrid');
+        const subtitle = document.getElementById('ledgerMetaSubtitle');
+        const oosBox = document.getElementById('ledgerOosRefBox');
+        const oosSpan = document.getElementById('ledgerOosSpan');
+        const posBody = document.getElementById('ledgerPositionsBody');
+        const posSummary = document.getElementById('ledgerPositionsSummary');
+        const candMeta = document.getElementById('ledgerCandidatesMeta');
+        const candBox = document.getElementById('ledgerCandidatesBox');
+        const auditBody = document.getElementById('ledgerAuditBody');
+
+        if (!data) {
+          if (kpiGrid) {
+            kpiGrid.innerHTML = '<div class="terminal-card rounded-2xl p-4 sm:col-span-2 xl:col-span-4 text-xs text-gray-400">尚未載入模擬帳本資料（./data/paper_ledger.json）。</div>';
+          }
+          return;
+        }
+
+        const s = data.summary || {};
+        const src = data.sources || {};
+        if (badge) badge.textContent = String(s.active_positions_count ?? 0);
+
+        if (subtitle) {
+          subtitle.innerHTML = `更新時間：<strong class="text-gray-200">${ledgerEsc(data.generated_at_taipei || '--')}</strong>｜已同步盤前 <strong class="text-sky-300">${src.premarket_days_synced ?? 0}</strong> 日、盤後 <strong class="text-sky-300">${src.postmarket_days_synced ?? 0}</strong> 日｜起始 NT$ 100,000（波段成本 ${s.cost_assumptions?.swing_round_trip_pct ?? 0.3798}%）。當沖名單僅供觀察，嚴禁自動化實盤。`;
+        }
+
+        // 1. 4 張 KPI 卡片
+        if (kpiGrid) {
+          const eq = Number(s.current_equity_twd ?? 100000);
+          const pnl = eq - Number(s.initial_capital_twd ?? 100000);
+          const swWin = s.swing_win_rate_pct !== null && s.swing_win_rate_pct !== undefined ? `${s.swing_win_rate_pct.toFixed(1)}%` : '--';
+          const oosSw = data.oos_reference?.primary_swing;
+          const oosBench = data.oos_reference?.benchmarks;
+          kpiGrid.innerHTML = `
+            <div class="terminal-card rounded-2xl p-4 space-y-1">
+              <div class="text-[11px] text-gray-400">模擬帳本淨值（20d 等權波段）</div>
+              <div class="text-2xl font-bold text-white tabular-nums">NT$ ${Math.round(eq).toLocaleString('en-US')}</div>
+              <div class="text-xs tabular-nums ${ledgerToneClass(s.total_return_pct)}">
+                ${fmtLedgerPct(s.total_return_pct)}（${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString('en-US')} 元）
+              </div>
+            </div>
+            <div class="terminal-card rounded-2xl p-4 space-y-1">
+              <div class="text-[11px] text-gray-400">相對加權指數超額（同期 ${s.tracked_days ?? 0} 日）</div>
+              <div class="text-2xl font-bold tabular-nums ${ledgerToneClass(s.excess_return_pct)}">${fmtLedgerPct(s.excess_return_pct)}</div>
+              <div class="text-xs text-gray-400 tabular-nums">同期 TAIEX：${fmtLedgerPct(s.taiex_return_pct)}</div>
+            </div>
+            <div class="terminal-card rounded-2xl p-4 space-y-1">
+              <div class="text-[11px] text-gray-400">波段選股客觀勝率（單日淨報酬）</div>
+              <div class="text-2xl font-bold text-white tabular-nums">${swWin}</div>
+              <div class="text-xs text-gray-400 tabular-nums">已稽核 ${s.audited_swing_count ?? 0} 筆｜均淨報酬 <span class="${ledgerToneClass(s.swing_avg_net_ret_pct)}">${fmtLedgerPct(s.swing_avg_net_ret_pct)}</span></div>
+            </div>
+            <div class="terminal-card rounded-2xl p-4 space-y-1">
+              <div class="text-[11px] text-gray-400">鎖定樣本外實證基準（191 交易日）</div>
+              <div class="text-2xl font-bold tabular-nums ${ledgerToneClass(oosSw?.net_cagr_pct)}">${fmtLedgerPct(oosSw?.net_cagr_pct)} <span class="text-xs font-normal text-gray-400">淨 CAGR</span></div>
+              <div class="text-xs text-gray-400 tabular-nums">0050：${fmtLedgerPct(oosBench?.etf_0050_tr_cagr_pct)}｜舊基準：${fmtLedgerPct(data.oos_reference?.old_baseline?.swing_net_cagr_pct)}</div>
+            </div>
+          `;
+        }
+
+        // 2. 淨值曲線
+        renderLedgerEquitySvg(data.equity_curve || []);
+
+        // 3. 鎖定樣本外實證基準卡片
+        if (oosBox && data.oos_reference) {
+          const ref = data.oos_reference;
+          if (oosSpan) oosSpan.textContent = ref.oos_span || '';
+          oosBox.innerHTML = `
+            <div class="p-2.5 rounded-xl bg-[#0b0f17] border border-[#1f2937] flex items-center justify-between gap-2">
+              <div>
+                <div class="font-medium text-gray-200">${ledgerEsc(ref.primary_swing?.label || '冠軍波段')}</div>
+                <div class="text-[11px] text-gray-500">毛 ${fmtLedgerPct(ref.primary_swing?.gross_cagr_pct)}｜MDD ${fmtLedgerPct(ref.primary_swing?.mdd_pct)}｜FDR q=${ref.primary_swing?.fdr_q}</div>
+              </div>
+              <span class="font-bold tabular-nums ${ledgerToneClass(ref.primary_swing?.net_cagr_pct)}">${fmtLedgerPct(ref.primary_swing?.net_cagr_pct)}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#0b0f17] border border-[#1f2937] flex items-center justify-between gap-2">
+              <div>
+                <div class="font-medium text-gray-200">${ledgerEsc(ref.regime_swing?.label || '體制濾網波段')}</div>
+                <div class="text-[11px] text-gray-500">MDD ${fmtLedgerPct(ref.regime_swing?.mdd_pct)}｜Sharpe ${ref.regime_swing?.net_sharpe}</div>
+              </div>
+              <span class="font-bold tabular-nums ${ledgerToneClass(ref.regime_swing?.net_cagr_pct)}">${fmtLedgerPct(ref.regime_swing?.net_cagr_pct)}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#0b0f17] border border-[#1f2937] flex items-center justify-between gap-2">
+              <div>
+                <div class="font-medium text-gray-200">被動基準（0050 / 加權含息）</div>
+                <div class="text-[11px] text-gray-500">TAIEX TR ${fmtLedgerPct(ref.benchmarks?.taiex_tr_cagr_pct)}｜合格等權池 ${fmtLedgerPct(ref.benchmarks?.eligible_eqw_cagr_pct)}</div>
+              </div>
+              <span class="font-bold tabular-nums text-[#ef4444]">${fmtLedgerPct(ref.benchmarks?.etf_0050_tr_cagr_pct)}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-950/20 border border-rose-500/20 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-medium text-rose-200">隔日日頻當沖（嚴禁自動實盤）</div>
+                <div class="text-[11px] text-rose-300/70">最佳當沖 ${fmtLedgerPct(ref.daytrade?.net_cagr_pct)}｜舊基準 ${fmtLedgerPct(ref.old_baseline?.daytrade_net_cagr_pct)}</div>
+              </div>
+              <span class="font-bold tabular-nums text-[#22c55e]">${fmtLedgerPct(ref.daytrade?.net_cagr_pct)}</span>
+            </div>
+            <p class="text-[11px] text-amber-300/90 leading-relaxed pt-1">${ledgerEsc(ref.deployment_policy || '')}</p>
+          `;
+        }
+
+        // 4. 目前模擬持股明細
+        const positions = data.active_positions || [];
+        if (posSummary) posSummary.textContent = `${positions.length} 筆活躍部位（已平倉 ${s.closed_positions_count ?? 0} 筆）`;
+        if (posBody) {
+          if (positions.length === 0) {
+            posBody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-gray-500">目前尚無進行中的模擬持股部位。</td></tr>';
+          } else {
+            posBody.innerHTML = positions
+              .map(
+                (p) => `
+              <tr class="hover:bg-[#111827]/70 transition">
+                <td class="py-2.5 pr-3">
+                  <button type="button" data-open-code="${ledgerEsc(p.code)}" class="inline-flex items-center gap-1.5 text-left hover:text-sky-300 cursor-pointer">
+                    <span class="font-mono font-bold text-sky-400">${ledgerEsc(p.code)}</span>
+                    <span class="text-gray-200">${ledgerEsc(p.name)}</span>
+                  </button>
+                </td>
+                <td class="py-2.5 px-2 text-gray-400">${ledgerEsc(p.entry_date)}</td>
+                <td class="py-2.5 px-2 text-right text-gray-300">${fmtLedgerPrice(p.entry_price)}</td>
+                <td class="py-2.5 px-2 text-right font-medium text-white">${fmtLedgerPrice(p.latest_price)}</td>
+                <td class="py-2.5 px-2 text-right text-gray-400">${p.days_held} / ${p.horizon_days}d</td>
+                <td class="py-2.5 px-2 text-right ${ledgerToneClass(p.gross_return_pct)}">${fmtLedgerPct(p.gross_return_pct)}</td>
+                <td class="py-2.5 pl-2 text-right font-semibold ${ledgerToneClass(p.est_net_return_pct)}">${fmtLedgerPct(p.est_net_return_pct)}</td>
+              </tr>
+            `
+              )
+              .join('');
+          }
+        }
+
+        // 5. 最新盤前／盤後候選名單
+        const cands = data.latest_candidates || {};
+        if (candMeta) {
+          candMeta.textContent = `${cands.as_of_date || '--'}｜${cands.regime_status || ''}`;
+        }
+        if (candBox) {
+          const renderCandList = (title, items, badgeClass, tagText) => {
+            const rows = (items || []).length
+              ? items
+                  .map(
+                    (it) => `
+                  <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#0b0f17] border border-[#1f2937]">
+                    <button type="button" data-open-code="${ledgerEsc(it.code)}" class="flex items-center gap-2 text-left hover:text-sky-300 cursor-pointer min-w-0">
+                      <span class="font-mono font-bold text-sky-400">${ledgerEsc(it.code)}</span>
+                      <span class="text-xs text-gray-200 truncate">${ledgerEsc(it.name || '--')}</span>
+                    </button>
+                    <div class="flex items-center gap-2 shrink-0 tabular-nums text-xs">
+                      <span class="text-gray-300">${fmtLedgerPrice(it.close)}</span>
+                      ${it.score !== null && it.score !== undefined ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px]">${Number(it.score).toFixed(2)}</span>` : ''}
+                      <button type="button" data-toggle-watch="${ledgerEsc(it.code)}" class="text-amber-400 hover:text-amber-300 text-xs cursor-pointer" title="加入／移除自選">★</button>
+                    </div>
+                  </div>
+                `
+                  )
+                  .join('')
+              : '<div class="text-xs text-gray-500 py-2">無候選標的（或已由體制濾網暫停）</div>';
+            return `
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-gray-200">${title}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] border ${badgeClass}">${tagText}</span>
+                </div>
+                <div class="space-y-1.5">${rows}</div>
+              </div>
+            `;
+          };
+          candBox.innerHTML =
+            renderCandList('波段候選 (Swing Top-5)', cands.swing, 'bg-sky-500/15 text-sky-300 border-sky-500/30', '20d 模擬追蹤') +
+            renderCandList('當沖觀察 (Watchlist-Only)', cands.daytrade, 'bg-amber-500/15 text-amber-300 border-amber-500/30', '嚴禁自動實盤');
+        }
+
+        // 6. 每日客觀 OHLC 稽核紀錄表
+        if (auditBody) {
+          const allLogs = data.daily_audit_logs || [];
+          const filtered =
+            paperLedgerState.filter === 'all'
+              ? allLogs
+              : allLogs.filter((r) => r.mode === paperLedgerState.filter);
+
+          if (filtered.length === 0) {
+            auditBody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-gray-500">此篩選條件下尚無稽核紀錄。</td></tr>';
+          } else {
+            auditBody.innerHTML = filtered
+              .map((r) => {
+                const modeBadge =
+                  r.mode === 'swing'
+                    ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px]">波段</span>'
+                    : '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px]">當沖</span>';
+                const verdictClass =
+                  r.verdict === '收盤站穩' || r.verdict === '盤中突破'
+                    ? 'bg-red-500/15 text-red-300 border-red-500/30'
+                    : r.verdict === '失效'
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                      : 'bg-gray-800 text-gray-300 border-gray-700';
+                return `
+                  <tr class="hover:bg-[#111827]/70 transition">
+                    <td class="py-2 pr-3 text-gray-400">${ledgerEsc(r.date)}</td>
+                    <td class="py-2 px-2">${modeBadge}</td>
+                    <td class="py-2 px-2">
+                      <button type="button" data-open-code="${ledgerEsc(r.code)}" class="inline-flex items-center gap-1.5 hover:text-sky-300 cursor-pointer">
+                        <span class="font-mono font-bold text-sky-400">${ledgerEsc(r.code)}</span>
+                        <span class="text-gray-200">${ledgerEsc(r.name)}</span>
+                      </button>
+                    </td>
+                    <td class="py-2 px-2 text-right text-gray-300">${fmtLedgerPrice(r.open)}</td>
+                    <td class="py-2 px-2 text-right text-gray-400">${fmtLedgerPrice(r.high)} / ${fmtLedgerPrice(r.low)}</td>
+                    <td class="py-2 px-2 text-right font-medium text-white">${fmtLedgerPrice(r.close)}</td>
+                    <td class="py-2 px-2 text-right ${ledgerToneClass(r.open_to_close_ret_pct)}">${fmtLedgerPct(r.open_to_close_ret_pct)}</td>
+                    <td class="py-2 px-2 text-right font-semibold ${ledgerToneClass(r.net_ret_pct)}">${fmtLedgerPct(r.net_ret_pct)}</td>
+                    <td class="py-2 pl-2 text-right"><span class="px-2 py-0.5 rounded-full text-[10px] border ${verdictClass}">${ledgerEsc(r.verdict)}</span></td>
+                  </tr>
+                `;
+              })
+              .join('');
+          }
+        }
+      }
+
+      async function loadPaperLedger(showFeedback = false) {
+        if (paperLedgerState.loading) return false;
+        paperLedgerState.loading = true;
+        try {
+          const res = await fetch(`./data/paper_ledger.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) return false;
+          const json = await res.json();
+          if (!json || typeof json !== 'object') return false;
+          paperLedgerState.data = json;
+          renderPaperLedger();
+          if (showFeedback) {
+            showToast(`模擬帳本已更新（追蹤 ${json.summary?.tracked_days ?? 0} 日）`, 'success');
+          }
+          return true;
+        } catch {
+          return false;
+        } finally {
+          paperLedgerState.loading = false;
+        }
+      }
+
+      function bindPaperLedgerEvents() {
+        const reloadBtn = document.getElementById('btnReloadLedger');
+        if (reloadBtn) {
+          reloadBtn.addEventListener('click', () => loadPaperLedger(true));
+        }
+        document.querySelectorAll('.ledger-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            paperLedgerState.filter = btn.dataset.ledgerFilter || 'all';
+            document.querySelectorAll('.ledger-filter-btn').forEach((b) => {
+              const active = b.dataset.ledgerFilter === paperLedgerState.filter;
+              b.className = active
+                ? 'ledger-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-sky-500/20 text-sky-300 border-sky-500/50'
+                : 'ledger-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-[#0b0f17] text-gray-300 border-[#1f2937] hover:border-gray-600';
+            });
+            renderPaperLedger();
+          });
+        });
+      }
+
       // 啟動入口
       window.addEventListener('DOMContentLoaded', async () => {
         loadLocalStorage();
         bindEvents();
+        bindPaperLedgerEvents();
         renderAll();
+        loadPaperLedger(false);
         const hasSnapshot = await loadScheduledSnapshot();
         if (!hasSnapshot) {
           syncAllEndpoints(true);

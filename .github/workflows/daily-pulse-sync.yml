@@ -74,6 +74,12 @@ jobs:
         run: |
           python3 scripts/fetch_twse_snapshot.py --session "${{ steps.session_detect.outputs.session }}"
 
+      - name: Sync premarket/postmarket paper-trade ledger
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/build_paper_ledger.py
+
       - name: Commit updated data snapshot to repository
         run: |
           git config user.name "github-actions[bot]"
