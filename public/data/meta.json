@@ -1,7 +1,7 @@
 {
-  "session": "postmarket",
-  "session_label": "盤後 18:00",
-  "updated_at_taipei": "2026-12-01 19:59 Asia/Taipei",
+  "session": "premarket",
+  "session_label": "盤前 08:00",
+  "updated_at_taipei": "2026-12-02 09:42 Asia/Taipei",
   "trade_date": "115/12/01",
   "t86_date": "20261201",
   "taiex": "41,540.04",
@@ -11,10 +11,10 @@
   "endpoint_counts": {
     "STOCK_DAY_ALL": 1397,
     "BWIBBU_ALL": 1088,
-    "STOCK_DAY_AVG_ALL": 36757,
+    "STOCK_DAY_AVG_ALL": 18312,
     "FMTQIK": 1,
     "MI_INDEX": 266,
-    "T86": 1354
+    "T86": 1357
   },
   "top_both_buy_5": [
     {
