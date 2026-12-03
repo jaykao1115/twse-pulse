@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "source": "TDCC OpenData 1-5",
+  "data_date": "20261127",
+  "data_date_iso": "2026-11-27",
+  "pit_effective_date": "2026-11-30",
+  "prev_data_date": null,
+  "archived_weeks_count": 1,
+  "stock_count": 2994,
+  "top_whale_400_inflow_20": [],
+  "top_whale_400_outflow_20": []
+}
