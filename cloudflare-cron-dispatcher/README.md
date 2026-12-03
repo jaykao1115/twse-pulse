@@ -1,0 +1,57 @@
+# TWSE 準點排程觸發器（Cloudflare Worker Cron Trigger / cron-job.org）
+
+GitHub Actions 內建 `schedule` 在高負載時段常延遲 1～2 小時；改由免費外部排程定時呼叫 GitHub `workflow_dispatch` API，可在 **3 秒內準點啟動**，讓盤前簡報於 **07:45 TST**、盤後簡報於 **17:45 TST** 準時送達 Telegram（GitHub 內建排程仍保留並加上防重複推播守衛作為備援）。
+
+---
+
+## 步驟 1：建立 GitHub Fine-Grained Personal Access Token（最小權限）
+1. 前往 GitHub：**Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**。
+2. **Repository access**：選擇 **Only select repositories**，勾選：
+   - `jaykao1115/twse-premarket-brief`
+   - `jaykao1115/twse-postmarket-brief`
+   - `jaykao1115/twse-pulse`
+3. **Repository permissions**：僅需將 **Actions** 設為 **Read and write**（其他全留 `No access`）。
+4. 建立後複製 Token（格式為 `github_pat_...`）。
+
+---
+
+## 步驟 2（方案 A — 推薦）：免費部署 Cloudflare Worker Cron Trigger
+
+### 網頁介面 2 分鐘部署（免裝 CLI）
+1. 登入 [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages → Create → Create Worker**，命名為 `twse-cron-dispatcher` → **Deploy**。
+2. 點選 **Edit code**，將本目錄的 [`worker.js`](./worker.js) 完整貼上並點 **Deploy**。
+3. 進入該 Worker 的 **Settings → Variables and Secrets → Add**：
+   - Type：**Secret**
+   - Variable name：`GITHUB_PAT`
+   - Value：貼上步驟 1 的 `github_pat_...` → **Save**。
+4. 進入 **Settings → Trigger Events → Cron Triggers → Add Cron Trigger**，依序新增以下 4 組 UTC 排程：
+   - `41 23 * * 0-4`（週一～週五 **07:41 TST** → 盤前簡報約 **07:45** 送達）
+   - `41 9 * * 1-5`（週一～週五 **17:41 TST** → 盤後簡報約 **17:45** 送達）
+   - `48 23 * * 0-4`（週一～週五 **07:48 TST** → TWSE Pulse 盤前同步）
+   - `48 9 * * 1-5`（週一～週五 **17:48 TST** → TWSE Pulse 盤後同步）
+
+### 或使用 Wrangler CLI 部署
+```bash
+cd cloudflare-cron-dispatcher
+npx wrangler secret put GITHUB_PAT
+npx wrangler deploy
+```
+
+---
+
+## 步驟 2（方案 B — 備選）：免費使用 cron-job.org
+若偏好純網頁設定，可在 [cron-job.org](https://cron-job.org/) 建立 2 個 POST 任務（時區直接選 `Asia/Taipei`）：
+
+1. **盤前簡報（週一～週五 07:41）**：
+   - URL：`https://api.github.com/repos/jaykao1115/twse-premarket-brief/actions/workflows/daily-premarket.yml/dispatches`
+   - Method：`POST`
+   - Headers：
+     - `Authorization: Bearer <您的 GITHUB_PAT>`
+     - `Accept: application/vnd.github+json`
+     - `Content-Type: application/json`
+   - Body：`{"ref":"main"}`
+2. **盤後簡報（週一～週五 17:41）**：
+   - URL：`https://api.github.com/repos/jaykao1115/twse-postmarket-brief/actions/workflows/daily-postmarket.yml/dispatches`
+   - Method / Headers / Body 同上。
+
+> **不會重複推播**：`daily-premarket.yml` 與 `daily-postmarket.yml` 已內建 `schedule` 同日去重守衛，只要 Cloudflare Worker / cron-job.org 當日已成功產出歸檔，GitHub 備援排程就會自動略過；萬一外部排程失效，GitHub 備援排程仍會自動補跑。

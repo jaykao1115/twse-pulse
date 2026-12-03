@@ -1,11 +1,11 @@
-name: Daily TWSE Pulse Sync & Deploy (08:00 & 18:00 TST)
+name: Daily TWSE Pulse Sync & Deploy (07:48 & 17:48 TST)
 
 on:
   schedule:
-    # 週一至週五 08:00 台灣時間 (UTC+8) = 00:00 UTC（盤前同步）
-    - cron: '0 0 * * 1-5'
-    # 週一至週五 18:00 台灣時間 (UTC+8) = 10:00 UTC（盤後同步）
-    - cron: '0 10 * * 1-5'
+    # 備援排程：避開 00:00 / 10:00 UTC 整點塞車（UTC 週日～週四 23:48 = 台灣時間週一～週五 07:48 TST）
+    - cron: '48 23 * * 0-4'
+    # 備援排程：UTC 週一～週五 09:48 = 台灣時間 17:48 TST（緊接盤後簡報更新模擬帳本）
+    - cron: '48 9 * * 1-5'
   push:
     branches: [ main ]
     paths:
@@ -59,7 +59,7 @@ jobs:
         run: |
           if [ -n "${{ github.event.inputs.session }}" ]; then
             echo "session=${{ github.event.inputs.session }}" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "0 0 * * 1-5" ]; then
+          elif [ "${{ github.event.schedule }}" = "48 23 * * 0-4" ]; then
             echo "session=premarket" >> "$GITHUB_OUTPUT"
           else
             HOUR=$(date +%H)
