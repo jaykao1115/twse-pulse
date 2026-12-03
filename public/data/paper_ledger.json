@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at_taipei": "2026-12-03 21:37 Asia/Taipei",
+  "generated_at_taipei": "2026-12-03 22:12 Asia/Taipei",
   "snapshot_trade_date": "20261203",
   "sources": {
     "premarket_repo": "jaykao1115/twse-premarket-brief",
