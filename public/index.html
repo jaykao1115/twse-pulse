@@ -2,7 +2,10 @@
 <html lang="zh-Hant" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>TWSE Pulse v2.5｜台股每日觀察站（OpenAPI + T86 三大法人籌碼實時版）</title>
 
   <!-- Google Fonts: Inter + JetBrains Mono + Noto Sans TC -->
@@ -97,60 +100,100 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #4b5563;
     }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0b0f17] text-gray-200 selection:bg-sky-500/30 selection:text-sky-200">
 
   <!-- ==================== 頂部導覽與即時控制列 ==================== -->
   <header class="sticky top-0 z-40 bg-[#0b0f17]/95 backdrop-blur-md border-b border-[#1f2937]">
-    <div class="max-w-[1540px] mx-auto px-4 sm:px-6">
+    <div class="max-w-[1540px] mx-auto px-3 sm:px-6">
       <!-- 第一列：品牌、Proxy 快速輸入、T86 日期選擇、操作按鈕 -->
-      <div class="flex flex-col xl:flex-row xl:items-center justify-between py-3 gap-3">
-        <!-- 品牌與即時狀態 -->
-        <div class="flex items-center gap-3 shrink-0">
-          <div class="w-9 h-9 rounded-xl bg-[#111827] border border-[#1f2937] flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5 text-[#ef4444]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="22 12 18 12 15 20 9 4 6 12 2 12"></polyline>
-            </svg>
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between py-2.5 sm:py-3 gap-2.5 sm:gap-3">
+        <!-- 品牌與即時狀態 + 手機快速按鈕 -->
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#111827] border border-[#1f2937] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#ef4444]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 20 9 4 6 12 2 12"></polyline>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h1 class="text-sm sm:text-lg font-bold tracking-tight text-white">TWSE Pulse</h1>
+                <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[11px] font-semibold">
+                  OpenAPI + T86 三大法人
+                </span>
+                <span class="text-[10px] sm:text-[11px] text-sky-400 font-mono font-semibold">v2.5</span>
+                <span class="hidden sm:inline-flex"><span id="snapshotBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-300 border border-sky-500/30 text-[10px] font-mono"></span></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[10px] sm:text-[11px] text-gray-400">
+                <span class="inline-flex items-center gap-1">
+                  <span id="statusDot" class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                  <span id="statusText" class="truncate max-w-[110px] sm:max-w-none">初始化中...</span>
+                </span>
+                <span class="text-gray-700">|</span>
+                <span>行情：<strong id="statusTradeDate" class="text-gray-200 tabular-nums">--</strong></span>
+                <span class="hidden sm:inline text-gray-700">|</span>
+                <span class="hidden sm:inline">T86 日：<strong id="statusT86Date" class="text-sky-300 tabular-nums">--</strong></span>
+                <span class="hidden sm:inline text-gray-700">|</span>
+                <span class="hidden sm:inline">個股：<strong id="statusStockCount" class="text-gray-200 tabular-nums">0</strong></span>
+              </div>
+            </div>
           </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">TWSE Pulse</h1>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[11px] font-semibold">
-                OpenAPI + T86 三大法人
-              </span>
-              <span class="text-[11px] text-sky-400 font-mono font-semibold">v2.5</span>
-              <span id="snapshotBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-300 border border-sky-500/30 text-[10px] font-mono"></span>
-            </div>
-            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-0.5 text-[11px] text-gray-400">
-              <span class="inline-flex items-center gap-1.5">
-                <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                <span id="statusText">初始化中...</span>
-              </span>
-              <span class="text-gray-700">|</span>
-              <span>行情日：<strong id="statusTradeDate" class="text-gray-200 tabular-nums">--</strong></span>
-              <span class="text-gray-700">|</span>
-              <span>T86 日：<strong id="statusT86Date" class="text-sky-300 tabular-nums">--</strong></span>
-              <span class="text-gray-700">|</span>
-              <span>個股：<strong id="statusStockCount" class="text-gray-200 tabular-nums">0</strong></span>
-            </div>
+
+          <!-- 手機版精簡操作鈕（取代佔滿半屏的控制列） -->
+          <div class="flex xl:hidden items-center gap-1.5 shrink-0">
+            <button id="btnMobileSync" type="button" aria-label="立即同步" class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.97] text-white text-xs font-semibold transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+              </svg>
+              <span>同步</span>
+            </button>
+            <button id="btnMobileToolsToggle" type="button" aria-expanded="false" aria-controls="mobileToolsPanel" class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-[#111827] hover:bg-gray-800 text-gray-200 text-xs font-medium border border-[#1f2937] transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line>
+                <line x1="17" y1="16" x2="23" y2="16"></line>
+              </svg>
+              <span>設定</span>
+            </button>
           </div>
         </div>
 
-        <!-- 右側快速控制列：Proxy URL + T86 日期 + 同步 + 教學/匯入 -->
-        <div class="flex flex-wrap items-center gap-2">
+        <!-- 右側快速控制列：桌機常駐，手機由「設定」展開 -->
+        <div id="mobileToolsPanel" class="hidden xl:flex flex-wrap items-center gap-2 pt-2 xl:pt-0 border-t border-[#1f2937]/70 xl:border-t-0">
           <!-- Proxy 輸入框（含自動記憶提示與恢復預設按鈕） -->
-          <div class="flex items-center gap-1.5 rounded-xl bg-[#111827] border border-[#1f2937] focus-within:border-sky-500 px-2.5 py-1.5 min-w-[260px] sm:min-w-[380px] flex-1 xl:flex-none">
+          <div class="flex items-center gap-1.5 rounded-xl bg-[#111827] border border-[#1f2937] focus-within:border-sky-500 px-2.5 py-1.5 w-full sm:w-auto sm:min-w-[340px] flex-1 xl:flex-none">
             <span class="text-[11px] text-gray-500 shrink-0 select-none">Proxy</span>
-            <input id="topProxyInput" type="text" placeholder="留空即改用直連，或點右側恢復預設" class="w-full min-w-[120px] bg-transparent text-xs font-mono text-gray-100 placeholder-gray-600 focus:outline-none" />
-            <span id="proxySavedHint" class="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-emerald-500/10 text-emerald-400/80 border border-emerald-500/20 whitespace-nowrap transition-colors">已自動記憶</span>
+            <input id="topProxyInput" type="text" placeholder="留空即改用直連，或點右側恢復預設" class="w-full min-w-[100px] bg-transparent text-xs font-mono text-gray-100 placeholder-gray-600 focus:outline-none" />
+            <span id="proxySavedHint" class="hidden sm:inline shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-emerald-500/10 text-emerald-400/80 border border-emerald-500/20 whitespace-nowrap transition-colors">已自動記憶</span>
             <button id="btnResetDefaultProxy" type="button" title="還原為預設 Cloudflare Worker Proxy 並重新同步" class="shrink-0 px-2 py-0.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-[10px] text-sky-400 hover:text-sky-300 font-medium border border-gray-700 transition cursor-pointer whitespace-nowrap">
               恢復預設
             </button>
           </div>
 
           <!-- T86 指定日期選擇器 -->
-          <div class="flex items-center rounded-xl bg-[#111827] border border-[#1f2937] focus-within:border-sky-500 px-2.5 py-1">
+          <div class="flex items-center justify-between sm:justify-start rounded-xl bg-[#111827] border border-[#1f2937] focus-within:border-sky-500 px-2.5 py-1 w-full sm:w-auto">
             <span class="text-[11px] text-gray-400 mr-1.5 whitespace-nowrap">T86 日期</span>
             <input id="t86DatePicker" type="date" title="手動指定 T86 三大法人資料日期" class="bg-transparent text-xs font-mono text-gray-200 focus:outline-none tabular-nums" />
             <button id="btnRefetchT86" type="button" title="依指定日期重新抓取 T86" class="ml-1.5 px-2 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[11px] text-sky-400 font-medium transition cursor-pointer whitespace-nowrap">
@@ -158,8 +201,8 @@
             </button>
           </div>
 
-          <!-- 立即同步按鈕 -->
-          <button id="btnSyncAll" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.98] text-white text-xs font-semibold transition cursor-pointer">
+          <!-- 立即同步按鈕（桌機顯示） -->
+          <button id="btnSyncAll" type="button" class="hidden xl:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.98] text-white text-xs font-semibold transition cursor-pointer">
             <svg id="syncSpinner" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
               <path d="M21 3v5h-5"></path>
@@ -168,7 +211,7 @@
           </button>
 
           <!-- 連線教學 / 匯入 JSON 按鈕 -->
-          <button id="btnOpenHelperModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#111827] hover:bg-gray-800 text-gray-200 text-xs font-medium border border-[#1f2937] transition cursor-pointer">
+          <button id="btnOpenHelperModal" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#111827] hover:bg-gray-800 text-gray-200 text-xs font-medium border border-[#1f2937] transition cursor-pointer w-full sm:w-auto">
             <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="17 8 12 3 7 8"></polyline>
@@ -179,9 +222,9 @@
         </div>
       </div>
 
-      <!-- 第二列：6 支官方端點即時狀態燈號 + 主分頁導覽 -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pb-0 border-t border-[#1f2937]/70 pt-2">
-        <nav class="flex items-center gap-1 -mb-px overflow-x-auto" aria-label="主要功能分頁">
+      <!-- 第二列：6 支官方端點即時狀態燈號 + 主分頁導覽（手機版改由底部導覽列取代，大幅釋放可視高度） -->
+      <div id="headerSecondaryBar" class="hidden md:flex flex-col lg:flex-row lg:items-center justify-between gap-2 pb-0 border-t border-[#1f2937]/70 pt-2">
+        <nav class="flex items-center gap-1 -mb-px overflow-x-auto no-scrollbar" aria-label="主要功能分頁">
           <button data-tab="overview" class="tab-btn px-4 py-2 text-sm font-medium whitespace-nowrap border-b-2 border-sky-400 text-white transition cursor-pointer">
             大盤與籌碼總覽
           </button>
@@ -206,7 +249,7 @@
   </header>
 
   <!-- ==================== 主內容區域 ==================== -->
-  <main class="flex-1 max-w-[1540px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+  <main class="flex-1 max-w-[1540px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 pb-24 md:pb-5 space-y-4 sm:space-y-5">
 
     <!-- 未載入 / 連線提示橫幅 -->
     <section id="emptyAlertBanner" class="terminal-card rounded-2xl p-4 sm:p-5 border-amber-500/30 space-y-3">
@@ -413,9 +456,10 @@
         </div>
       </div>
 
-      <!-- 篩選器資料表格 -->
+      <!-- 篩選器資料表格（手機版改卡片列表，桌機維持完整 13 欄表格） -->
       <div class="terminal-card rounded-2xl overflow-hidden">
-        <div class="overflow-x-auto">
+        <div id="screenerMobileCards" class="md:hidden divide-y divide-[#1f2937]"></div>
+        <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left border-collapse min-w-[1260px]">
             <thead>
               <tr class="bg-[#0b0f17] border-b border-[#1f2937] text-[11px] uppercase tracking-wider text-gray-400 select-none">
@@ -543,7 +587,8 @@
             </div>
             <span id="ledgerPositionsSummary" class="text-[11px] text-gray-400 tabular-nums">0 筆</span>
           </div>
-          <div class="overflow-x-auto">
+          <div id="ledgerPositionsMobile" class="md:hidden space-y-2.5"></div>
+          <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs whitespace-nowrap">
               <thead class="text-[11px] text-gray-400 border-b border-[#1f2937]">
                 <tr>
@@ -585,7 +630,8 @@
             <button type="button" data-ledger-filter="daytrade" class="ledger-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-[#0b0f17] text-gray-300 border-[#1f2937] hover:border-gray-600">當沖觀察</button>
           </div>
         </div>
-        <div class="overflow-x-auto">
+        <div id="ledgerAuditMobile" class="md:hidden space-y-2"></div>
+        <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="text-[11px] text-gray-400 border-b border-[#1f2937]">
               <tr>
@@ -608,12 +654,47 @@
   </main>
 
   <!-- ==================== 頁尾免責聲明 ==================== -->
-  <footer class="border-t border-[#1f2937] bg-[#080b12] py-4 px-4 sm:px-6 mt-auto">
+  <footer class="border-t border-[#1f2937] bg-[#080b12] py-4 pb-20 md:pb-4 px-4 sm:px-6 mt-auto">
     <div class="max-w-[1540px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-gray-500">
       <div>TWSE Pulse v2.5 — 100% 臺灣證券交易所 OpenAPI + T86 官方資料（紅漲買 #ef4444 / 綠跌賣 #22c55e）</div>
       <div>免責聲明：本平台僅彙整公開盤後資訊與客觀統計，不構成任何投資買賣建議，投資人應獨立判斷並自負風險。</div>
     </div>
   </footer>
+
+  <!-- ==================== 手機版固定底部導覽列 ==================== -->
+  <nav id="mobileBottomNav" aria-label="手機版分頁導覽" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0b0f17]/95 backdrop-blur-md border-t border-[#1f2937] pb-safe">
+    <div class="grid grid-cols-4 h-14">
+      <button type="button" data-tab="overview" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-sky-400 transition cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 20 9 4 6 12 2 12"></polyline>
+        </svg>
+        <span>總覽</span>
+      </button>
+      <button type="button" data-tab="screener" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-gray-400 transition cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+        </svg>
+        <span>篩選</span>
+      </button>
+      <button type="button" data-tab="watchlist" class="mobile-tab-btn relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-gray-400 transition cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        <span>自選</span>
+        <span id="mobileWatchlistCount" class="hidden absolute top-1 right-1/4 px-1 min-w-[16px] h-4 rounded-full bg-amber-500/25 text-amber-300 text-[10px] leading-4 text-center tabular-nums">0</span>
+      </button>
+      <button type="button" data-tab="paper-ledger" class="mobile-tab-btn relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-gray-400 transition cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <span>帳本</span>
+        <span id="mobileLedgerCount" class="hidden absolute top-1 right-1/4 px-1 min-w-[16px] h-4 rounded-full bg-emerald-500/25 text-emerald-300 text-[10px] leading-4 text-center tabular-nums">0</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- ==================== 個股深度分析側邊抽屜 (Drawer) ==================== -->
   <div id="drawerBackdrop" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs hidden opacity-0 transition-opacity duration-200">
@@ -1916,6 +1997,11 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
 
         document.getElementById('tabScreenerCount').textContent = state.stocks.length.toLocaleString('zh-TW');
         document.getElementById('tabWatchlistCount').textContent = state.watchlist.length.toLocaleString('zh-TW');
+        const mWatchBadge = document.getElementById('mobileWatchlistCount');
+        if (mWatchBadge) {
+          mWatchBadge.textContent = String(state.watchlist.length);
+          mWatchBadge.classList.toggle('hidden', state.watchlist.length === 0);
+        }
       }
 
       function renderOverviewKpis() {
@@ -2367,6 +2453,57 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
             </tr>
           `;
         }).join('');
+
+        const mobileCardsEl = document.getElementById('screenerMobileCards');
+        if (mobileCardsEl) {
+          mobileCardsEl.innerHTML = pageItems.map((s) => {
+            const watched = state.watchlist.includes(s.code);
+            return `
+              <div class="p-3.5 active:bg-[#1f2937]/60 transition cursor-pointer" data-open-code="${escapeHtml(s.code)}">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" data-toggle-watch="${escapeHtml(s.code)}" aria-label="切換自選" class="p-1.5 -ml-1 rounded-lg ${watched ? 'text-amber-400' : 'text-gray-600'} cursor-pointer shrink-0">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${watched ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                      </svg>
+                    </button>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-mono font-bold text-sm text-sky-400">${escapeHtml(s.code)}</span>
+                        <span class="text-sm font-semibold text-gray-100 truncate">${escapeHtml(s.name)}</span>
+                        ${s.isExDiv ? '<span class="px-1 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px]">息</span>' : ''}
+                      </div>
+                      <div class="text-[11px] text-gray-400 tabular-nums mt-0.5">
+                        量 ${fmtInt(s.volumeLots)} 張｜殖 ${fmtNum(s.yield, 1)}%｜PE ${fmtNum(s.pe, 1)}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0 tabular-nums">
+                    <div class="text-base font-bold ${twColorClass(s.change)}">${fmtNum(s.close, 2)}</div>
+                    <div class="flex items-center justify-end gap-1.5 mt-0.5">
+                      <span class="text-xs font-semibold ${twColorClass(s.changePct)}">${s.changePct !== null ? fmtSigned(s.changePct, 2, '%') : '--'}</span>
+                      <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold border ${scoreBadgeStyle(s.score)}">${s.score}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 mt-2.5 pt-2 border-t border-[#1f2937]/70 text-[11px] tabular-nums">
+                  <div class="bg-[#0b0f17] rounded-lg px-2 py-1 flex items-center justify-between">
+                    <span class="text-gray-500">外資</span>
+                    <span class="${twColorClass(s.foreignLots)}">${fmtSignedLots(s.foreignLots)}</span>
+                  </div>
+                  <div class="bg-[#0b0f17] rounded-lg px-2 py-1 flex items-center justify-between">
+                    <span class="text-gray-500">投信</span>
+                    <span class="${twColorClass(s.trustLots)}">${fmtSignedLots(s.trustLots)}</span>
+                  </div>
+                  <div class="bg-[#0b0f17] rounded-lg px-2 py-1 flex items-center justify-between">
+                    <span class="text-gray-500">三大</span>
+                    <span class="font-semibold ${twColorClass(s.instTotalLots)}">${fmtSignedLots(s.instTotalLots)}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
       }
 
       function exportScreenerCsv() {
@@ -2854,13 +2991,38 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
           btn.classList.toggle('border-transparent', !active);
           btn.classList.toggle('text-gray-400', !active);
         });
+        document.querySelectorAll('.mobile-tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.classList.toggle('text-sky-400', active);
+          btn.classList.toggle('text-gray-400', !active);
+        });
+        if (window.innerWidth < 768) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       }
 
       function bindEvents() {
-        // 主分頁切換
-        document.querySelectorAll('.tab-btn').forEach((btn) => {
+        // 主分頁切換（桌機頂部 + 手機底部導覽列）
+        document.querySelectorAll('.tab-btn, .mobile-tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
+
+        // 手機版快速同步與設定抽屜切換
+        const mobileSyncBtn = document.getElementById('btnMobileSync');
+        if (mobileSyncBtn) {
+          mobileSyncBtn.addEventListener('click', () => syncAllEndpoints(true));
+        }
+        const mobileToolsToggle = document.getElementById('btnMobileToolsToggle');
+        const mobileToolsPanel = document.getElementById('mobileToolsPanel');
+        if (mobileToolsToggle && mobileToolsPanel) {
+          mobileToolsToggle.addEventListener('click', () => {
+            const isHidden = mobileToolsPanel.classList.toggle('hidden');
+            mobileToolsPanel.classList.toggle('flex', !isHidden);
+            mobileToolsToggle.setAttribute('aria-expanded', String(!isHidden));
+            mobileToolsToggle.classList.toggle('border-sky-500/60', !isHidden);
+            mobileToolsToggle.classList.toggle('text-sky-300', !isHidden);
+          });
+        }
 
         // 頂部同步、Proxy 即時記憶與恢復預設
         const topProxyInput = document.getElementById('topProxyInput');
@@ -3279,7 +3441,13 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
 
         const s = data.summary || {};
         const src = data.sources || {};
-        if (badge) badge.textContent = String(s.active_positions_count ?? 0);
+        const activeCount = s.active_positions_count ?? 0;
+        if (badge) badge.textContent = String(activeCount);
+        const mLedgerBadge = document.getElementById('mobileLedgerCount');
+        if (mLedgerBadge) {
+          mLedgerBadge.textContent = String(activeCount);
+          mLedgerBadge.classList.toggle('hidden', activeCount === 0);
+        }
 
         if (subtitle) {
           subtitle.innerHTML = `更新時間：<strong class="text-gray-200">${ledgerEsc(data.generated_at_taipei || '--')}</strong>｜已同步盤前 <strong class="text-sky-300">${src.premarket_days_synced ?? 0}</strong> 日、盤後 <strong class="text-sky-300">${src.postmarket_days_synced ?? 0}</strong> 日｜起始 NT$ 100,000（波段成本 ${s.cost_assumptions?.swing_round_trip_pct ?? 0.3798}%）。當沖名單僅供觀察，嚴禁自動化實盤。`;
@@ -3358,7 +3526,7 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
           `;
         }
 
-        // 4. 目前模擬持股明細
+        // 4. 目前模擬持股明細（桌機表格 + 手機卡片）
         const positions = data.active_positions || [];
         if (posSummary) posSummary.textContent = `${positions.length} 筆活躍部位（已平倉 ${s.closed_positions_count ?? 0} 筆）`;
         if (posBody) {
@@ -3382,6 +3550,33 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
                 <td class="py-2.5 px-2 text-right ${ledgerToneClass(p.gross_return_pct)}">${fmtLedgerPct(p.gross_return_pct)}</td>
                 <td class="py-2.5 pl-2 text-right font-semibold ${ledgerToneClass(p.est_net_return_pct)}">${fmtLedgerPct(p.est_net_return_pct)}</td>
               </tr>
+            `
+              )
+              .join('');
+          }
+        }
+        const posMobile = document.getElementById('ledgerPositionsMobile');
+        if (posMobile) {
+          if (positions.length === 0) {
+            posMobile.innerHTML = '<div class="py-6 text-center text-xs text-gray-500">目前尚無進行中的模擬持股部位。</div>';
+          } else {
+            posMobile.innerHTML = positions
+              .map(
+                (p) => `
+              <div data-open-code="${ledgerEsc(p.code)}" class="p-3 rounded-xl bg-[#0b0f17] border border-[#1f2937] active:bg-[#1f2937]/60 transition cursor-pointer space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="font-mono font-bold text-sm text-sky-400">${ledgerEsc(p.code)}</span>
+                    <span class="text-sm font-medium text-gray-100 truncate">${ledgerEsc(p.name)}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 text-[10px] tabular-nums">${p.days_held}/${p.horizon_days}d</span>
+                  </div>
+                  <span class="text-sm font-bold tabular-nums ${ledgerToneClass(p.est_net_return_pct)}">${fmtLedgerPct(p.est_net_return_pct)}</span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-gray-400 tabular-nums">
+                  <span>進場 ${ledgerEsc(p.entry_date)}｜${fmtLedgerPrice(p.entry_price)} → <strong class="text-gray-200">${fmtLedgerPrice(p.latest_price)}</strong></span>
+                  <span class="${ledgerToneClass(p.gross_return_pct)}">毛 ${fmtLedgerPct(p.gross_return_pct)}</span>
+                </div>
+              </div>
             `
               )
               .join('');
@@ -3429,14 +3624,14 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
             renderCandList('當沖觀察 (Watchlist-Only)', cands.daytrade, 'bg-amber-500/15 text-amber-300 border-amber-500/30', '嚴禁自動實盤');
         }
 
-        // 6. 每日客觀 OHLC 稽核紀錄表
-        if (auditBody) {
-          const allLogs = data.daily_audit_logs || [];
-          const filtered =
-            paperLedgerState.filter === 'all'
-              ? allLogs
-              : allLogs.filter((r) => r.mode === paperLedgerState.filter);
+        // 6. 每日客觀 OHLC 稽核紀錄表（桌機表格 + 手機卡片）
+        const allLogs = data.daily_audit_logs || [];
+        const filtered =
+          paperLedgerState.filter === 'all'
+            ? allLogs
+            : allLogs.filter((r) => r.mode === paperLedgerState.filter);
 
+        if (auditBody) {
           if (filtered.length === 0) {
             auditBody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-gray-500">此篩選條件下尚無稽核紀錄。</td></tr>';
           } else {
@@ -3469,6 +3664,44 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
                     <td class="py-2 px-2 text-right font-semibold ${ledgerToneClass(r.net_ret_pct)}">${fmtLedgerPct(r.net_ret_pct)}</td>
                     <td class="py-2 pl-2 text-right"><span class="px-2 py-0.5 rounded-full text-[10px] border ${verdictClass}">${ledgerEsc(r.verdict)}</span></td>
                   </tr>
+                `;
+              })
+              .join('');
+          }
+        }
+        const auditMobile = document.getElementById('ledgerAuditMobile');
+        if (auditMobile) {
+          if (filtered.length === 0) {
+            auditMobile.innerHTML = '<div class="py-6 text-center text-xs text-gray-500">此篩選條件下尚無稽核紀錄。</div>';
+          } else {
+            auditMobile.innerHTML = filtered
+              .map((r) => {
+                const modeBadge =
+                  r.mode === 'swing'
+                    ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px]">波段</span>'
+                    : '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px]">當沖</span>';
+                const verdictClass =
+                  r.verdict === '收盤站穩' || r.verdict === '盤中突破'
+                    ? 'bg-red-500/15 text-red-300 border-red-500/30'
+                    : r.verdict === '失效'
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                      : 'bg-gray-800 text-gray-300 border-gray-700';
+                return `
+                  <div data-open-code="${ledgerEsc(r.code)}" class="p-3 rounded-xl bg-[#0b0f17] border border-[#1f2937] active:bg-[#1f2937]/60 transition cursor-pointer space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-[11px] text-gray-500 tabular-nums">${ledgerEsc(r.date.slice(5))}</span>
+                        ${modeBadge}
+                        <span class="font-mono font-bold text-xs text-sky-400">${ledgerEsc(r.code)}</span>
+                        <span class="text-xs font-medium text-gray-100 truncate">${ledgerEsc(r.name)}</span>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] border shrink-0 ${verdictClass}">${ledgerEsc(r.verdict)}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-gray-400 tabular-nums">
+                      <span>開 ${fmtLedgerPrice(r.open)} → 收 <strong class="text-gray-200">${fmtLedgerPrice(r.close)}</strong></span>
+                      <span class="font-semibold ${ledgerToneClass(r.net_ret_pct)}">淨 ${fmtLedgerPct(r.net_ret_pct)}</span>
+                    </div>
+                  </div>
                 `;
               })
               .join('');
