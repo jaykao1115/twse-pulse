@@ -1,0 +1,56 @@
+{
+  "session": "premarket",
+  "session_label": "盤前 08:00",
+  "updated_at_taipei": "2026-12-04 09:46 Asia/Taipei",
+  "trade_date": "115/12/03",
+  "t86_date": "20261203",
+  "taiex": "42,043.09",
+  "taiex_change": "791.08",
+  "trade_value_billion_twd": 7834.12,
+  "stock_count": 1395,
+  "endpoint_counts": {
+    "STOCK_DAY_ALL": 1395,
+    "BWIBBU_ALL": 1087,
+    "STOCK_DAY_AVG_ALL": 24017,
+    "FMTQIK": 3,
+    "MI_INDEX": 266,
+    "T86": 1349
+  },
+  "top_both_buy_5": [
+    {
+      "code": "6770",
+      "name": "力積電",
+      "foreign_lots": 10369,
+      "trust_lots": 12,
+      "total_lots": 12424
+    },
+    {
+      "code": "2603",
+      "name": "長榮",
+      "foreign_lots": 9421,
+      "trust_lots": 86,
+      "total_lots": 9641
+    },
+    {
+      "code": "1303",
+      "name": "南亞",
+      "foreign_lots": 4463,
+      "trust_lots": 734,
+      "total_lots": 8649
+    },
+    {
+      "code": "3045",
+      "name": "台灣大",
+      "foreign_lots": 7328,
+      "trust_lots": 114,
+      "total_lots": 7704
+    },
+    {
+      "code": "2449",
+      "name": "京元電子",
+      "foreign_lots": 4110,
+      "trust_lots": 604,
+      "total_lots": 5463
+    }
+  ]
+}
