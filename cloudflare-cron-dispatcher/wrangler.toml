@@ -4,8 +4,8 @@ compatibility_date = "2026-11-01"
 
 [triggers]
 crons = [
-  "41 23 * * 0-4",  # 週一～週五 07:41 TST -> twse-premarket-brief (約 07:45 收到)
-  "41 9 * * 1-5",   # 週一～週五 17:41 TST -> twse-postmarket-brief (約 17:45 收到)
-  "48 23 * * 0-4",  # 週一～週五 07:48 TST -> twse-pulse (premarket)
-  "48 9 * * 1-5",   # 週一～週五 17:48 TST -> twse-pulse (postmarket)
+  "41 23 * * SUN-THU",  # 週一～週五 07:41 TST -> twse-premarket-brief (約 07:45 收到)
+  "41 9 * * MON-FRI",   # 週一～週五 17:41 TST -> twse-postmarket-brief (約 17:45 收到)
+  "48 23 * * SUN-THU",  # 週一～週五 07:48 TST -> twse-pulse (premarket)
+  "48 9 * * MON-FRI",   # 週一～週五 17:48 TST -> twse-pulse (postmarket)
 ]

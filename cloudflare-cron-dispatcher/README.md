@@ -25,10 +25,10 @@ GitHub Actions 內建 `schedule` 在高負載時段常延遲 1～2 小時；改�
    - Variable name：`GITHUB_PAT`
    - Value：貼上步驟 1 的 `github_pat_...` → **Save**。
 4. 進入 **Settings → Trigger Events → Cron Triggers → Add Cron Trigger**，依序新增以下 4 組 UTC 排程：
-   - `41 23 * * 0-4`（週一～週五 **07:41 TST** → 盤前簡報約 **07:45** 送達）
-   - `41 9 * * 1-5`（週一～週五 **17:41 TST** → 盤後簡報約 **17:45** 送達）
-   - `48 23 * * 0-4`（週一～週五 **07:48 TST** → TWSE Pulse 盤前同步）
-   - `48 9 * * 1-5`（週一～週五 **17:48 TST** → TWSE Pulse 盤後同步）
+   - `41 23 * * SUN-THU`（週一～週五 **07:41 TST** → 盤前簡報約 **07:45** 送達）
+   - `41 9 * * MON-FRI`（週一～週五 **17:41 TST** → 盤後簡報約 **17:45** 送達）
+   - `48 23 * * SUN-THU`（週一～週五 **07:48 TST** → TWSE Pulse 盤前同步）
+   - `48 9 * * MON-FRI`（週一～週五 **17:48 TST** → TWSE Pulse 盤後同步）
 
 ### 或使用 Wrangler CLI 部署
 ```bash

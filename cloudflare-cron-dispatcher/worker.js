@@ -12,8 +12,8 @@
  */
 
 const DISPATCH_MAP = {
-  // 週一～週五 07:41 TST（提前 4 分鐘啟動，約 07:45 推播 Telegram）
-  "41 23 * * 0-4": [
+  // 週一～週五 07:41 TST（UTC 週日～週四 23:41，提前 4 分鐘啟動，約 07:45 推播 Telegram）
+  "41 23 * * SUN-THU": [
     {
       repo: "jaykao1115/twse-premarket-brief",
       workflow: "daily-premarket.yml",
@@ -21,8 +21,8 @@ const DISPATCH_MAP = {
       inputs: {},
     },
   ],
-  // 週一～週五 17:41 TST（提前 4 分鐘啟動，約 17:45 推播 Telegram）
-  "41 9 * * 1-5": [
+  // 週一～週五 17:41 TST（UTC 週一～週五 09:41，提前 4 分鐘啟動，約 17:45 推播 Telegram）
+  "41 9 * * MON-FRI": [
     {
       repo: "jaykao1115/twse-postmarket-brief",
       workflow: "daily-postmarket.yml",
@@ -31,7 +31,7 @@ const DISPATCH_MAP = {
     },
   ],
   // 週一～週五 07:48 TST（更新 TWSE Pulse 盤前快照與模擬帳本）
-  "48 23 * * 0-4": [
+  "48 23 * * SUN-THU": [
     {
       repo: "jaykao1115/twse-pulse",
       workflow: "daily-pulse-sync.yml",
@@ -40,7 +40,7 @@ const DISPATCH_MAP = {
     },
   ],
   // 週一～週五 17:48 TST（更新 TWSE Pulse 盤後快照、模擬帳本與 TDCC）
-  "48 9 * * 1-5": [
+  "48 9 * * MON-FRI": [
     {
       repo: "jaykao1115/twse-pulse",
       workflow: "daily-pulse-sync.yml",
