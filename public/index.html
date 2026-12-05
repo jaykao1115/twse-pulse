@@ -323,8 +323,8 @@
           </div>
         </div>
 
-        <!-- T86 四張彙總 KPI 卡 -->
-        <div id="t86SummaryKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></div>
+        <!-- T86 四張彙總 KPI 卡（手機版 2x2 精簡排列，無須大幅捲動即可檢視排行） -->
+        <div id="t86SummaryKpiGrid" class="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3"></div>
 
         <!-- 買超 Top 10 / 賣超 Top 10 雙欄對照表 -->
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 pt-1">
@@ -2206,21 +2206,28 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
         badge.textContent = `T86 日期：${state.t86DateDisplay}（共 ${fmtInt(s.count)} 檔）`;
 
         const cards = [
-          { label: '外資及陸資（含自營）', lots: s.foreignLots, val: s.foreignValBil },
-          { label: '投信買賣超', lots: s.trustLots, val: s.trustValBil },
-          { label: '自營商合計（自行+避險）', lots: s.dealerLots, val: s.dealerValBil },
-          { label: '三大法人合計', lots: s.instTotalLots, val: s.instTotalValBil },
+          { entity: 'foreign', label: '外資及陸資（含自營）', shortLabel: '外資及陸資', lots: s.foreignLots, val: s.foreignValBil },
+          { entity: 'trust', label: '投信買賣超', shortLabel: '投信買賣超', lots: s.trustLots, val: s.trustValBil },
+          { entity: 'dealer', label: '自營商合計（自行+避險）', shortLabel: '自營商合計', lots: s.dealerLots, val: s.dealerValBil },
+          { entity: 'total', label: '三大法人合計', shortLabel: '三大法人合計', lots: s.instTotalLots, val: s.instTotalValBil },
         ];
 
-        kpiGrid.innerHTML = cards.map((c) => `
-          <div class="rounded-xl bg-[#0b0f17] border border-[#1f2937] p-3.5">
-            <div class="text-[11px] text-gray-400">${c.label}</div>
-            <div class="mt-1.5 flex items-baseline justify-between gap-2 tabular-nums">
-              <span class="text-lg font-bold ${twColorClass(c.lots)}">${fmtSignedLots(c.lots)} <span class="text-[11px] font-normal text-gray-500">張</span></span>
-              <span class="text-xs font-semibold ${twColorClass(c.val)}">${fmtSigned(c.val, 1, ' 億')}</span>
+        kpiGrid.innerHTML = cards.map((c) => {
+          const isActive = state.t86LeaderboardEntity === c.entity;
+          const activeBorder = isActive ? 'border-sky-500/60 bg-[#0f172a]' : 'border-[#1f2937] bg-[#0b0f17]';
+          return `
+          <div class="rounded-xl border ${activeBorder} p-2.5 sm:p-3.5 transition">
+            <div class="text-[11px] text-gray-400 truncate">
+              <span class="sm:hidden">${c.shortLabel}</span>
+              <span class="hidden sm:inline">${c.label}</span>
+            </div>
+            <div class="mt-1 sm:mt-1.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-2 tabular-nums">
+              <span class="text-sm sm:text-lg font-bold leading-tight ${twColorClass(c.lots)}">${fmtSignedLots(c.lots)} <span class="text-[10px] sm:text-[11px] font-normal text-gray-500">張</span></span>
+              <span class="text-[11px] sm:text-xs font-semibold ${twColorClass(c.val)}">${fmtSigned(c.val, 1, ' 億')}</span>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
         const entityMeta = {
           total: { label: '三大法人', field: 'instTotalLots' },
