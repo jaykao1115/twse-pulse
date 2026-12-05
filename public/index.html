@@ -580,12 +580,21 @@
       <!-- 目前模擬持股 + 最新量化候選名單 -->
       <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
         <div class="terminal-card rounded-2xl p-4 sm:p-5 xl:col-span-2 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
               <h3 class="text-sm font-semibold text-white">目前模擬持股明細（Mark-to-Market）</h3>
               <p class="text-[11px] text-gray-400 mt-0.5">點擊股票代號可開啟深度分析抽屜；持股滿 20 交易日自動結算轉入歷史已平倉紀錄</p>
             </div>
-            <span id="ledgerPositionsSummary" class="text-[11px] text-gray-400 tabular-nums">0 筆</span>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <select
+                id="ledgerPositionsDateSelect"
+                aria-label="模擬持股進場日篩選"
+                class="px-2.5 py-1.5 rounded-xl bg-[#0b0f17] border border-[#1f2937] text-xs text-gray-200 focus:outline-none focus:border-sky-500 cursor-pointer tabular-nums"
+              >
+                <option value="all">全部日期</option>
+              </select>
+              <span id="ledgerPositionsSummary" class="text-[11px] text-gray-400 tabular-nums">0 筆</span>
+            </div>
           </div>
           <div id="ledgerPositionsMobile" class="md:hidden space-y-2.5"></div>
           <div class="hidden md:block overflow-x-auto">
@@ -624,10 +633,19 @@
             <h3 class="text-sm font-semibold text-white">每日選股客觀 OHLC 稽核紀錄</h3>
             <p class="text-[11px] text-gray-400 mt-0.5">以 TWSE 官方開／高／低／收與真實交易成本自動核算，取代主觀評分</p>
           </div>
-          <div class="flex items-center gap-1.5" role="group" aria-label="稽核類型篩選">
-            <button type="button" data-ledger-filter="all" class="ledger-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-sky-500/20 text-sky-300 border-sky-500/50">全部</button>
-            <button type="button" data-ledger-filter="swing" class="ledger-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-[#0b0f17] text-gray-300 border-[#1f2937] hover:border-gray-600">波段 (Swing)</button>
-            <button type="button" data-ledger-filter="daytrade" class="ledger-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-[#0b0f17] text-gray-300 border-[#1f2937] hover:border-gray-600">當沖觀察</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <select
+              id="ledgerAuditDateSelect"
+              aria-label="稽核紀錄日期篩選"
+              class="px-2.5 py-1.5 rounded-xl bg-[#0b0f17] border border-[#1f2937] text-xs text-gray-200 focus:outline-none focus:border-sky-500 cursor-pointer tabular-nums"
+            >
+              <option value="all">全部日期</option>
+            </select>
+            <div class="flex items-center gap-1.5" role="group" aria-label="稽核類型篩選">
+              <button type="button" data-ledger-filter="all" class="ledger-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-sky-500/20 text-sky-300 border-sky-500/50">全部</button>
+              <button type="button" data-ledger-filter="swing" class="ledger-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-[#0b0f17] text-gray-300 border-[#1f2937] hover:border-gray-600">波段 (Swing)</button>
+              <button type="button" data-ledger-filter="daytrade" class="ledger-filter-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-[#0b0f17] text-gray-300 border-[#1f2937] hover:border-gray-600">當沖觀察</button>
+            </div>
           </div>
         </div>
         <div id="ledgerAuditMobile" class="md:hidden space-y-2"></div>
@@ -3317,8 +3335,34 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
       const paperLedgerState = {
         data: null,
         filter: 'all',
+        positionsDate: null,
+        auditDate: null,
         loading: false,
       };
+
+      function syncLedgerDateSelect(selectEl, items, dateKey, currentVal) {
+        const counts = new Map();
+        items.forEach((item) => {
+          const d = item && item[dateKey];
+          if (d) counts.set(d, (counts.get(d) || 0) + 1);
+        });
+        const dates = Array.from(counts.keys()).sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+        let nextVal = currentVal;
+        if (nextVal === null) {
+          nextVal = dates.length > 0 ? dates[0] : 'all';
+        } else if (nextVal !== 'all' && !counts.has(nextVal)) {
+          nextVal = dates.length > 0 ? dates[0] : 'all';
+        }
+        if (selectEl) {
+          const options = [
+            ...dates.map((d) => `<option value="${ledgerEsc(d)}">${ledgerEsc(d)}（${counts.get(d)} 筆）</option>`),
+            `<option value="all">全部日期（${items.length} 筆）</option>`,
+          ];
+          selectEl.innerHTML = options.join('');
+          selectEl.value = nextVal;
+        }
+        return nextVal;
+      }
 
       function ledgerEsc(str) {
         return String(str ?? '')
@@ -3534,8 +3578,24 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
         }
 
         // 4. 目前模擬持股明細（桌機表格 + 手機卡片）
-        const positions = data.active_positions || [];
-        if (posSummary) posSummary.textContent = `${positions.length} 筆活躍部位（已平倉 ${s.closed_positions_count ?? 0} 筆）`;
+        const allPositions = data.active_positions || [];
+        const posDateSelect = document.getElementById('ledgerPositionsDateSelect');
+        paperLedgerState.positionsDate = syncLedgerDateSelect(
+          posDateSelect,
+          allPositions,
+          'entry_date',
+          paperLedgerState.positionsDate
+        );
+        const positions =
+          paperLedgerState.positionsDate === 'all'
+            ? allPositions
+            : allPositions.filter((p) => p.entry_date === paperLedgerState.positionsDate);
+        if (posSummary) {
+          posSummary.textContent =
+            paperLedgerState.positionsDate === 'all'
+              ? `${allPositions.length} 筆活躍部位（已平倉 ${s.closed_positions_count ?? 0} 筆）`
+              : `顯示 ${positions.length} / ${allPositions.length} 筆活躍部位（已平倉 ${s.closed_positions_count ?? 0} 筆）`;
+        }
         if (posBody) {
           if (positions.length === 0) {
             posBody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-gray-500">目前尚無進行中的模擬持股部位。</td></tr>';
@@ -3633,10 +3693,21 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
 
         // 6. 每日客觀 OHLC 稽核紀錄表（桌機表格 + 手機卡片）
         const allLogs = data.daily_audit_logs || [];
-        const filtered =
+        const modeFilteredLogs =
           paperLedgerState.filter === 'all'
             ? allLogs
             : allLogs.filter((r) => r.mode === paperLedgerState.filter);
+        const auditDateSelect = document.getElementById('ledgerAuditDateSelect');
+        paperLedgerState.auditDate = syncLedgerDateSelect(
+          auditDateSelect,
+          modeFilteredLogs,
+          'date',
+          paperLedgerState.auditDate
+        );
+        const filtered =
+          paperLedgerState.auditDate === 'all'
+            ? modeFilteredLogs
+            : modeFilteredLogs.filter((r) => r.date === paperLedgerState.auditDate);
 
         if (auditBody) {
           if (filtered.length === 0) {
@@ -3741,6 +3812,20 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
         const reloadBtn = document.getElementById('btnReloadLedger');
         if (reloadBtn) {
           reloadBtn.addEventListener('click', () => loadPaperLedger(true));
+        }
+        const posDateSelect = document.getElementById('ledgerPositionsDateSelect');
+        if (posDateSelect) {
+          posDateSelect.addEventListener('change', (e) => {
+            paperLedgerState.positionsDate = e.target.value || 'all';
+            renderPaperLedger();
+          });
+        }
+        const auditDateSelect = document.getElementById('ledgerAuditDateSelect');
+        if (auditDateSelect) {
+          auditDateSelect.addEventListener('change', (e) => {
+            paperLedgerState.auditDate = e.target.value || 'all';
+            renderPaperLedger();
+          });
         }
         document.querySelectorAll('.ledger-filter-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
