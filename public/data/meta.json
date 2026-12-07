@@ -1,56 +1,56 @@
 {
-  "session": "premarket",
-  "session_label": "盤前 08:00",
-  "updated_at_taipei": "2026-12-07 08:30 Asia/Taipei",
-  "trade_date": "115/12/04",
-  "t86_date": "20261204",
-  "taiex": "40,963.46",
-  "taiex_change": "-1,079.63",
-  "trade_value_billion_twd": 8833.72,
+  "session": "postmarket",
+  "session_label": "盤後 18:00",
+  "updated_at_taipei": "2026-12-07 18:55 Asia/Taipei",
+  "trade_date": "115/12/07",
+  "t86_date": "20261207",
+  "taiex": "38,886.28",
+  "taiex_change": "-2,077.18",
+  "trade_value_billion_twd": 6914.08,
   "stock_count": 1395,
   "endpoint_counts": {
     "STOCK_DAY_ALL": 1395,
     "BWIBBU_ALL": 1087,
     "STOCK_DAY_AVG_ALL": 25188,
-    "FMTQIK": 4,
+    "FMTQIK": 5,
     "MI_INDEX": 266,
     "T86": 1343
   },
   "top_both_buy_5": [
     {
+      "code": "2355",
+      "name": "敬鵬",
+      "foreign_lots": 8853,
+      "trust_lots": 58,
+      "total_lots": 8705
+    },
+    {
+      "code": "2412",
+      "name": "中華電",
+      "foreign_lots": 3229,
+      "trust_lots": 1586,
+      "total_lots": 4967
+    },
+    {
       "code": "6213",
       "name": "聯茂",
-      "foreign_lots": 2504,
-      "trust_lots": 641,
-      "total_lots": 3694
+      "foreign_lots": 2218,
+      "trust_lots": 2251,
+      "total_lots": 3918
     },
     {
-      "code": "3231",
-      "name": "緯創",
-      "foreign_lots": 1504,
-      "trust_lots": 921,
-      "total_lots": 2102
+      "code": "2618",
+      "name": "長榮航",
+      "foreign_lots": 1501,
+      "trust_lots": 835,
+      "total_lots": 2894
     },
     {
-      "code": "4576",
-      "name": "大銀微系統",
-      "foreign_lots": 1850,
-      "trust_lots": 49,
-      "total_lots": 1901
-    },
-    {
-      "code": "2603",
-      "name": "長榮",
-      "foreign_lots": 1765,
-      "trust_lots": 211,
-      "total_lots": 1807
-    },
-    {
-      "code": "9933",
-      "name": "中鼎",
-      "foreign_lots": 1523,
-      "trust_lots": 142,
-      "total_lots": 1542
+      "code": "4904",
+      "name": "遠傳",
+      "foreign_lots": 1575,
+      "trust_lots": 1332,
+      "total_lots": 2781
     }
   ]
 }
