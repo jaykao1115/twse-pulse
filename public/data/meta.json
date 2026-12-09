@@ -1,56 +1,56 @@
 {
-  "session": "premarket",
-  "session_label": "盤前 08:00",
-  "updated_at_taipei": "2026-12-09 08:44 Asia/Taipei",
-  "trade_date": "115/12/08",
-  "t86_date": "20261208",
-  "taiex": "38,976.81",
-  "taiex_change": "90.53",
-  "trade_value_billion_twd": 6299.35,
-  "stock_count": 1396,
+  "session": "postmarket",
+  "session_label": "盤後 18:00",
+  "updated_at_taipei": "2026-12-09 19:26 Asia/Taipei",
+  "trade_date": "115/12/09",
+  "t86_date": "20261209",
+  "taiex": "38,633.29",
+  "taiex_change": "-343.52",
+  "trade_value_billion_twd": 5667.31,
+  "stock_count": 1398,
   "endpoint_counts": {
-    "STOCK_DAY_ALL": 1396,
+    "STOCK_DAY_ALL": 1398,
     "BWIBBU_ALL": 1087,
     "STOCK_DAY_AVG_ALL": 26898,
-    "FMTQIK": 6,
+    "FMTQIK": 7,
     "MI_INDEX": 266,
-    "T86": 1342
+    "T86": 1339
   },
   "top_both_buy_5": [
     {
-      "code": "3481",
-      "name": "群創",
-      "foreign_lots": 12268,
-      "trust_lots": 13,
-      "total_lots": 13776
+      "code": "1303",
+      "name": "南亞",
+      "foreign_lots": 4809,
+      "trust_lots": 1106,
+      "total_lots": 5612
+    },
+    {
+      "code": "2886",
+      "name": "兆豐金",
+      "foreign_lots": 3185,
+      "trust_lots": 661,
+      "total_lots": 4241
     },
     {
       "code": "2412",
       "name": "中華電",
-      "foreign_lots": 8259,
-      "trust_lots": 20,
-      "total_lots": 8368
+      "foreign_lots": 3290,
+      "trust_lots": 89,
+      "total_lots": 3423
     },
     {
-      "code": "2891",
-      "name": "中信金",
-      "foreign_lots": 6866,
-      "trust_lots": 500,
-      "total_lots": 8330
+      "code": "9904",
+      "name": "寶成",
+      "foreign_lots": 2150,
+      "trust_lots": 8,
+      "total_lots": 2272
     },
     {
-      "code": "6770",
-      "name": "力積電",
-      "foreign_lots": 5280,
-      "trust_lots": 7,
-      "total_lots": 6411
-    },
-    {
-      "code": "2449",
-      "name": "京元電子",
-      "foreign_lots": 4597,
-      "trust_lots": 3,
-      "total_lots": 5268
+      "code": "2884",
+      "name": "玉山金",
+      "foreign_lots": 1038,
+      "trust_lots": 311,
+      "total_lots": 1700
     }
   ]
 }
