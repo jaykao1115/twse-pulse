@@ -1,0 +1,56 @@
+{
+  "session": "postmarket",
+  "session_label": "盤後 18:00",
+  "updated_at_taipei": "2026-12-10 19:20 Asia/Taipei",
+  "trade_date": "115/12/10",
+  "t86_date": "20261210",
+  "taiex": "38,880.12",
+  "taiex_change": "246.83",
+  "trade_value_billion_twd": 6063.75,
+  "stock_count": 1399,
+  "endpoint_counts": {
+    "STOCK_DAY_ALL": 1399,
+    "BWIBBU_ALL": 1085,
+    "STOCK_DAY_AVG_ALL": 27455,
+    "FMTQIK": 8,
+    "MI_INDEX": 266,
+    "T86": 1339
+  },
+  "top_both_buy_5": [
+    {
+      "code": "2610",
+      "name": "華航",
+      "foreign_lots": 10385,
+      "trust_lots": 9156,
+      "total_lots": 20123
+    },
+    {
+      "code": "1802",
+      "name": "台玻",
+      "foreign_lots": 7359,
+      "trust_lots": 4142,
+      "total_lots": 11191
+    },
+    {
+      "code": "2887",
+      "name": "台新新光金",
+      "foreign_lots": 4157,
+      "trust_lots": 1109,
+      "total_lots": 4948
+    },
+    {
+      "code": "6285",
+      "name": "啟碁",
+      "foreign_lots": 1809,
+      "trust_lots": 1068,
+      "total_lots": 3366
+    },
+    {
+      "code": "2408",
+      "name": "南亞科",
+      "foreign_lots": 3013,
+      "trust_lots": 15,
+      "total_lots": 3135
+    }
+  ]
+}
