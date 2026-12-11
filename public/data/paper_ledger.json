@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at_taipei": "2026-12-10 19:20 Asia/Taipei",
+  "generated_at_taipei": "2026-12-11 08:50 Asia/Taipei",
   "snapshot_trade_date": "20261210",
   "sources": {
     "premarket_repo": "jaykao1115/twse-premarket-brief",
     "postmarket_repo": "jaykao1115/twse-postmarket-brief",
-    "premarket_days_synced": 9,
+    "premarket_days_synced": 10,
     "postmarket_days_synced": 9,
     "tracked_dates": [
       "2026-11-27",
@@ -17,7 +17,8 @@
       "2026-12-04",
       "2026-12-07",
       "2026-12-09",
-      "2026-12-10"
+      "2026-12-10",
+      "2026-12-11"
     ]
   },
   "summary": {
@@ -661,6 +662,111 @@
     "daytrade_policy": "watchlist_only_no_auto_trade"
   },
   "daily_audit_logs": [
+    {
+      "date": "2026-12-11",
+      "mode": "swing",
+      "code": "6670",
+      "name": "復盛應用",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-11",
+      "mode": "swing",
+      "code": "2597",
+      "name": "潤弘",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-11",
+      "mode": "swing",
+      "code": "2548",
+      "name": "華固",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-11",
+      "mode": "swing",
+      "code": "2504",
+      "name": "國產",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-11",
+      "mode": "swing",
+      "code": "1232",
+      "name": "大統益",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-11",
+      "mode": "daytrade",
+      "code": "4961",
+      "name": "天鈺",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-11",
+      "mode": "daytrade",
+      "code": "2633",
+      "name": "台灣高鐵",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
     {
       "date": "2026-12-10",
       "mode": "swing",
