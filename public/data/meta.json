@@ -1,56 +1,56 @@
 {
-  "session": "premarket",
-  "session_label": "盤前 08:00",
-  "updated_at_taipei": "2026-12-14 08:51 Asia/Taipei",
-  "trade_date": "115/12/11",
-  "t86_date": "20261211",
-  "taiex": "36,814.39",
-  "taiex_change": "-2,065.73",
-  "trade_value_billion_twd": 6196.79,
-  "stock_count": 1399,
+  "session": "postmarket",
+  "session_label": "盤後 18:00",
+  "updated_at_taipei": "2026-12-14 19:39 Asia/Taipei",
+  "trade_date": "115/12/14",
+  "t86_date": "20261214",
+  "taiex": "37,028.17",
+  "taiex_change": "213.78",
+  "trade_value_billion_twd": 6390.77,
+  "stock_count": 1400,
   "endpoint_counts": {
-    "STOCK_DAY_ALL": 1399,
-    "BWIBBU_ALL": 1085,
+    "STOCK_DAY_ALL": 1400,
+    "BWIBBU_ALL": 1086,
     "STOCK_DAY_AVG_ALL": 28571,
-    "FMTQIK": 9,
-    "MI_INDEX": 266,
-    "T86": 1361
+    "FMTQIK": 10,
+    "MI_INDEX": 270,
+    "T86": 1330
   },
   "top_both_buy_5": [
     {
-      "code": "2892",
-      "name": "第一金",
-      "foreign_lots": 435,
-      "trust_lots": 1887,
-      "total_lots": 2631
+      "code": "2610",
+      "name": "華航",
+      "foreign_lots": 2802,
+      "trust_lots": 16530,
+      "total_lots": 19484
     },
     {
-      "code": "2312",
-      "name": "金寶",
-      "foreign_lots": 2161,
-      "trust_lots": 1,
-      "total_lots": 1717
+      "code": "2303",
+      "name": "聯電",
+      "foreign_lots": 7374,
+      "trust_lots": 1103,
+      "total_lots": 10804
     },
     {
-      "code": "2382",
-      "name": "廣達",
-      "foreign_lots": 88,
-      "trust_lots": 1222,
-      "total_lots": 1682
-    },
-    {
-      "code": "2353",
-      "name": "宏碁",
-      "foreign_lots": 263,
-      "trust_lots": 695,
-      "total_lots": 1616
+      "code": "1102",
+      "name": "亞泥",
+      "foreign_lots": 2868,
+      "trust_lots": 23,
+      "total_lots": 3323
     },
     {
       "code": "2412",
       "name": "中華電",
-      "foreign_lots": 730,
-      "trust_lots": 929,
-      "total_lots": 1370
+      "foreign_lots": 1973,
+      "trust_lots": 998,
+      "total_lots": 3246
+    },
+    {
+      "code": "2609",
+      "name": "陽明",
+      "foreign_lots": 3245,
+      "trust_lots": 14,
+      "total_lots": 3214
     }
   ]
 }
