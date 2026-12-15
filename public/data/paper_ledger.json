@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at_taipei": "2026-12-14 19:39 Asia/Taipei",
+  "generated_at_taipei": "2026-12-15 08:55 Asia/Taipei",
   "snapshot_trade_date": "20261214",
   "sources": {
     "premarket_repo": "jaykao1115/twse-premarket-brief",
     "postmarket_repo": "jaykao1115/twse-postmarket-brief",
-    "premarket_days_synced": 11,
+    "premarket_days_synced": 12,
     "postmarket_days_synced": 11,
     "tracked_dates": [
       "2026-11-27",
@@ -19,7 +19,8 @@
       "2026-12-09",
       "2026-12-10",
       "2026-12-11",
-      "2026-12-14"
+      "2026-12-14",
+      "2026-12-15"
     ]
   },
   "summary": {
@@ -803,6 +804,81 @@
     "daytrade_policy": "watchlist_only_no_auto_trade"
   },
   "daily_audit_logs": [
+    {
+      "date": "2026-12-15",
+      "mode": "swing",
+      "code": "9941",
+      "name": "裕融",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-15",
+      "mode": "swing",
+      "code": "8454",
+      "name": "富邦媒",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-15",
+      "mode": "swing",
+      "code": "6670",
+      "name": "復盛應用",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-15",
+      "mode": "swing",
+      "code": "2105",
+      "name": "正新",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-15",
+      "mode": "swing",
+      "code": "1102",
+      "name": "亞泥",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
     {
       "date": "2026-12-14",
       "mode": "swing",

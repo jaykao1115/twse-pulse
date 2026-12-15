@@ -1,0 +1,56 @@
+{
+  "session": "premarket",
+  "session_label": "盤前 08:00",
+  "updated_at_taipei": "2026-12-15 08:55 Asia/Taipei",
+  "trade_date": "115/12/14",
+  "t86_date": "20261214",
+  "taiex": "37,028.17",
+  "taiex_change": "213.78",
+  "trade_value_billion_twd": 6390.77,
+  "stock_count": 1400,
+  "endpoint_counts": {
+    "STOCK_DAY_ALL": 1400,
+    "BWIBBU_ALL": 1086,
+    "STOCK_DAY_AVG_ALL": 29033,
+    "FMTQIK": 10,
+    "MI_INDEX": 270,
+    "T86": 1333
+  },
+  "top_both_buy_5": [
+    {
+      "code": "2610",
+      "name": "華航",
+      "foreign_lots": 2802,
+      "trust_lots": 16530,
+      "total_lots": 19484
+    },
+    {
+      "code": "2303",
+      "name": "聯電",
+      "foreign_lots": 7374,
+      "trust_lots": 1103,
+      "total_lots": 10804
+    },
+    {
+      "code": "1102",
+      "name": "亞泥",
+      "foreign_lots": 2868,
+      "trust_lots": 23,
+      "total_lots": 3323
+    },
+    {
+      "code": "2412",
+      "name": "中華電",
+      "foreign_lots": 1973,
+      "trust_lots": 998,
+      "total_lots": 3246
+    },
+    {
+      "code": "2609",
+      "name": "陽明",
+      "foreign_lots": 3245,
+      "trust_lots": 14,
+      "total_lots": 3214
+    }
+  ]
+}
