@@ -1,56 +1,58 @@
 {
-  "session": "premarket",
-  "session_label": "盤前 08:00",
-  "updated_at_taipei": "2026-12-16 08:45 Asia/Taipei",
-  "trade_date": "115/12/15",
-  "t86_date": "20261215",
-  "taiex": "36,102.06",
-  "taiex_change": "-926.11",
-  "trade_value_billion_twd": 6280.26,
+  "session": "postmarket",
+  "session_label": "盤後 18:00",
+  "updated_at_taipei": "2026-12-16 17:51 Asia/Taipei",
+  "trade_date": "115/12/16",
+  "t86_date": "20261216",
+  "taiex": "36,866.52",
+  "taiex_change": "764.46",
+  "trade_value_billion_twd": 8955.45,
   "stock_count": 1400,
   "endpoint_counts": {
     "STOCK_DAY_ALL": 1400,
     "BWIBBU_ALL": 1086,
     "STOCK_DAY_AVG_ALL": 29449,
-    "FMTQIK": 11,
+    "FMTQIK": 12,
     "MI_INDEX": 270,
-    "T86": 1335
+    "T86": 1353,
+    "TPEX_QUOTES": 1023,
+    "TPEX_PERATIO": 897
   },
   "top_both_buy_5": [
     {
-      "code": "2412",
-      "name": "中華電",
-      "foreign_lots": 6486,
-      "trust_lots": 1168,
-      "total_lots": 8035
+      "code": "2409",
+      "name": "友達",
+      "foreign_lots": 33379,
+      "trust_lots": 1,
+      "total_lots": 39061
     },
     {
-      "code": "2327",
-      "name": "國巨*",
-      "foreign_lots": 1578,
-      "trust_lots": 210,
-      "total_lots": 1845
+      "code": "3481",
+      "name": "群創",
+      "foreign_lots": 19993,
+      "trust_lots": 29,
+      "total_lots": 21484
     },
     {
-      "code": "2855",
-      "name": "統一證",
-      "foreign_lots": 1155,
-      "trust_lots": 536,
-      "total_lots": 1691
+      "code": "1802",
+      "name": "台玻",
+      "foreign_lots": 4797,
+      "trust_lots": 2883,
+      "total_lots": 7791
     },
     {
-      "code": "3045",
-      "name": "台灣大",
-      "foreign_lots": 363,
-      "trust_lots": 950,
-      "total_lots": 1485
+      "code": "2317",
+      "name": "鴻海",
+      "foreign_lots": 12154,
+      "trust_lots": 260,
+      "total_lots": 6830
     },
     {
-      "code": "8039",
-      "name": "台虹",
-      "foreign_lots": 378,
-      "trust_lots": 500,
-      "total_lots": 1046
+      "code": "2353",
+      "name": "宏碁",
+      "foreign_lots": 2508,
+      "trust_lots": 2608,
+      "total_lots": 6489
     }
   ]
 }
