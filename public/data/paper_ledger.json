@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at_taipei": "2026-12-15 19:19 Asia/Taipei",
+  "generated_at_taipei": "2026-12-16 08:45 Asia/Taipei",
   "snapshot_trade_date": "20261215",
   "sources": {
     "premarket_repo": "jaykao1115/twse-premarket-brief",
     "postmarket_repo": "jaykao1115/twse-postmarket-brief",
-    "premarket_days_synced": 12,
+    "premarket_days_synced": 13,
     "postmarket_days_synced": 12,
     "tracked_dates": [
       "2026-11-27",
@@ -20,7 +20,8 @@
       "2026-12-10",
       "2026-12-11",
       "2026-12-14",
-      "2026-12-15"
+      "2026-12-15",
+      "2026-12-16"
     ]
   },
   "summary": {
@@ -874,6 +875,81 @@
     "daytrade_policy": "watchlist_only_no_auto_trade"
   },
   "daily_audit_logs": [
+    {
+      "date": "2026-12-16",
+      "mode": "swing",
+      "code": "2474",
+      "name": "可成",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-16",
+      "mode": "swing",
+      "code": "2412",
+      "name": "中華電",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-16",
+      "mode": "swing",
+      "code": "1773",
+      "name": "勝一",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-16",
+      "mode": "swing",
+      "code": "1232",
+      "name": "大統益",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-16",
+      "mode": "swing",
+      "code": "1215",
+      "name": "卜蜂",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
     {
       "date": "2026-12-15",
       "mode": "swing",
