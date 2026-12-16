@@ -146,7 +146,7 @@
               <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[10px] sm:text-[11px] text-gray-400">
                 <span class="inline-flex items-center gap-1">
                   <span id="statusDot" class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                  <span id="statusText" class="truncate max-w-[110px] sm:max-w-none">初始化中...</span>
+                  <span id="statusText" class="truncate max-w-[160px] sm:max-w-none">初始化中...</span>
                 </span>
                 <span class="text-gray-700">|</span>
                 <span>行情：<strong id="statusTradeDate" class="text-gray-200 tabular-nums">--</strong></span>
@@ -223,27 +223,28 @@
       </div>
 
       <!-- 第二列：6 支官方端點即時狀態燈號 + 主分頁導覽（手機版改由底部導覽列取代，大幅釋放可視高度） -->
-      <div id="headerSecondaryBar" class="hidden md:flex flex-col lg:flex-row lg:items-center justify-between gap-2 pb-0 border-t border-[#1f2937]/70 pt-2">
-        <nav class="flex items-center gap-1 -mb-px overflow-x-auto no-scrollbar" aria-label="主要功能分頁">
-          <button data-tab="overview" class="tab-btn px-4 py-2 text-sm font-medium whitespace-nowrap border-b-2 border-sky-400 text-white transition cursor-pointer">
+      <div id="headerSecondaryBar" class="hidden md:flex flex-col border-t border-[#1f2937]/70 pt-2">
+        <!-- 6 支端點燈號列 -->
+        <div id="topEndpointBadges" class="flex flex-wrap items-center gap-1.5 pb-2 border-b border-[#1f2937]/60"></div>
+
+        <!-- 主分頁導覽（獨佔整列寬度，避免與端點燈號爭搶寬度造成文字截斷） -->
+        <nav class="flex flex-wrap items-center gap-x-1 gap-y-0.5 -mb-px pt-1" aria-label="主要功能分頁">
+          <button data-tab="overview" class="tab-btn inline-flex items-center shrink-0 px-2.5 lg:px-4 py-2 text-[13px] lg:text-sm font-medium whitespace-nowrap border-b-2 border-sky-400 text-white transition cursor-pointer">
             大盤與籌碼總覽
           </button>
-          <button data-tab="screener" class="tab-btn px-4 py-2 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center gap-1.5 transition cursor-pointer">
+          <button data-tab="screener" class="tab-btn inline-flex items-center gap-1.5 shrink-0 px-2.5 lg:px-4 py-2 text-[13px] lg:text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-gray-400 hover:text-gray-200 transition cursor-pointer">
             <span>潛力個股與籌碼篩選器</span>
             <span id="tabScreenerCount" class="text-[11px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-300 tabular-nums">0</span>
           </button>
-          <button data-tab="watchlist" class="tab-btn px-4 py-2 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center gap-1.5 transition cursor-pointer">
+          <button data-tab="watchlist" class="tab-btn inline-flex items-center gap-1.5 shrink-0 px-2.5 lg:px-4 py-2 text-[13px] lg:text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-gray-400 hover:text-gray-200 transition cursor-pointer">
             <span>自選觀察清單與交易計畫</span>
             <span id="tabWatchlistCount" class="text-[11px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 tabular-nums">0</span>
           </button>
-          <button data-tab="paper-ledger" class="tab-btn px-4 py-2 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center gap-1.5 transition cursor-pointer">
+          <button data-tab="paper-ledger" class="tab-btn inline-flex items-center gap-1.5 shrink-0 px-2.5 lg:px-4 py-2 text-[13px] lg:text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-gray-400 hover:text-gray-200 transition cursor-pointer">
             <span>模擬帳本與選股稽核</span>
             <span id="tabLedgerCount" class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 tabular-nums">0</span>
           </button>
         </nav>
-
-        <!-- 6 支端點燈號列 -->
-        <div id="topEndpointBadges" class="flex flex-wrap items-center gap-1.5 pb-2 lg:pb-1"></div>
       </div>
     </div>
   </header>
@@ -507,14 +508,23 @@
       <div class="terminal-card rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-semibold text-white">自選觀察清單與交易計畫</h2>
-          <p class="text-xs text-gray-400 mt-0.5">本機持久化儲存。同步後自動帶入最新收盤價、未實現損益、風險報酬比 (R:R) 以及當日 T86 外資／投信／三大法人買賣超徽章。</p>
+          <p class="text-xs text-gray-400 mt-0.5">本機持久化儲存，支援上市與上櫃標的。同步後自動帶入最新收盤價、未實現損益、風險報酬比 (R:R) 以及當日 T86 外資／投信／三大法人買賣超徽章。</p>
         </div>
-        <form id="manualAddWatchForm" class="flex items-center gap-2 shrink-0">
-          <input id="manualWatchCodeInput" type="text" maxlength="8" placeholder="輸入股票代號 (如 2330)" class="w-44 px-3 py-2 rounded-xl bg-[#0b0f17] border border-[#1f2937] text-xs font-mono text-white placeholder-gray-500 focus:outline-none focus:border-sky-500" />
-          <button type="submit" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium whitespace-nowrap transition cursor-pointer">
-            + 加入自選
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <form id="manualAddWatchForm" class="flex items-center gap-2 shrink-0">
+            <input id="manualWatchCodeInput" type="text" maxlength="20" placeholder="輸入代號或股名 (如 2330、8299、台積電)" class="w-56 sm:w-64 px-3 py-2 rounded-xl bg-[#0b0f17] border border-[#1f2937] text-xs font-mono text-white placeholder-gray-500 focus:outline-none focus:border-sky-500" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium whitespace-nowrap transition cursor-pointer">
+              + 加入自選
+            </button>
+          </form>
+          <button id="btnWatchlistSync" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0b0f17] hover:bg-gray-800 text-sky-300 text-xs font-medium border border-[#1f2937] whitespace-nowrap transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+              <path d="M21 3v5h-5"></path>
+            </svg>
+            <span>同步行情</span>
           </button>
-        </form>
+        </div>
       </div>
 
       <div id="watchlistCardsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
@@ -686,19 +696,19 @@
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="22 12 18 12 15 20 9 4 6 12 2 12"></polyline>
         </svg>
-        <span>總覽</span>
+        <span class="whitespace-nowrap">總覽</span>
       </button>
       <button type="button" data-tab="screener" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-gray-400 transition cursor-pointer">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
         </svg>
-        <span>篩選</span>
+        <span class="whitespace-nowrap">篩選</span>
       </button>
       <button type="button" data-tab="watchlist" class="mobile-tab-btn relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-gray-400 transition cursor-pointer">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
         </svg>
-        <span>自選</span>
+        <span class="whitespace-nowrap">自選</span>
         <span id="mobileWatchlistCount" class="hidden absolute top-1 right-1/4 px-1 min-w-[16px] h-4 rounded-full bg-amber-500/25 text-amber-300 text-[10px] leading-4 text-center tabular-nums">0</span>
       </button>
       <button type="button" data-tab="paper-ledger" class="mobile-tab-btn relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-gray-400 transition cursor-pointer">
@@ -708,7 +718,7 @@
           <line x1="16" y1="13" x2="8" y2="13"></line>
           <line x1="16" y1="17" x2="8" y2="17"></line>
         </svg>
-        <span>帳本</span>
+        <span class="whitespace-nowrap">帳本</span>
         <span id="mobileLedgerCount" class="hidden absolute top-1 right-1/4 px-1 min-w-[16px] h-4 rounded-full bg-emerald-500/25 text-emerald-300 text-[10px] leading-4 text-center tabular-nums">0</span>
       </button>
     </div>
@@ -971,13 +981,19 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           FMTQIK: [],
           MI_INDEX: [],
           T86: null,
+          TPEX_QUOTES: [],
+          TPEX_PERATIO: [],
         },
+        hasLoadedMarketData: false,
+        isInitialLoading: true,
         fmtqikList: [],
         sectors: [],
         t86Map: new Map(),
         t86Summary: null,
         stocks: [],
         stockMap: new Map(),
+        avgFallbackMap: new Map(),
+        stockNameMap: new Map(),
         watchlist: [],
         plans: {},
         screener: {
@@ -1246,6 +1262,100 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
         } catch {
           state.plans = {};
         }
+
+        reconcileWatchlistWithMarketData(false);
+      }
+
+      function toHalfWidthAscii(str) {
+        return String(str ?? '')
+          .replace(/\u3000/g, ' ')
+          .replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+      }
+
+      function normalizeWatchCode(raw, useNameLookup = true) {
+        const trimmed = toHalfWidthAscii(raw).trim();
+        if (!trimmed) return '';
+
+        // 1. 若為中文股名且已建立名稱索引，優先精確對應股票代號
+        if (useNameLookup && state.stockNameMap.size > 0 && state.stockNameMap.has(trimmed)) {
+          return state.stockNameMap.get(trimmed);
+        }
+
+        // 2. 轉大寫並去除常見交易所前綴與後綴（如 2330.TW、3293.TWO、TW:2330、TPEX:8299）
+        let cleaned = trimmed.toUpperCase();
+        cleaned = cleaned.replace(/^(TW:|TPE:|TPEX:|OTC:)\s*/i, '');
+        cleaned = cleaned.replace(/\.(TW|TWO)$/i, '');
+
+        // 3. 若輸入包含空白（例如 "2330 台積電"、"8299 群聯"），擷取前段代號 token
+        const parts = cleaned.split(/\s+/).filter(Boolean);
+        if (parts.length > 1) {
+          const lead = parts[0].replace(/\.(TW|TWO)$/i, '');
+          if (/^[0-9A-Z]{4,6}$/.test(lead)) {
+            return lead;
+          }
+        }
+
+        const compact = cleaned.replace(/\s+/g, '');
+
+        // 4. 若尚未命中股價表，再嘗試以去空白／大寫後的名稱查找
+        if (
+          useNameLookup &&
+          state.stockNameMap.size > 0 &&
+          !state.stockMap.has(compact) &&
+          !state.avgFallbackMap.has(compact)
+        ) {
+          if (state.stockNameMap.has(cleaned)) return state.stockNameMap.get(cleaned);
+          if (state.stockNameMap.has(compact)) return state.stockNameMap.get(compact);
+        }
+
+        return compact;
+      }
+
+      function reconcileWatchlistWithMarketData(useNameLookup = true) {
+        if (!Array.isArray(state.watchlist)) {
+          state.watchlist = [];
+          return false;
+        }
+        let changed = false;
+        const nextList = [];
+        const seen = new Set();
+
+        for (const rawEntry of state.watchlist) {
+          const origKey = String(rawEntry ?? '');
+          const norm = normalizeWatchCode(rawEntry, useNameLookup);
+          if (!norm) {
+            changed = true;
+            continue;
+          }
+          if (origKey !== norm) {
+            changed = true;
+            const oldPlan = state.plans[origKey];
+            if (oldPlan && typeof oldPlan === 'object') {
+              const targetPlan = state.plans[norm] && typeof state.plans[norm] === 'object'
+                ? state.plans[norm]
+                : { entry: '', target: '', stop: '', note: '' };
+              for (const field of ['entry', 'target', 'stop', 'note']) {
+                if ((targetPlan[field] === '' || targetPlan[field] === undefined || targetPlan[field] === null) && oldPlan[field]) {
+                  targetPlan[field] = oldPlan[field];
+                }
+              }
+              state.plans[norm] = targetPlan;
+              delete state.plans[origKey];
+            }
+          }
+          if (seen.has(norm)) {
+            changed = true;
+            continue;
+          }
+          seen.add(norm);
+          nextList.push(norm);
+        }
+
+        if (changed) {
+          state.watchlist = nextList;
+          saveWatchlistStorage();
+        }
+        return changed;
       }
 
       // =========================================================================
@@ -1545,6 +1655,7 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           state.endpointStatus[k] = { status: 'loading', msg: '同步中' };
         }
         renderHeaderStatus();
+        renderWatchlist();
 
         const todayYmd = getTaipeiTodayYmd();
 
@@ -1576,9 +1687,36 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           await Promise.allSettled(fallbacks);
         }
 
+        // 階段 4：保留既有上櫃（TPEx）快照；若記憶體中尚未載入上櫃資料，靜默從排程快照補齊
+        if (!Array.isArray(state.raw.TPEX_QUOTES) || state.raw.TPEX_QUOTES.length === 0) {
+          try {
+            const snapRes = await fetch(`./data/latest.json?t=${Date.now()}`, { cache: 'no-store' });
+            if (snapRes.ok) {
+              const snapPayload = await snapRes.json();
+              const snapRaw = snapPayload && snapPayload.raw;
+              if (snapRaw && Array.isArray(snapRaw.TPEX_QUOTES) && snapRaw.TPEX_QUOTES.length > 0) {
+                state.raw.TPEX_QUOTES = snapRaw.TPEX_QUOTES;
+              }
+              if (snapRaw && Array.isArray(snapRaw.TPEX_PERATIO) && snapRaw.TPEX_PERATIO.length > 0) {
+                state.raw.TPEX_PERATIO = snapRaw.TPEX_PERATIO;
+              }
+            }
+          } catch {
+            // 忽略靜默補齊錯誤
+          }
+        }
+
         const okCount = ALL_ENDPOINT_KEYS.filter((k) => state.endpointStatus[k].status === 'ok').length;
 
         state.isSyncing = false;
+        state.isInitialLoading = false;
+        if (
+          okCount > 0 ||
+          (state.raw.STOCK_DAY_ALL || []).length > 0 ||
+          (state.raw.TPEX_QUOTES || []).length > 0
+        ) {
+          state.hasLoadedMarketData = true;
+        }
         if (spinner) spinner.classList.remove('animate-spin');
 
         rebuildAllDerivedData();
@@ -1814,12 +1952,51 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
         }
 
         const avgMap = new Map();
+        const avgFallbackMap = new Map();
         for (const r of state.raw.STOCK_DAY_AVG_ALL || []) {
-          const code = String(r.Code || '').trim();
+          const code = String(r.Code || '').trim().toUpperCase();
           if (code) {
+            const monthlyAvg = parseNum(r.MonthlyAveragePrice);
+            const closeAvgSrc = parseNum(r.ClosingPrice);
+            const name = String(r.Name || '').trim();
             avgMap.set(code, {
-              monthlyAvg: parseNum(r.MonthlyAveragePrice),
-              closeAvgSrc: parseNum(r.ClosingPrice),
+              monthlyAvg,
+              closeAvgSrc,
+            });
+            let monthlyBias = null;
+            if (closeAvgSrc !== null && monthlyAvg !== null && monthlyAvg > 0) {
+              monthlyBias = ((closeAvgSrc - monthlyAvg) / monthlyAvg) * 100;
+            }
+            avgFallbackMap.set(code, {
+              code,
+              name: name || code,
+              market: 'OTHER',
+              isFallbackAvg: true,
+              close: closeAvgSrc,
+              open: null,
+              high: null,
+              low: null,
+              change: null,
+              changePct: null,
+              isExDiv: false,
+              volumeShares: 0,
+              volumeLots: 0,
+              tradeValue: 0,
+              transaction: 0,
+              pe: null,
+              yield: null,
+              pb: null,
+              monthlyAvg,
+              monthlyBias,
+              hasT86: false,
+              t86: null,
+              foreignLots: null,
+              trustLots: null,
+              dealerLots: null,
+              instTotalLots: null,
+              instVolRatio: null,
+              score: 0,
+              scoreBreakdown: [],
             });
           }
         }
@@ -1828,12 +2005,13 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
         state.t86Map = parseT86Raw(state.raw.T86);
         const hasT86 = state.t86Map.size > 0;
 
-        // 5. 合併個股主資料
+        // 5. 合併個股主資料（上市 TWSE）
         const stocks = [];
         const stockMap = new Map();
+        const stockNameMap = new Map();
 
         for (const r of state.raw.STOCK_DAY_ALL || []) {
-          const code = String(r.Code || '').trim();
+          const code = String(r.Code || '').trim().toUpperCase();
           if (!code) continue;
           const name = String(r.Name || '').trim();
           const close = parseNum(r.ClosingPrice);
@@ -1874,6 +2052,7 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           const item = {
             code,
             name,
+            market: 'TWSE',
             close,
             open,
             high,
@@ -1905,10 +2084,101 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
 
           stocks.push(item);
           stockMap.set(code, item);
+          if (name && !stockNameMap.has(name)) {
+            stockNameMap.set(name, code);
+          }
+        }
+
+        // 5b. 合併上櫃（TPEx）行情與估值至 stockMap（供自選觀察清單與個股抽屜查詢，不影響上市大盤家數統計）
+        const tpexPeMap = new Map();
+        for (const r of state.raw.TPEX_PERATIO || []) {
+          const code = String(r.SecuritiesCompanyCode || '').trim().toUpperCase();
+          if (code) {
+            tpexPeMap.set(code, {
+              pe: parseNum(r.PriceEarningRatio),
+              yield: parseNum(r.YieldRatio),
+              pb: parseNum(r.PriceBookRatio),
+            });
+          }
+        }
+
+        for (const r of state.raw.TPEX_QUOTES || []) {
+          const code = String(r.SecuritiesCompanyCode || '').trim().toUpperCase();
+          if (!code || stockMap.has(code)) continue;
+          const name = String(r.CompanyName || '').trim();
+          const close = parseNum(r.Close);
+          const open = parseNum(r.Open);
+          const high = parseNum(r.High);
+          const low = parseNum(r.Low);
+          const volumeShares = parseNum(r.TradingShares) || 0;
+          const volumeLots = volumeShares / 1000;
+          const tradeValue = parseNum(r.TransactionAmount) || 0;
+          const transaction = parseNum(r.TransactionNumber) || 0;
+          const chg = parseChangeVal(r.Change);
+          const change = chg.val;
+          const isExDiv = chg.isExDiv;
+
+          let changePct = null;
+          if (close !== null && change !== null) {
+            const prevClose = close - change;
+            if (prevClose > 0) {
+              changePct = (change / prevClose) * 100;
+            }
+          }
+
+          const peInfo = tpexPeMap.get(code) || {};
+          const item = {
+            code,
+            name: name || code,
+            market: 'TPEX',
+            close,
+            open,
+            high,
+            low,
+            change,
+            changePct,
+            isExDiv,
+            volumeShares,
+            volumeLots,
+            tradeValue,
+            transaction,
+            pe: peInfo.pe ?? null,
+            yield: peInfo.yield ?? null,
+            pb: peInfo.pb ?? null,
+            monthlyAvg: null,
+            monthlyBias: null,
+            hasT86: false,
+            t86: null,
+            foreignLots: null,
+            trustLots: null,
+            dealerLots: null,
+            instTotalLots: null,
+            instVolRatio: null,
+          };
+
+          const scoreRes = computeStockScore(item, false);
+          item.score = scoreRes.total;
+          item.scoreBreakdown = scoreRes.breakdown;
+
+          stockMap.set(code, item);
+          if (name && !stockNameMap.has(name)) {
+            stockNameMap.set(name, code);
+          }
+        }
+
+        // 5c. 補齊 STOCK_DAY_AVG_ALL 備援名稱查找表（權證／其他標的）
+        for (const [code, fb] of avgFallbackMap.entries()) {
+          if (!stockMap.has(code) && fb.name && !stockNameMap.has(fb.name)) {
+            stockNameMap.set(fb.name, code);
+          }
         }
 
         state.stocks = stocks;
         state.stockMap = stockMap;
+        state.avgFallbackMap = avgFallbackMap;
+        state.stockNameMap = stockNameMap;
+
+        reconcileWatchlistWithMarketData(true);
 
         // 6. 彙總 T86 市場買賣超張數與收盤價估算金額（億元）
         if (hasT86) {
@@ -2572,7 +2842,7 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
       // 9. 自選觀察清單與交易計畫
       // =========================================================================
       function toggleWatchlist(code) {
-        const c = String(code || '').trim().toUpperCase();
+        const c = normalizeWatchCode(code, true);
         if (!c) return;
         const idx = state.watchlist.indexOf(c);
         if (idx >= 0) {
@@ -2603,7 +2873,7 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
         emptyBox.classList.add('hidden');
 
         grid.innerHTML = state.watchlist.map((code) => {
-          const s = state.stockMap.get(code);
+          const s = state.stockMap.get(code) || state.avgFallbackMap.get(code);
           const p = state.plans[code] || { entry: '', target: '', stop: '', note: '' };
           const close = s ? s.close : null;
           const entry = parseNum(p.entry);
@@ -2617,6 +2887,23 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
             ? (target - entry) / (entry - stop)
             : null;
 
+          const marketBadge = s && s.market === 'TPEX'
+            ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/30">上櫃</span>`
+            : (s && s.isFallbackAvg
+              ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-gray-700/60 text-gray-300 border border-gray-600/50">其他</span>`
+              : '');
+
+          let titleHtml = '';
+          if (s) {
+            titleHtml = `<span class="text-base font-bold text-white">${escapeHtml(s.name)}</span>`;
+          } else if (state.isSyncing || state.isInitialLoading) {
+            titleHtml = `<span class="text-sm font-medium text-sky-300 animate-pulse">資料同步中...</span>`;
+          } else if (!state.hasLoadedMarketData && state.stockMap.size === 0) {
+            titleHtml = `<span class="text-sm font-medium text-amber-300">尚未同步資料（請點擊「同步行情」重試）</span>`;
+          } else {
+            titleHtml = `<span class="text-sm font-medium text-gray-400">查無此代號（非上市／上櫃標的）</span>`;
+          }
+
           const t86Badges = s && s.hasT86
             ? `<div class="flex flex-wrap items-center gap-1.5 mt-2 text-[11px] tabular-nums">
                 <span class="px-2 py-0.5 rounded bg-[#0b0f17] border border-[#1f2937]">外資 <strong class="${twColorClass(s.foreignLots)}">${fmtSignedLots(s.foreignLots)}</strong></span>
@@ -2629,10 +2916,11 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
             <div class="terminal-card rounded-2xl p-4 space-y-3" data-plan-card="${escapeHtml(code)}">
               <div class="flex items-start justify-between gap-2">
                 <button type="button" data-open-code="${escapeHtml(code)}" class="text-left group cursor-pointer">
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <span class="font-mono font-bold text-sky-400 group-hover:underline">${escapeHtml(code)}</span>
-                    <span class="text-base font-bold text-white">${escapeHtml(s ? s.name : '尚未同步資料')}</span>
-                    ${s ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${scoreBadgeStyle(s.score)}">評分 ${s.score}</span>` : ''}
+                    ${titleHtml}
+                    ${marketBadge}
+                    ${s && !s.isFallbackAvg ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${scoreBadgeStyle(s.score)}">評分 ${s.score}</span>` : ''}
                   </div>
                   <div class="mt-1 flex items-baseline gap-2.5 tabular-nums">
                     <span class="text-xl font-bold text-white">${fmtNum(close, 2)}</span>
@@ -3311,7 +3599,17 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
             loadedCount++;
           }
 
+          if (Array.isArray(raw.TPEX_QUOTES) && raw.TPEX_QUOTES.length > 0) {
+            state.raw.TPEX_QUOTES = raw.TPEX_QUOTES;
+          }
+          if (Array.isArray(raw.TPEX_PERATIO) && raw.TPEX_PERATIO.length > 0) {
+            state.raw.TPEX_PERATIO = raw.TPEX_PERATIO;
+          }
+
           if (loadedCount === 0) return false;
+
+          state.isInitialLoading = false;
+          state.hasLoadedMarketData = true;
 
           const badge = document.getElementById('snapshotBadge');
           const meta = payload.meta || {};

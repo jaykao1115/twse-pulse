@@ -38,6 +38,11 @@ OPENAPI_URLS = {
     "MI_INDEX": "https://openapi.twse.com.tw/v1/exchangeReport/MI_INDEX",
 }
 
+TPEX_OPENAPI_URLS = {
+    "TPEX_QUOTES": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes",
+    "TPEX_PERATIO": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis",
+}
+
 
 def _http_get_json(url: str, timeout: int = 25) -> Any:
     req = urllib.request.Request(
@@ -250,6 +255,20 @@ def fetch_openapi_safe(key: str) -> list[dict[str, Any]]:
     return []
 
 
+def fetch_tpex_safe(key: str, timeout: int = 20) -> list[dict[str, Any]]:
+    """Best-effort TPEx (上櫃) OpenAPI fetcher; returns [] on error so TWSE sync never fails."""
+    url = TPEX_OPENAPI_URLS.get(key)
+    if not url:
+        return []
+    try:
+        data = _http_get_json(url, timeout=timeout)
+        if isinstance(data, list):
+            return data
+    except Exception:
+        pass
+    return []
+
+
 def compute_pulse_meta(
     raw: dict[str, Any],
     session: str,
@@ -309,6 +328,8 @@ def compute_pulse_meta(
             "FMTQIK": len(fmtqik),
             "MI_INDEX": len(raw.get("MI_INDEX") or []),
             "T86": len((t86 or {}).get("data") or []),
+            "TPEX_QUOTES": len(raw.get("TPEX_QUOTES") or []),
+            "TPEX_PERATIO": len(raw.get("TPEX_PERATIO") or []),
         },
         "top_both_buy_5": both_buy[:5],
     }
@@ -344,6 +365,8 @@ def main() -> int:
             "FMTQIK": [],
             "MI_INDEX": [],
             "T86": None,
+            "TPEX_QUOTES": [],
+            "TPEX_PERATIO": [],
         }
     else:
         print(f"[TWSE Pulse Sync] 開始抓取官方端點 ({args.session}, {updated_at})...")
@@ -364,6 +387,8 @@ def main() -> int:
             bwibbu = fetch_openapi_safe("BWIBBU_ALL")
 
         t86 = fetch_t86_smart(mi_ymd or target_ymd)
+        tpex_quotes = fetch_tpex_safe("TPEX_QUOTES")
+        tpex_peratio = fetch_tpex_safe("TPEX_PERATIO")
         raw = {
             "STOCK_DAY_ALL": stocks,
             "BWIBBU_ALL": bwibbu,
@@ -371,6 +396,8 @@ def main() -> int:
             "FMTQIK": fmtqik,
             "MI_INDEX": sectors,
             "T86": t86,
+            "TPEX_QUOTES": tpex_quotes,
+            "TPEX_PERATIO": tpex_peratio,
         }
 
     meta = compute_pulse_meta(raw, args.session, updated_at)
