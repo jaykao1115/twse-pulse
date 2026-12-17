@@ -1776,12 +1776,26 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
         const idxForeignEx = fields.findIndex((f) => f.includes('外陸資買賣超股數'));
         const idxForeignDealer = fields.findIndex((f) => f.includes('外資自營商買賣超股數'));
         const idxTrust = fields.findIndex((f) => f.includes('投信買賣超股數'));
-        // 精準匹配自營商彙總欄位（排除自行買賣與避險，避免重複加總）
-        const idxDealerTotal = fields.findIndex(
-          (f) => f === '自營商買賣超股數' || (f.includes('自營商買賣超股數') && !f.includes('自行') && !f.includes('避險'))
+        // 精準匹配自營商彙總欄位：先精確比對「自營商買賣超股數／(合計)」，再退回排除「外資／外陸資／自行／避險」的子字串匹配
+        let idxDealerTotal = fields.findIndex(
+          (f) => f === '自營商買賣超股數' || f === '自營商買賣超股數(合計)' || f === '自營商買賣超股數（合計）'
         );
-        const idxDealerSelf = fields.findIndex((f) => f.includes('自營商買賣超股數') && f.includes('自行'));
-        const idxDealerHedge = fields.findIndex((f) => f.includes('自營商買賣超股數') && f.includes('避險'));
+        if (idxDealerTotal < 0) {
+          idxDealerTotal = fields.findIndex(
+            (f) =>
+              f.includes('自營商買賣超股數') &&
+              !f.includes('外資') &&
+              !f.includes('外陸資') &&
+              !f.includes('自行') &&
+              !f.includes('避險')
+          );
+        }
+        const idxDealerSelf = fields.findIndex(
+          (f) => f.includes('自營商買賣超股數') && !f.includes('外資') && !f.includes('外陸資') && f.includes('自行')
+        );
+        const idxDealerHedge = fields.findIndex(
+          (f) => f.includes('自營商買賣超股數') && !f.includes('外資') && !f.includes('外陸資') && f.includes('避險')
+        );
         const idxInstTotal = fields.findIndex((f) => f.includes('三大法人買賣超股數'));
 
         if (idxCode < 0) return map;
