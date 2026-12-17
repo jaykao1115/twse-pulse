@@ -14,6 +14,7 @@ import argparse
 import json
 import re
 import ssl
+import time
 import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -255,24 +256,77 @@ def fetch_openapi_safe(key: str) -> list[dict[str, Any]]:
     return []
 
 
-def fetch_tpex_safe(key: str, timeout: int = 20) -> list[dict[str, Any]]:
-    """Best-effort TPEx (上櫃) OpenAPI fetcher; returns [] on error so TWSE sync never fails."""
+TPEX_PRESERVABLE_KEYS = ("TPEX_QUOTES", "TPEX_PERATIO")
+
+
+def fetch_tpex_safe(
+    key: str,
+    timeout: int = 30,
+    retries: int = 3,
+    backoff_base: float = 2.0,
+) -> list[dict[str, Any]]:
+    """Best-effort TPEx (上櫃) OpenAPI fetcher with retry/backoff and warning logs."""
     url = TPEX_OPENAPI_URLS.get(key)
     if not url:
         return []
-    try:
-        data = _http_get_json(url, timeout=timeout)
-        if isinstance(data, list):
-            return data
-    except Exception:
-        pass
+    attempts = max(1, int(retries))
+    for attempt in range(1, attempts + 1):
+        try:
+            data = _http_get_json(url, timeout=timeout)
+            if isinstance(data, list):
+                return data
+            print(
+                f"[TWSE Pulse Sync] WARN: {key} attempt {attempt}/{attempts} returned non-list payload ({type(data).__name__})."
+            )
+            return []
+        except Exception as exc:
+            print(
+                f"[TWSE Pulse Sync] WARN: {key} attempt {attempt}/{attempts} failed: {type(exc).__name__}: {exc}"
+            )
+            if attempt < attempts and backoff_base > 0:
+                time.sleep(backoff_base * (2 ** (attempt - 1)))
     return []
+
+
+def load_previous_snapshot(path: Path) -> dict[str, Any] | None:
+    """Load an existing latest.json snapshot if present and valid JSON."""
+    if not path.exists():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(payload, dict):
+            return payload
+    except Exception as exc:
+        print(f"[TWSE Pulse Sync] WARN: failed to read previous snapshot {path}: {type(exc).__name__}: {exc}")
+    return None
+
+
+def preserve_tpex_from_previous(
+    raw: dict[str, Any],
+    previous_snapshot: dict[str, Any] | None,
+) -> list[str]:
+    """Carry forward non-empty TPEx lists from previous snapshot when live fetch returns empty."""
+    preserved: list[str] = []
+    prev_raw = previous_snapshot.get("raw") if isinstance(previous_snapshot, dict) else None
+    if not isinstance(prev_raw, dict):
+        return preserved
+    for key in TPEX_PRESERVABLE_KEYS:
+        current_val = raw.get(key)
+        prev_val = prev_raw.get(key)
+        if (not isinstance(current_val, list) or len(current_val) == 0) and isinstance(prev_val, list) and len(prev_val) > 0:
+            raw[key] = prev_val
+            preserved.append(key)
+            print(
+                f"[TWSE Pulse Sync] WARN: {key} live fetch returned 0 rows; preserved {len(prev_val)} rows from previous snapshot."
+            )
+    return preserved
 
 
 def compute_pulse_meta(
     raw: dict[str, Any],
     session: str,
     updated_at: str,
+    preserved_endpoints: list[str] | None = None,
 ) -> dict[str, Any]:
     fmtqik = raw.get("FMTQIK") or []
     latest_mkt = fmtqik[-1] if fmtqik else {}
@@ -311,7 +365,7 @@ def compute_pulse_meta(
                 )
         both_buy.sort(key=lambda x: x["total_lots"], reverse=True)
 
-    return {
+    meta: dict[str, Any] = {
         "session": session,
         "session_label": "盤前 08:00" if session == "premarket" else "盤後 18:00",
         "updated_at_taipei": updated_at,
@@ -333,6 +387,9 @@ def compute_pulse_meta(
         },
         "top_both_buy_5": both_buy[:5],
     }
+    if preserved_endpoints:
+        meta["preserved_endpoints"] = list(preserved_endpoints)
+    return meta
 
 
 def main() -> int:
@@ -400,12 +457,22 @@ def main() -> int:
             "TPEX_PERATIO": tpex_peratio,
         }
 
-    meta = compute_pulse_meta(raw, args.session, updated_at)
-    snapshot = {"meta": meta, "raw": raw}
-
     latest_path = DATA_DIR / "latest.json"
     meta_path = DATA_DIR / "meta.json"
     hist_path = HISTORY_DIR / f"{now_tp.strftime('%Y-%m-%d')}_{args.session}.json"
+
+    preserved_endpoints: list[str] = []
+    if not args.sample:
+        previous_snapshot = load_previous_snapshot(latest_path)
+        preserved_endpoints = preserve_tpex_from_previous(raw, previous_snapshot)
+
+    meta = compute_pulse_meta(
+        raw,
+        args.session,
+        updated_at,
+        preserved_endpoints=preserved_endpoints,
+    )
+    snapshot = {"meta": meta, "raw": raw}
 
     latest_path.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")

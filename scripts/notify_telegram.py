@@ -14,6 +14,16 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 META_PATH = PROJECT_ROOT / "public" / "data" / "meta.json"
 
 
+CORE_TWSE_ENDPOINTS = (
+    "STOCK_DAY_ALL",
+    "BWIBBU_ALL",
+    "STOCK_DAY_AVG_ALL",
+    "FMTQIK",
+    "MI_INDEX",
+    "T86",
+)
+
+
 def build_message(meta: dict, pulse_url: str) -> str:
     session_label = meta.get("session_label", "每日同步")
     updated = meta.get("updated_at_taipei", "--")
@@ -24,7 +34,17 @@ def build_message(meta: dict, pulse_url: str) -> str:
     val_bn = meta.get("trade_value_billion_twd")
     val_str = f"{val_bn:,.2f} 億元" if isinstance(val_bn, (int, float)) else "無法確認"
     counts = meta.get("endpoint_counts") or {}
-    ok_eps = sum(1 for v in counts.values() if isinstance(v, int) and v > 0)
+    ok_eps = sum(1 for k in CORE_TWSE_ENDPOINTS if isinstance(counts.get(k), int) and counts[k] > 0)
+    tpex_quotes = counts.get("TPEX_QUOTES")
+    tpex_preserved = "TPEX_QUOTES" in (meta.get("preserved_endpoints") or [])
+    if isinstance(tpex_quotes, int) and tpex_quotes > 0:
+        tpex_line = (
+            f"🏢 上櫃 TPEx：{tpex_quotes:,} 筆（沿用前次快照）"
+            if tpex_preserved
+            else f"🏢 上櫃 TPEx：{tpex_quotes:,} 筆"
+        )
+    else:
+        tpex_line = "🏢 上櫃 TPEx：0 筆（尚未同步）"
 
     lines = [
         f"⚡ TWSE Pulse 平台已更新（{session_label}）",
@@ -32,6 +52,7 @@ def build_message(meta: dict, pulse_url: str) -> str:
         f"📅 行情日：{trade_date}｜T86 日：{t86_date}",
         f"📈 加權指數：{taiex}（漲跌 {chg}）｜成交金額：{val_str}",
         f"🛰️ 官方端點狀態：{ok_eps}/6 正常（上市個股 {meta.get('stock_count', 0)} 筆）",
+        tpex_line,
     ]
 
     top_both = meta.get("top_both_buy_5") or []

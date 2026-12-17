@@ -125,7 +125,7 @@
   <header class="sticky top-0 z-40 bg-[#0b0f17]/95 backdrop-blur-md border-b border-[#1f2937]">
     <div class="max-w-[1540px] mx-auto px-3 sm:px-6">
       <!-- 第一列：品牌、Proxy 快速輸入、T86 日期選擇、操作按鈕 -->
-      <div class="flex flex-col xl:flex-row xl:items-center justify-between py-2.5 sm:py-3 gap-2.5 sm:gap-3">
+      <div class="flex flex-col 2xl:flex-row 2xl:items-center justify-between py-2.5 sm:py-3 gap-2.5 sm:gap-3">
         <!-- 品牌與即時狀態 + 手機快速按鈕 -->
         <div class="flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -181,9 +181,9 @@
         </div>
 
         <!-- 右側快速控制列：桌機常駐，手機由「設定」展開 -->
-        <div id="mobileToolsPanel" class="hidden xl:flex flex-wrap items-center gap-2 pt-2 xl:pt-0 border-t border-[#1f2937]/70 xl:border-t-0">
+        <div id="mobileToolsPanel" class="hidden xl:flex flex-wrap xl:flex-nowrap items-center gap-2 pt-2 2xl:pt-0 border-t border-[#1f2937]/70 2xl:border-t-0">
           <!-- Proxy 輸入框（含自動記憶提示與恢復預設按鈕） -->
-          <div class="flex items-center gap-1.5 rounded-xl bg-[#111827] border border-[#1f2937] focus-within:border-sky-500 px-2.5 py-1.5 w-full sm:w-auto sm:min-w-[340px] flex-1 xl:flex-none">
+          <div class="flex items-center gap-1.5 rounded-xl bg-[#111827] border border-[#1f2937] focus-within:border-sky-500 px-2.5 py-1.5 w-full sm:w-auto sm:min-w-[280px] flex-1 2xl:flex-none 2xl:w-[270px]">
             <span class="text-[11px] text-gray-500 shrink-0 select-none">Proxy</span>
             <input id="topProxyInput" type="text" placeholder="留空即改用直連，或點右側恢復預設" class="w-full min-w-[100px] bg-transparent text-xs font-mono text-gray-100 placeholder-gray-600 focus:outline-none" />
             <span id="proxySavedHint" class="hidden sm:inline shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-emerald-500/10 text-emerald-400/80 border border-emerald-500/20 whitespace-nowrap transition-colors">已自動記憶</span>
@@ -193,7 +193,7 @@
           </div>
 
           <!-- T86 指定日期選擇器 -->
-          <div class="flex items-center justify-between sm:justify-start rounded-xl bg-[#111827] border border-[#1f2937] focus-within:border-sky-500 px-2.5 py-1 w-full sm:w-auto">
+          <div class="flex items-center justify-between sm:justify-start rounded-xl bg-[#111827] border border-[#1f2937] focus-within:border-sky-500 px-2.5 py-1 w-full sm:w-auto shrink-0">
             <span class="text-[11px] text-gray-400 mr-1.5 whitespace-nowrap">T86 日期</span>
             <input id="t86DatePicker" type="date" title="手動指定 T86 三大法人資料日期" class="bg-transparent text-xs font-mono text-gray-200 focus:outline-none tabular-nums" />
             <button id="btnRefetchT86" type="button" title="依指定日期重新抓取 T86" class="ml-1.5 px-2 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[11px] text-sky-400 font-medium transition cursor-pointer whitespace-nowrap">
@@ -202,7 +202,7 @@
           </div>
 
           <!-- 立即同步按鈕（桌機顯示） -->
-          <button id="btnSyncAll" type="button" class="hidden xl:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.98] text-white text-xs font-semibold transition cursor-pointer">
+          <button id="btnSyncAll" type="button" class="hidden xl:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.98] text-white text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer">
             <svg id="syncSpinner" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
               <path d="M21 3v5h-5"></path>
@@ -211,7 +211,7 @@
           </button>
 
           <!-- 連線教學 / 匯入 JSON 按鈕 -->
-          <button id="btnOpenHelperModal" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#111827] hover:bg-gray-800 text-gray-200 text-xs font-medium border border-[#1f2937] transition cursor-pointer w-full sm:w-auto">
+          <button id="btnOpenHelperModal" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#111827] hover:bg-gray-800 text-gray-200 text-xs font-medium border border-[#1f2937] whitespace-nowrap shrink-0 transition cursor-pointer w-full sm:w-auto">
             <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="17 8 12 3 7 8"></polyline>
@@ -510,15 +510,15 @@
           <h2 class="text-base font-semibold text-white">自選觀察清單與交易計畫</h2>
           <p class="text-xs text-gray-400 mt-0.5">本機持久化儲存，支援上市與上櫃標的。同步後自動帶入最新收盤價、未實現損益、風險報酬比 (R:R) 以及當日 T86 外資／投信／三大法人買賣超徽章。</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <form id="manualAddWatchForm" class="flex items-center gap-2 shrink-0">
-            <input id="manualWatchCodeInput" type="text" maxlength="20" placeholder="輸入代號或股名 (如 2330、8299、台積電)" class="w-56 sm:w-64 px-3 py-2 rounded-xl bg-[#0b0f17] border border-[#1f2937] text-xs font-mono text-white placeholder-gray-500 focus:outline-none focus:border-sky-500" />
-            <button type="submit" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium whitespace-nowrap transition cursor-pointer">
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto shrink-0">
+          <form id="manualAddWatchForm" class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+            <input id="manualWatchCodeInput" type="text" maxlength="20" placeholder="輸入代號或股名 (如 2330、8299、台積電)" class="min-w-0 flex-1 sm:flex-initial sm:w-80 px-3 py-2 rounded-xl bg-[#0b0f17] border border-[#1f2937] text-xs font-mono text-white placeholder:font-sans placeholder-gray-500 focus:outline-none focus:border-sky-500" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium whitespace-nowrap shrink-0 transition cursor-pointer">
               + 加入自選
             </button>
           </form>
-          <button id="btnWatchlistSync" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0b0f17] hover:bg-gray-800 text-sky-300 text-xs font-medium border border-[#1f2937] whitespace-nowrap transition cursor-pointer">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <button id="btnWatchlistSync" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0b0f17] hover:bg-gray-800 text-sky-300 text-xs font-medium border border-[#1f2937] whitespace-nowrap shrink-0 transition cursor-pointer">
+            <svg id="watchlistSyncSpinner" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
               <path d="M21 3v5h-5"></path>
             </svg>
@@ -935,7 +935,7 @@
 from urllib.parse import urlparse, parse_qs
 from urllib.request import Request, urlopen
 
-ALLOWED = {"openapi.twse.com.tw", "www.twse.com.tw"}
+ALLOWED = {"openapi.twse.com.tw", "www.twse.com.tw", "www.tpex.org.tw"}
 
 class Proxy(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -1649,7 +1649,14 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
         saveProxyStorage(document.getElementById('topProxyInput').value, false);
 
         const spinner = document.getElementById('syncSpinner');
+        const watchSpinner = document.getElementById('watchlistSyncSpinner');
+        const watchSyncBtn = document.getElementById('btnWatchlistSync');
         if (spinner) spinner.classList.add('animate-spin');
+        if (watchSpinner) watchSpinner.classList.add('animate-spin');
+        if (watchSyncBtn) {
+          watchSyncBtn.disabled = true;
+          watchSyncBtn.classList.add('opacity-70');
+        }
 
         for (const k of ALL_ENDPOINT_KEYS) {
           state.endpointStatus[k] = { status: 'loading', msg: '同步中' };
@@ -1687,7 +1694,7 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           await Promise.allSettled(fallbacks);
         }
 
-        // 階段 4：保留既有上櫃（TPEx）快照；若記憶體中尚未載入上櫃資料，靜默從排程快照補齊
+        // 階段 4：保留既有上櫃（TPEx）快照；若記憶體中尚未載入上櫃資料，靜默從排程快照補齊，必要時嘗試自訂 Proxy
         if (!Array.isArray(state.raw.TPEX_QUOTES) || state.raw.TPEX_QUOTES.length === 0) {
           try {
             const snapRes = await fetch(`./data/latest.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -1705,6 +1712,26 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
             // 忽略靜默補齊錯誤
           }
         }
+        if (
+          (!Array.isArray(state.raw.TPEX_QUOTES) || state.raw.TPEX_QUOTES.length === 0) &&
+          state.proxyPrefix &&
+          !state.proxyPrefix.includes('twse-proxy.jaykao1115.workers.dev')
+        ) {
+          try {
+            const [tpexQuotes, tpexPeratio] = await Promise.allSettled([
+              fetchJsonWithTimeout('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes', 15000, bypassCache),
+              fetchJsonWithTimeout('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis', 15000, bypassCache),
+            ]);
+            if (tpexQuotes.status === 'fulfilled' && Array.isArray(tpexQuotes.value) && tpexQuotes.value.length > 0) {
+              state.raw.TPEX_QUOTES = tpexQuotes.value;
+            }
+            if (tpexPeratio.status === 'fulfilled' && Array.isArray(tpexPeratio.value) && tpexPeratio.value.length > 0) {
+              state.raw.TPEX_PERATIO = tpexPeratio.value;
+            }
+          } catch {
+            // 忽略 Proxy 403 / CORS 錯誤
+          }
+        }
 
         const okCount = ALL_ENDPOINT_KEYS.filter((k) => state.endpointStatus[k].status === 'ok').length;
 
@@ -1718,6 +1745,11 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           state.hasLoadedMarketData = true;
         }
         if (spinner) spinner.classList.remove('animate-spin');
+        if (watchSpinner) watchSpinner.classList.remove('animate-spin');
+        if (watchSyncBtn) {
+          watchSyncBtn.disabled = false;
+          watchSyncBtn.classList.remove('opacity-70');
+        }
 
         rebuildAllDerivedData();
         renderAll();
@@ -2262,7 +2294,7 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           T86: 'T86法人',
         };
 
-        badgesEl.innerHTML = ALL_ENDPOINT_KEYS.map((key) => {
+        const twseBadgesHtml = ALL_ENDPOINT_KEYS.map((key) => {
           const st = state.endpointStatus[key];
           let cls = 'bg-gray-800/80 text-gray-400 border-gray-700';
           let dotCls = 'bg-gray-500';
@@ -2282,6 +2314,27 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
             <span class="opacity-75">${escapeHtml(st.msg)}</span>
           </span>`;
         }).join('');
+
+        const tpexCount = Array.isArray(state.raw.TPEX_QUOTES) ? state.raw.TPEX_QUOTES.length : 0;
+        let tpexCls = 'bg-amber-500/10 text-amber-300 border-amber-500/30';
+        let tpexDotCls = 'bg-amber-400';
+        let tpexMsg = '未同步';
+        if (tpexCount > 0) {
+          tpexCls = 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30';
+          tpexDotCls = 'bg-emerald-400';
+          tpexMsg = `${tpexCount}筆(排程)`;
+        } else if (state.isSyncing || state.isInitialLoading) {
+          tpexCls = 'bg-sky-500/10 text-sky-300 border-sky-500/30';
+          tpexDotCls = 'bg-sky-400 animate-pulse';
+          tpexMsg = '同步中';
+        }
+        const tpexBadgeHtml = `<span id="tpexEndpointBadge" title="TPEX_QUOTES: ${escapeHtml(tpexMsg)}" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-mono ${tpexCls}">
+          <span class="w-1.5 h-1.5 rounded-full ${tpexDotCls}"></span>
+          <span>TPEx上櫃</span>
+          <span class="opacity-75">${escapeHtml(tpexMsg)}</span>
+        </span>`;
+
+        badgesEl.innerHTML = twseBadgesHtml + tpexBadgeHtml;
 
         document.getElementById('tabScreenerCount').textContent = state.stocks.length.toLocaleString('zh-TW');
         document.getElementById('tabWatchlistCount').textContent = state.watchlist.length.toLocaleString('zh-TW');
@@ -2872,6 +2925,8 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
         }
         emptyBox.classList.add('hidden');
 
+        const hasTpexData = Array.isArray(state.raw.TPEX_QUOTES) && state.raw.TPEX_QUOTES.length > 0;
+
         grid.innerHTML = state.watchlist.map((code) => {
           const s = state.stockMap.get(code) || state.avgFallbackMap.get(code);
           const p = state.plans[code] || { entry: '', target: '', stop: '', note: '' };
@@ -2900,6 +2955,8 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
             titleHtml = `<span class="text-sm font-medium text-sky-300 animate-pulse">資料同步中...</span>`;
           } else if (!state.hasLoadedMarketData && state.stockMap.size === 0) {
             titleHtml = `<span class="text-sm font-medium text-amber-300">尚未同步資料（請點擊「同步行情」重試）</span>`;
+          } else if (!hasTpexData) {
+            titleHtml = `<span class="text-sm font-medium text-amber-300">上櫃 (TPEx) 行情尚未同步（若為上櫃標的請點「同步行情」或待排程更新）</span>`;
           } else {
             titleHtml = `<span class="text-sm font-medium text-gray-400">查無此代號（非上市／上櫃標的）</span>`;
           }
@@ -3108,7 +3165,7 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
       }
 
       function openDrawer(code) {
-        const s = state.stockMap.get(code);
+        const s = state.stockMap.get(code) || state.avgFallbackMap.get(code);
         if (!s) {
           showToast(`尚未在行情資料中找到 ${code}`, 'warn');
           return;
@@ -3340,6 +3397,7 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
         // 頂部同步、Proxy 即時記憶與恢復預設
         const topProxyInput = document.getElementById('topProxyInput');
         document.getElementById('btnSyncAll').addEventListener('click', () => syncAllEndpoints(true));
+        document.getElementById('btnWatchlistSync')?.addEventListener('click', () => syncAllEndpoints(true));
         topProxyInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') syncAllEndpoints(true);
         });
@@ -3507,7 +3565,7 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
         document.getElementById('manualAddWatchForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const input = document.getElementById('manualWatchCodeInput');
-          const code = input.value.trim().toUpperCase();
+          const code = normalizeWatchCode(input.value, true);
           if (!code) return;
           if (!state.watchlist.includes(code)) {
             state.watchlist.unshift(code);
