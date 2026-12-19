@@ -8,4 +8,5 @@ crons = [
   "41 9 * * MON-FRI",   # 週一～週五 17:41 TST -> twse-postmarket-brief (約 17:45 收到)
   "48 23 * * SUN-THU",  # 週一～週五 07:48 TST -> twse-pulse (premarket)
   "48 9 * * MON-FRI",   # 週一～週五 17:48 TST -> twse-pulse (postmarket)
+  "35 21 * * FRI",      # 週六 05:35 TST（台指期週五夜盤收盤後）-> twse-postmarket-brief (weekly-review)
 ]

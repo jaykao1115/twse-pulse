@@ -6,6 +6,7 @@
  * - 41 9  * * 1-5 (UTC) = 週一～週五 17:41 TST → 觸發 twse-postmarket-brief（約 17:45 送達 Telegram）
  * - 48 23 * * 0-4 (UTC) = 週一～週五 07:48 TST → 觸發 twse-pulse (premarket)
  * - 48 9  * * 1-5 (UTC) = 週一～週五 17:48 TST → 觸發 twse-pulse (postmarket)
+ * - 35 21 * * 5   (UTC) = 週六 05:35 TST → 觸發 twse-postmarket-brief (weekly-review，台指期週五夜盤收盤後)
  *
  * 必要 Secret（於 Cloudflare Workers 設定）：
  * - GITHUB_PAT: Fine-grained Personal Access Token，僅需授予上述 3 個 repo 的 Actions: Read and write 權限
@@ -46,6 +47,15 @@ const DISPATCH_MAP = {
       workflow: "daily-pulse-sync.yml",
       ref: "main",
       inputs: { session: "postmarket", dry_run: "false" },
+    },
+  ],
+  // 週六 05:35 TST（UTC 週五 21:35，台指期週五夜盤收盤後執行每週策略檢討與模型優化提案）
+  "35 21 * * FRI": [
+    {
+      repo: "jaykao1115/twse-postmarket-brief",
+      workflow: "weekly-review.yml",
+      ref: "main",
+      inputs: { mode: "propose" },
     },
   ],
 };
