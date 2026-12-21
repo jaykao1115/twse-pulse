@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "source": "TDCC OpenData 1-5",
-  "updated_at_taipei": "2026-12-18 18:26 Asia/Taipei",
-  "archived_weeks_count": 3,
-  "latest_data_date": "20261211",
+  "updated_at_taipei": "2026-12-21 08:30 Asia/Taipei",
+  "archived_weeks_count": 4,
+  "latest_data_date": "20261218",
   "weeks": [
     {
       "data_date": "20261127",
@@ -28,6 +28,14 @@
       "file": "tdcc_20261211.json",
       "stock_count": 2999,
       "sha256_16": "8654e82e1a937b41"
+    },
+    {
+      "data_date": "20261218",
+      "data_date_iso": "2026-12-18",
+      "pit_effective_date": "2026-12-21",
+      "file": "tdcc_20261218.json",
+      "stock_count": 3002,
+      "sha256_16": "3a2fa76cb04ede32"
     }
   ]
 }
