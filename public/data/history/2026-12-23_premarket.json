@@ -1,0 +1,58 @@
+{
+  "session": "premarket",
+  "session_label": "盤前 08:00",
+  "updated_at_taipei": "2026-12-23 08:18 Asia/Taipei",
+  "trade_date": "115/12/22",
+  "t86_date": "20261222",
+  "taiex": "38,667.49",
+  "taiex_change": "-853.20",
+  "trade_value_billion_twd": 7313.93,
+  "stock_count": 1406,
+  "endpoint_counts": {
+    "STOCK_DAY_ALL": 1406,
+    "BWIBBU_ALL": 1092,
+    "STOCK_DAY_AVG_ALL": 32236,
+    "FMTQIK": 16,
+    "MI_INDEX": 270,
+    "T86": 1325,
+    "TPEX_QUOTES": 1024,
+    "TPEX_PERATIO": 899
+  },
+  "top_both_buy_5": [
+    {
+      "code": "2344",
+      "name": "華邦電",
+      "foreign_lots": 10355,
+      "trust_lots": 323,
+      "total_lots": 11943
+    },
+    {
+      "code": "2337",
+      "name": "旺宏",
+      "foreign_lots": 3547,
+      "trust_lots": 27,
+      "total_lots": 3952
+    },
+    {
+      "code": "2609",
+      "name": "陽明",
+      "foreign_lots": 1161,
+      "trust_lots": 2630,
+      "total_lots": 3783
+    },
+    {
+      "code": "3005",
+      "name": "神基",
+      "foreign_lots": 21,
+      "trust_lots": 2370,
+      "total_lots": 2487
+    },
+    {
+      "code": "6526",
+      "name": "達發",
+      "foreign_lots": 1582,
+      "trust_lots": 421,
+      "total_lots": 1934
+    }
+  ]
+}

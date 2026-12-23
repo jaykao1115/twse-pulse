@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at_taipei": "2026-12-22 18:31 Asia/Taipei",
+  "generated_at_taipei": "2026-12-23 08:18 Asia/Taipei",
   "snapshot_trade_date": "20261222",
   "sources": {
     "premarket_repo": "jaykao1115/twse-premarket-brief",
     "postmarket_repo": "jaykao1115/twse-postmarket-brief",
-    "premarket_days_synced": 17,
+    "premarket_days_synced": 18,
     "postmarket_days_synced": 15,
     "tracked_dates": [
       "2026-11-27",
@@ -25,7 +25,8 @@
       "2026-12-17",
       "2026-12-18",
       "2026-12-21",
-      "2026-12-22"
+      "2026-12-22",
+      "2026-12-23"
     ]
   },
   "summary": {
@@ -1104,6 +1105,111 @@
     "daytrade_policy": "watchlist_only_no_auto_trade"
   },
   "daily_audit_logs": [
+    {
+      "date": "2026-12-23",
+      "mode": "swing",
+      "code": "9938",
+      "name": "百和",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-23",
+      "mode": "swing",
+      "code": "6605",
+      "name": "帝寶",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-23",
+      "mode": "swing",
+      "code": "6467",
+      "name": "泰合",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-23",
+      "mode": "swing",
+      "code": "2504",
+      "name": "國產",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-23",
+      "mode": "swing",
+      "code": "2201",
+      "name": "裕隆",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-23",
+      "mode": "daytrade",
+      "code": "9939",
+      "name": "宏全",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-23",
+      "mode": "daytrade",
+      "code": "6166",
+      "name": "凌華",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
     {
       "date": "2026-12-22",
       "mode": "swing",
