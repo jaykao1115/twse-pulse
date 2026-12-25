@@ -63,6 +63,20 @@ def build_message(meta: dict, pulse_url: str) -> str:
                 f"• {s['code']} {s['name']}｜三大法人 +{s['total_lots']:,} 張（外資 +{s['foreign_lots']:,}／投信 +{s['trust_lots']:,}）"
             )
 
+    top_smart = meta.get("top_smart_money_5") or []
+    if top_smart:
+        lines.append("\n💎 主力＋大戶累積買進焦點（Top 5）：")
+        for s in top_smart[:5]:
+            name_part = f" {s['name']}" if s.get("name") else ""
+            mf_lots = int(s.get("mf_5d_lots", 0))
+            streak = int(s.get("mf_streak_days", 0))
+            streak_part = f"（連{streak}買）" if streak > 0 else ""
+            w400_pp = s.get("w400_cum_pp")
+            whale_part = f"｜大戶 {w400_pp:+.2f}pp" if isinstance(w400_pp, (int, float)) else ""
+            lines.append(
+                f"• {s['code']}{name_part}｜主力5日 {mf_lots:+,} 張{streak_part}{whale_part}"
+            )
+
     if pulse_url:
         lines.append(f"\n🔗 開啟 TWSE Pulse 儀表板：{pulse_url}")
 

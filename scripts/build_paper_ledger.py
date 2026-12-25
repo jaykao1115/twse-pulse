@@ -641,32 +641,42 @@ def build_paper_ledger(
         )
         sw_raw = pdata.get("swing_candidates") or (pdata.get("swing") or {}).get("candidates") or []
         dt_raw = pdata.get("daytrade_candidates") or (pdata.get("daytrade") or {}).get("candidates") or []
+        def _attach_optional_chip_meta(entry: dict[str, Any], src: dict[str, Any]) -> dict[str, Any]:
+            for key in ("main_force_5d_lots", "main_force_streak_days", "whale_400_cum_lots"):
+                if key in src and src[key] is not None:
+                    val = _safe_float(src[key])
+                    if val is not None:
+                        entry[key] = int(round(val))
+            if "whale_400_cum_diff_pp" in src and src["whale_400_cum_diff_pp"] is not None:
+                val = _safe_float(src["whale_400_cum_diff_pp"])
+                if val is not None:
+                    entry["whale_400_cum_diff_pp"] = round(val, 2)
+            return entry
+
         for item in sw_raw if isinstance(sw_raw, list) else []:
             if isinstance(item, dict) and item.get("code"):
                 c = str(item["code"])
                 lp = latest_prices.get(c) or {}
-                latest_candidates["swing"].append(
-                    {
-                        "code": c,
-                        "name": str(item.get("name") or lp.get("name") or ""),
-                        "close": _safe_float(item.get("close")) or lp.get("close"),
-                        "score": _safe_float(item.get("score")),
-                        "strategy": "sw_sector_flow_20d_k5",
-                    }
-                )
+                entry = {
+                    "code": c,
+                    "name": str(item.get("name") or lp.get("name") or ""),
+                    "close": _safe_float(item.get("close")) or lp.get("close"),
+                    "score": _safe_float(item.get("score")),
+                    "strategy": "sw_sector_flow_20d_k5",
+                }
+                latest_candidates["swing"].append(_attach_optional_chip_meta(entry, item))
         for item in dt_raw if isinstance(dt_raw, list) else []:
             if isinstance(item, dict) and item.get("code"):
                 c = str(item["code"])
                 lp = latest_prices.get(c) or {}
-                latest_candidates["daytrade"].append(
-                    {
-                        "code": c,
-                        "name": str(item.get("name") or lp.get("name") or ""),
-                        "close": _safe_float(item.get("close")) or lp.get("close"),
-                        "score": _safe_float(item.get("score")),
-                        "strategy": "dt_selective_regime_k3 (Watchlist-Only)",
-                    }
-                )
+                entry = {
+                    "code": c,
+                    "name": str(item.get("name") or lp.get("name") or ""),
+                    "close": _safe_float(item.get("close")) or lp.get("close"),
+                    "score": _safe_float(item.get("score")),
+                    "strategy": "dt_selective_regime_k3 (Watchlist-Only)",
+                }
+                latest_candidates["daytrade"].append(_attach_optional_chip_meta(entry, item))
     elif latest_watchlist_data:
         latest_candidates["as_of_date"] = latest_watchlist_date
         latest_candidates["source"] = "premarket_watchlist"

@@ -40,7 +40,9 @@ WHALE_400_LEVELS = {12, 13, 14, 15}
 WHALE_1000_LEVELS = {15}
 RETAIL_LT50_LEVELS = {1, 2, 3, 4, 5, 6, 7, 8}
 STOCK_CODE_RE = re.compile(r"^\d{4}$")
+COMMON_STOCK_RE = re.compile(r"^[1-9]\d{3}$")
 DATE_YMD_RE = re.compile(r"^\d{8}$")
+DEFAULT_CUM_WEEKS = 4
 
 
 def _safe_int(val: Any) -> int:
@@ -154,6 +156,162 @@ def _next_effective_iso(data_date_ymd: str) -> str:
     return (dt + timedelta(days=days_to_mon)).strftime("%Y-%m-%d")
 
 
+def is_common_stock(code: str) -> bool:
+    """判斷是否為一般上市櫃普通股（4 碼 1000-9999，排除 00xx ETF 與 91xx TDR）。"""
+    c = str(code or "").strip()
+    return bool(COMMON_STOCK_RE.match(c)) and not c.startswith("91")
+
+
+def is_tdcc_anomaly(cur: dict[str, Any], base: dict[str, Any] | None = None) -> bool:
+    """偵測減資、換股、下市合併或極端股東集中等非交易性集保異動。"""
+    if int(cur.get("total_holders", 0)) < 100:
+        return True
+    if float(cur.get("whale_400_pct", 0.0)) >= 99.5:
+        return True
+    if base is not None:
+        if int(base.get("total_holders", 0)) < 100:
+            return True
+        base_shares = int(base.get("total_shares", 0))
+        cur_shares = int(cur.get("total_shares", 0))
+        if abs(cur_shares - base_shares) / max(base_shares, 1) > 0.25:
+            return True
+    return False
+
+
+def build_tdcc_latest_summary(
+    archived_weeks: list[dict[str, Any]],
+    *,
+    archived_weeks_count: int | None = None,
+    max_weeks: int = DEFAULT_CUM_WEEKS,
+) -> dict[str, Any]:
+    """依最近最多 max_weeks 週歸檔計算多週大戶累積買進摘要與過濾後 Top 20。"""
+    if not archived_weeks:
+        raise ValueError("archived_weeks 不可為空")
+
+    window_objs = archived_weeks[-max(1, int(max_weeks)) :]
+    latest_obj = window_objs[-1]
+    base_obj = window_objs[0]
+    prev_obj = window_objs[-2] if len(window_objs) >= 2 else None
+
+    latest_stocks: dict[str, dict[str, Any]] = latest_obj.get("stocks") or {}
+    prev_stocks: dict[str, dict[str, Any]] = (prev_obj.get("stocks") or {}) if prev_obj else {}
+    prev_date: str | None = prev_obj.get("data_date") if prev_obj else None
+    base_date: str | None = base_obj.get("data_date")
+    window_len = len(window_objs)
+
+    by_code: dict[str, dict[str, Any]] = {}
+    deltas: list[dict[str, Any]] = []
+
+    for code in sorted(latest_stocks.keys()):
+        cur = latest_stocks[code]
+        prv = prev_stocks.get(code) if prev_obj else None
+
+        # 尋找該檔在視窗內最早出現之週次作為累積基準
+        stock_series: list[dict[str, Any]] = []
+        for w in window_objs:
+            s_entry = (w.get("stocks") or {}).get(code)
+            if s_entry is not None:
+                stock_series.append(s_entry)
+        stock_base = stock_series[0] if stock_series else cur
+        stock_weeks_window = len(stock_series) if stock_series else 1
+
+        w400_pct = round(float(cur.get("whale_400_pct", 0.0)), 2)
+        w400_1w_pp = (
+            round(w400_pct - float(prv.get("whale_400_pct", 0.0)), 2) if prv is not None else 0.0
+        )
+        w400_cum_pp = round(w400_pct - float(stock_base.get("whale_400_pct", 0.0)), 2)
+        w400_cum_lots = round(
+            (int(cur.get("whale_400_shares", 0)) - int(stock_base.get("whale_400_shares", 0))) / 1000.0
+        )
+
+        w1000_pct = round(float(cur.get("whale_1000_pct", 0.0)), 2)
+        w1000_cum_pp = round(w1000_pct - float(stock_base.get("whale_1000_pct", 0.0)), 2)
+        w1000_cum_lots = round(
+            (int(cur.get("whale_1000_shares", 0)) - int(stock_base.get("whale_1000_shares", 0))) / 1000.0
+        )
+
+        ret_lt50_pct = round(float(cur.get("retail_lt50_pct", 0.0)), 2)
+        ret_lt50_cum_pp = round(ret_lt50_pct - float(stock_base.get("retail_lt50_pct", 0.0)), 2)
+
+        holders = int(cur.get("total_holders", 0))
+        holders_cum_diff = int(holders - int(stock_base.get("total_holders", 0)))
+
+        # 計算大戶 (400張+) 連續增加週數（從最新週往回檢查相鄰歸檔週）
+        streak_w = 0
+        for idx in range(len(window_objs) - 1, 0, -1):
+            w_cur = (window_objs[idx].get("stocks") or {}).get(code)
+            w_prev = (window_objs[idx - 1].get("stocks") or {}).get(code)
+            if w_cur is None or w_prev is None:
+                break
+            if float(w_cur.get("whale_400_pct", 0.0)) > float(w_prev.get("whale_400_pct", 0.0)):
+                streak_w += 1
+            else:
+                break
+
+        anomaly = is_tdcc_anomaly(cur, stock_base if stock_weeks_window >= 2 else None) or (
+            prv is not None and is_tdcc_anomaly(cur, prv)
+        )
+
+        by_code[code] = {
+            "w400_pct": w400_pct,
+            "w400_1w_pp": w400_1w_pp,
+            "w400_cum_pp": w400_cum_pp,
+            "w400_cum_lots": int(w400_cum_lots),
+            "w1000_pct": w1000_pct,
+            "w1000_cum_pp": w1000_cum_pp,
+            "w1000_cum_lots": int(w1000_cum_lots),
+            "ret_lt50_pct": ret_lt50_pct,
+            "ret_lt50_cum_pp": ret_lt50_cum_pp,
+            "holders": holders,
+            "holders_cum_diff": holders_cum_diff,
+            "streak_w": streak_w,
+            "weeks_window": stock_weeks_window,
+            "is_anomaly": anomaly,
+        }
+
+        if prv is not None and not anomaly and is_common_stock(code):
+            d1000_1w = round(w1000_pct - float(prv.get("whale_1000_pct", 0.0)), 2)
+            d_holders_1w = int(holders - int(prv.get("total_holders", 0)))
+            deltas.append(
+                {
+                    "code": code,
+                    "whale_400_pct": w400_pct,
+                    "whale_400_diff_pp": w400_1w_pp,
+                    "whale_400_cum_pp": w400_cum_pp,
+                    "whale_400_cum_lots": int(w400_cum_lots),
+                    "whale_1000_pct": w1000_pct,
+                    "whale_1000_diff_pp": d1000_1w,
+                    "total_holders": holders,
+                    "holders_diff": d_holders_1w,
+                    "streak_w": streak_w,
+                }
+            )
+
+    deltas.sort(key=lambda x: (x["whale_400_diff_pp"], x["whale_1000_diff_pp"]), reverse=True)
+    top_whale_inflow_20 = deltas[:20]
+    top_whale_outflow_20 = (
+        list(reversed(deltas[-20:])) if len(deltas) >= 20 else list(reversed(deltas))
+    )
+
+    return {
+        "schema_version": "1.0",
+        "source": "TDCC OpenData 1-5",
+        "data_date": latest_obj.get("data_date"),
+        "data_date_iso": latest_obj.get("data_date_iso"),
+        "pit_effective_date": latest_obj.get("pit_effective_date"),
+        "prev_data_date": prev_date,
+        "base_data_date": base_date,
+        "weeks_window": window_len,
+        "archived_weeks_count": (
+            archived_weeks_count if archived_weeks_count is not None else len(archived_weeks)
+        ),
+        "stock_count": len(latest_stocks),
+        "top_whale_400_inflow_20": top_whale_inflow_20,
+        "top_whale_400_outflow_20": top_whale_outflow_20,
+        "by_code": by_code,
+    }
+
+
 def archive_tdcc_snapshot(
     csv_text: str,
     out_dir: Path = DEFAULT_OUT_DIR,
@@ -214,53 +372,18 @@ def archive_tdcc_snapshot(
     }
     (out_dir / "index.json").write_text(json.dumps(index_payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # 計算最新週相對前一歸檔週的 400+/1000+ 大戶持股變動摘要（供前端與未來策略使用）
-    latest_obj = json.loads(archived_files[-1].read_text(encoding="utf-8"))
-    latest_stocks: dict[str, dict[str, Any]] = latest_obj.get("stocks") or {}
-    prev_date: str | None = None
-    top_whale_inflow_20: list[dict[str, Any]] = []
-    top_whale_outflow_20: list[dict[str, Any]] = []
-
-    if len(archived_files) >= 2:
-        prev_obj = json.loads(archived_files[-2].read_text(encoding="utf-8"))
-        prev_date = prev_obj.get("data_date")
-        prev_stocks: dict[str, dict[str, Any]] = prev_obj.get("stocks") or {}
-        deltas: list[dict[str, Any]] = []
-        for code, cur in latest_stocks.items():
-            prv = prev_stocks.get(code)
-            if not prv:
-                continue
-            d400 = round(cur["whale_400_pct"] - prv["whale_400_pct"], 2)
-            d1000 = round(cur["whale_1000_pct"] - prv["whale_1000_pct"], 2)
-            d_holders = int(cur["total_holders"] - prv["total_holders"])
-            deltas.append(
-                {
-                    "code": code,
-                    "whale_400_pct": cur["whale_400_pct"],
-                    "whale_400_diff_pp": d400,
-                    "whale_1000_pct": cur["whale_1000_pct"],
-                    "whale_1000_diff_pp": d1000,
-                    "total_holders": cur["total_holders"],
-                    "holders_diff": d_holders,
-                }
-            )
-        deltas.sort(key=lambda x: (x["whale_400_diff_pp"], x["whale_1000_diff_pp"]), reverse=True)
-        top_whale_inflow_20 = deltas[:20]
-        top_whale_outflow_20 = list(reversed(deltas[-20:])) if len(deltas) >= 20 else list(reversed(deltas))
-
-    latest_summary = {
-        "schema_version": "1.0",
-        "source": "TDCC OpenData 1-5",
-        "data_date": latest_obj.get("data_date"),
-        "data_date_iso": latest_obj.get("data_date_iso"),
-        "pit_effective_date": latest_obj.get("pit_effective_date"),
-        "prev_data_date": prev_date,
-        "archived_weeks_count": len(weeks_index),
-        "stock_count": len(latest_stocks),
-        "top_whale_400_inflow_20": top_whale_inflow_20,
-        "top_whale_400_outflow_20": top_whale_outflow_20,
-    }
-    (out_dir / "latest.json").write_text(json.dumps(latest_summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    # 掃描最近最多 4 週歸檔計算多週大戶累積買進摘要（含異常過濾與 by_code）
+    window_files = archived_files[-DEFAULT_CUM_WEEKS:]
+    window_objs = [json.loads(fp.read_text(encoding="utf-8")) for fp in window_files]
+    latest_summary = build_tdcc_latest_summary(
+        window_objs,
+        archived_weeks_count=len(weeks_index),
+        max_weeks=DEFAULT_CUM_WEEKS,
+    )
+    (out_dir / "latest.json").write_text(
+        json.dumps(latest_summary, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
 
     return {
         "data_date": data_date,

@@ -406,9 +406,12 @@
           </div>
         </div>
 
-        <!-- 9 大快速策略 Chips -->
+        <!-- 快速策略 Chips（含主力與大戶累積買進策略） -->
         <div id="strategyButtons" class="flex flex-wrap gap-2">
           <button data-strategy="all" class="strategy-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-sky-500/20 text-sky-300 border-sky-500/50">全部個股</button>
+          <button data-strategy="smartMoneyResonance" class="strategy-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-[#0b0f17] text-gray-300 border-[#1f2937] hover:border-gray-600">主力大戶雙買潛力 (5日主力≥300張且大戶累買&gt;0)</button>
+          <button data-strategy="mainForceAccum" class="strategy-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-[#0b0f17] text-gray-300 border-[#1f2937] hover:border-gray-600">主力累積買進 (5日≥1,000張、買超≥3日、集中≥6%)</button>
+          <button data-strategy="whaleAccum" class="strategy-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-[#0b0f17] text-gray-300 border-[#1f2937] hover:border-gray-600">大戶累積買進 (400張大戶≥+0.5pp且股東人數減)</button>
           <button data-strategy="bothBuy" class="strategy-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-[#0b0f17] text-gray-300 border-[#1f2937] hover:border-gray-600">土洋合買 (外資&gt;0、投信&gt;0、合計&gt;500張)</button>
           <button data-strategy="trustBuy" class="strategy-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-[#0b0f17] text-gray-300 border-[#1f2937] hover:border-gray-600">投信認養 (投信買超≥300張)</button>
           <button data-strategy="foreignAttack" class="strategy-btn px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer bg-[#0b0f17] text-gray-300 border-[#1f2937] hover:border-gray-600">外資大買強攻 (外資≥1,500張且收紅)</button>
@@ -421,7 +424,7 @@
 
         <!-- 搜尋與條件過濾 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-2 border-t border-[#1f2937]">
-          <div class="lg:col-span-4 relative">
+          <div class="lg:col-span-3 relative">
             <svg class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -429,7 +432,7 @@
             <input id="screenerSearch" type="text" placeholder="搜尋代號或名稱（例如：2330、鴻海、長榮）..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0b0f17] border border-[#1f2937] text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:border-sky-500" />
           </div>
 
-          <div class="lg:col-span-3">
+          <div class="lg:col-span-2">
             <select id="minVolumeFilter" class="w-full px-3 py-2 rounded-xl bg-[#0b0f17] border border-[#1f2937] text-xs sm:text-sm text-gray-200 focus:outline-none focus:border-sky-500 cursor-pointer">
               <option value="0">最低成交量：不限張數</option>
               <option value="500">最低成交量：≥ 500 張</option>
@@ -449,19 +452,29 @@
             </select>
           </div>
 
-          <div class="lg:col-span-3 flex items-center justify-between lg:justify-end gap-2 text-xs text-gray-400 tabular-nums">
-            <span>符合條件：<strong id="screenerMatchCount" class="text-white text-sm">0</strong> 檔</span>
+          <div class="lg:col-span-3">
+            <select id="chipAccumFilter" class="w-full px-3 py-2 rounded-xl bg-[#0b0f17] border border-[#1f2937] text-xs sm:text-sm text-gray-200 focus:outline-none focus:border-sky-500 cursor-pointer">
+              <option value="all">籌碼累積：不限條件</option>
+              <option value="mf_pos">主力5日累積買超 &gt; 0</option>
+              <option value="mf_streak3">主力連買 ≥ 3 日</option>
+              <option value="whale_up">集保400張大戶累買增加</option>
+              <option value="resonance">主力＋大戶雙重累買共振</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2 flex items-center justify-between lg:justify-end gap-2 text-xs text-gray-400 tabular-nums">
+            <span>符合：<strong id="screenerMatchCount" class="text-white text-sm">0</strong> 檔</span>
             <span class="text-gray-700">|</span>
-            <span>點擊表頭排序</span>
+            <span>點擊排序</span>
           </div>
         </div>
       </div>
 
-      <!-- 篩選器資料表格（手機版改卡片列表，桌機維持完整 13 欄表格） -->
+      <!-- 篩選器資料表格（手機版改卡片列表，桌機維持完整 15 欄表格） -->
       <div class="terminal-card rounded-2xl overflow-hidden">
         <div id="screenerMobileCards" class="md:hidden divide-y divide-[#1f2937]"></div>
         <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[1260px]">
+          <table class="w-full text-left border-collapse min-w-[1480px]">
             <thead>
               <tr class="bg-[#0b0f17] border-b border-[#1f2937] text-[11px] uppercase tracking-wider text-gray-400 select-none">
                 <th class="py-3 px-2.5 text-center w-11">自選</th>
@@ -473,6 +486,8 @@
                 <th data-sort="trustLots" class="sort-th py-3 px-2.5 text-right cursor-pointer hover:text-white">投信(張) <span class="sort-ind"></span></th>
                 <th data-sort="dealerLots" class="sort-th py-3 px-2.5 text-right cursor-pointer hover:text-white">自營(張) <span class="sort-ind"></span></th>
                 <th data-sort="instTotalLots" class="sort-th py-3 px-2.5 text-right cursor-pointer hover:text-white">三大法人(張) <span class="sort-ind"></span></th>
+                <th data-sort="mainForce5dLots" class="sort-th py-3 px-2.5 text-right cursor-pointer hover:text-white">主力5日累買(張) <span class="sort-ind"></span></th>
+                <th data-sort="whale400CumDiffPp" class="sort-th py-3 px-2.5 text-right cursor-pointer hover:text-white">大戶累買(400張+) <span class="sort-ind"></span></th>
                 <th data-sort="pe" class="sort-th py-3 px-2.5 text-right cursor-pointer hover:text-white">PE <span class="sort-ind"></span></th>
                 <th data-sort="yield" class="sort-th py-3 px-2.5 text-right cursor-pointer hover:text-white">殖利率% <span class="sort-ind"></span></th>
                 <th data-sort="monthlyBias" class="sort-th py-3 px-2.5 text-right cursor-pointer hover:text-white">月均乖離 <span class="sort-ind"></span></th>
@@ -789,6 +804,18 @@
           <div id="drT86BreakdownContainer" class="space-y-2.5"></div>
         </div>
 
+        <!-- 主力累積買進 & TDCC 集保大戶籌碼卡片 -->
+        <div id="drChipAccumSection" class="terminal-card rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-white">主力累積買進 &amp; TDCC 集保大戶籌碼</h3>
+              <p id="drChipAccumSubTitle" class="text-[11px] text-gray-400 mt-0.5">多日主動主力（外資＋投信＋自營自行，排除權證避險）與集保 400/1000 張大戶多週累積變化</p>
+            </div>
+            <span id="drChipAccumStatusBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#0b0f17] border border-[#1f2937] text-gray-300">籌碼追蹤 --</span>
+          </div>
+          <div id="drChipAccumContainer" class="space-y-3"></div>
+        </div>
+
         <!-- 估值與技術明細卡片 -->
         <div class="terminal-card rounded-2xl p-4">
           <h3 class="text-sm font-semibold text-white mb-3">TWSE 官方估值與價量明細</h3>
@@ -981,6 +1008,7 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           FMTQIK: [],
           MI_INDEX: [],
           T86: null,
+          CHIP_ACCUM: null,
           TPEX_QUOTES: [],
           TPEX_PERATIO: [],
         },
@@ -990,6 +1018,10 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
         sectors: [],
         t86Map: new Map(),
         t86Summary: null,
+        tdccMeta: null,
+        tdccMap: new Map(),
+        chipAccumMeta: null,
+        chipAccumMap: new Map(),
         stocks: [],
         stockMap: new Map(),
         avgFallbackMap: new Map(),
@@ -1002,6 +1034,7 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           search: '',
           minVolumeLots: 0,
           minYield: 0,
+          chipAccumFilter: 'all',
           sortField: 'score',
           sortDir: 'desc',
           page: 1,
@@ -1105,7 +1138,8 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
       }
 
       function isCommonStockCode(code) {
-        return /^[1-9]\d{3}$/.test(String(code || '').trim());
+        const c = String(code || '').trim();
+        return /^[1-9]\d{3}$/.test(c) && !/^91\d{2}$/.test(c);
       }
 
       function escapeHtml(str) {
@@ -1694,24 +1728,30 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           await Promise.allSettled(fallbacks);
         }
 
-        // 階段 4：保留既有上櫃（TPEx）快照；若記憶體中尚未載入上櫃資料，靜默從排程快照補齊，必要時嘗試自訂 Proxy
-        if (!Array.isArray(state.raw.TPEX_QUOTES) || state.raw.TPEX_QUOTES.length === 0) {
+        // 階段 4：保留既有上櫃（TPEx）、TDCC 與主力累買快照；若記憶體中尚未載入，靜默從排程快照與靜態籌碼檔補齊
+        const needTpex = !Array.isArray(state.raw.TPEX_QUOTES) || state.raw.TPEX_QUOTES.length === 0;
+        const needChipAccum = state.chipAccumMap.size === 0;
+        if (needTpex || needChipAccum) {
           try {
             const snapRes = await fetch(`./data/latest.json?t=${Date.now()}`, { cache: 'no-store' });
             if (snapRes.ok) {
               const snapPayload = await snapRes.json();
               const snapRaw = snapPayload && snapPayload.raw;
-              if (snapRaw && Array.isArray(snapRaw.TPEX_QUOTES) && snapRaw.TPEX_QUOTES.length > 0) {
+              if (needTpex && snapRaw && Array.isArray(snapRaw.TPEX_QUOTES) && snapRaw.TPEX_QUOTES.length > 0) {
                 state.raw.TPEX_QUOTES = snapRaw.TPEX_QUOTES;
               }
-              if (snapRaw && Array.isArray(snapRaw.TPEX_PERATIO) && snapRaw.TPEX_PERATIO.length > 0) {
+              if (needTpex && snapRaw && Array.isArray(snapRaw.TPEX_PERATIO) && snapRaw.TPEX_PERATIO.length > 0) {
                 state.raw.TPEX_PERATIO = snapRaw.TPEX_PERATIO;
+              }
+              if (needChipAccum && snapRaw && snapRaw.CHIP_ACCUM) {
+                ingestChipAccumPayload(snapRaw.CHIP_ACCUM);
               }
             }
           } catch {
             // 忽略靜默補齊錯誤
           }
         }
+        await loadAuxiliaryChipData();
         if (
           (!Array.isArray(state.raw.TPEX_QUOTES) || state.raw.TPEX_QUOTES.length === 0) &&
           state.proxyPrefix &&
@@ -1760,6 +1800,80 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           showToast(`部分端點同步成功（${okCount}/6），可檢視頂部燈號或使用手動匯入`, 'warn');
         } else {
           showToast('6 支端點連線失敗（可能遭 CORS 阻擋或 Proxy 異常），請檢查 Proxy 設定', 'error');
+        }
+      }
+
+      function ingestTdccPayload(payload) {
+        if (!payload || typeof payload !== 'object') return 0;
+        const byCode = payload.by_code;
+        if (!byCode || typeof byCode !== 'object' || Array.isArray(byCode)) return 0;
+        const map = new Map();
+        for (const [rawCode, rec] of Object.entries(byCode)) {
+          const code = String(rawCode || '').trim().toUpperCase();
+          if (!code || !rec || typeof rec !== 'object') continue;
+          map.set(code, rec);
+        }
+        if (map.size === 0) return 0;
+        state.tdccMap = map;
+        state.tdccMeta = {
+          data_date: payload.data_date || '',
+          data_date_iso: payload.data_date_iso || '',
+          pit_effective_date: payload.pit_effective_date || '',
+          base_data_date: payload.base_data_date || '',
+          weeks_window: parseNum(payload.weeks_window) || 1,
+          stock_count: map.size,
+        };
+        return map.size;
+      }
+
+      function ingestChipAccumPayload(payload) {
+        if (!payload || typeof payload !== 'object') return 0;
+        const src = (payload.summary && typeof payload.summary === 'object' && payload.summary.by_code)
+          ? payload.summary
+          : payload;
+        const byCode = src.by_code;
+        if (!byCode || typeof byCode !== 'object' || Array.isArray(byCode)) return 0;
+        const map = new Map();
+        for (const [rawCode, rec] of Object.entries(byCode)) {
+          const code = String(rawCode || '').trim().toUpperCase();
+          if (!code || !rec || typeof rec !== 'object') continue;
+          map.set(code, rec);
+        }
+        if (map.size === 0) return 0;
+        state.raw.CHIP_ACCUM = src;
+        state.chipAccumMap = map;
+        state.chipAccumMeta = {
+          window_days: parseNum(src.window_days) || 5,
+          as_of_date: src.as_of_date || '',
+          stock_count: map.size,
+        };
+        return map.size;
+      }
+
+      async function loadAuxiliaryChipData() {
+        const tasks = [];
+        if (state.tdccMap.size === 0) {
+          tasks.push(
+            fetch(`./data/tdcc/latest.json?t=${Date.now()}`, { cache: 'no-store' })
+              .then((res) => (res.ok ? res.json() : null))
+              .then((json) => {
+                if (json) ingestTdccPayload(json);
+              })
+              .catch(() => {})
+          );
+        }
+        if (state.chipAccumMap.size === 0) {
+          tasks.push(
+            fetch(`./data/chip_history.json?t=${Date.now()}`, { cache: 'no-store' })
+              .then((res) => (res.ok ? res.json() : null))
+              .then((json) => {
+                if (json) ingestChipAccumPayload(json);
+              })
+              .catch(() => {})
+          );
+        }
+        if (tasks.length > 0) {
+          await Promise.allSettled(tasks);
         }
       }
 
@@ -1842,97 +1956,216 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
         return map;
       }
 
-      function computeStockScore(s, hasT86) {
-        // 1. 動能評分
-        const momentumMax = hasT86 ? 25 : 35;
+      function attachChipMetrics(item, code) {
+        const key = String(code || '').trim().toUpperCase();
+        const mf = state.chipAccumMap.get(key) || null;
+        const td = state.tdccMap.get(key) || null;
+        const tdccAnomaly = Boolean(td && td.is_anomaly);
+        Object.assign(item, {
+          hasMainForce: Boolean(mf),
+          mainForce5dLots: mf ? parseNum(mf.mf_5d_lots) : null,
+          mainForce10dLots: mf ? parseNum(mf.mf_10d_lots) : null,
+          mainForce5dConcPct: mf ? parseNum(mf.mf_5d_conc_pct) : null,
+          mainForceBuyDays5d: mf ? parseNum(mf.mf_buy_days_5d) : null,
+          mainForceStreakDays: mf ? parseNum(mf.mf_streak_days) : null,
+          margin5dDiffLots: mf ? parseNum(mf.mg_5d_diff_lots) : null,
+          foreign5dLots: mf ? parseNum(mf.f_5d_lots) : null,
+          trust5dLots: mf ? parseNum(mf.t_5d_lots) : null,
+          mainForceDaysCount: mf ? parseNum(mf.days_count) : null,
+          hasTdcc: Boolean(td),
+          whale400Pct: td ? parseNum(td.w400_pct) : null,
+          whale4001wPp: td ? parseNum(td.w400_1w_pp) : null,
+          whale400CumDiffPp: td ? parseNum(td.w400_cum_pp) : null,
+          whale400CumLots: td ? parseNum(td.w400_cum_lots) : null,
+          whale1000Pct: td ? parseNum(td.w1000_pct) : null,
+          whale1000CumDiffPp: td ? parseNum(td.w1000_cum_pp) : null,
+          whale1000CumLots: td ? parseNum(td.w1000_cum_lots) : null,
+          retailLt50Pct: td ? parseNum(td.ret_lt50_pct) : null,
+          retailLt50CumDiffPp: td ? parseNum(td.ret_lt50_cum_pp) : null,
+          holders: td ? parseNum(td.holders) : null,
+          holdersCumDiff: td ? parseNum(td.holders_cum_diff) : null,
+          whaleStreakWeeks: td ? parseNum(td.streak_w) : null,
+          tdccWeeksWindow: td ? parseNum(td.weeks_window) : null,
+          tdccAnomaly,
+        });
+        return item;
+      }
+
+      function computeStockScore(s, hasT86 = false, hasMainForce = false, hasTdcc = false) {
+        // 1. 主力累積買進（滿分 25）
+        let mfScore = 0;
+        if (hasMainForce && s.hasMainForce) {
+          const mf5 = s.mainForce5dLots;
+          if (mf5 !== null && mf5 > 0) {
+            if (mf5 >= 2500) mfScore += 10;
+            else if (mf5 >= 1000) mfScore += 8;
+            else if (mf5 >= 300) mfScore += 5;
+            else mfScore += 3;
+          }
+          const conc = s.mainForce5dConcPct;
+          if (conc !== null && mf5 !== null && mf5 > 0) {
+            if (conc >= 15) mfScore += 6;
+            else if (conc >= 10) mfScore += 4;
+            else if (conc >= 5) mfScore += 2;
+          }
+          const streak = s.mainForceStreakDays ?? 0;
+          const buyDays = s.mainForceBuyDays5d ?? 0;
+          if (streak >= 4 || buyDays >= 5) mfScore += 5;
+          else if (streak >= 3 || buyDays >= 4) mfScore += 4;
+          else if (streak >= 2 || buyDays >= 3) mfScore += 2;
+
+          if (mf5 !== null && mf5 > 0) {
+            let bonus = 0;
+            if (s.margin5dDiffLots !== null && s.margin5dDiffLots <= 0) bonus += 2;
+            if (s.foreign5dLots !== null && s.trust5dLots !== null && s.foreign5dLots > 0 && s.trust5dLots > 0) {
+              bonus += 2;
+            } else if (bonus === 0 && s.mainForce10dLots !== null && s.mainForce10dLots > 0 && s.mainForce10dLots >= mf5 * 0.8) {
+              bonus += 2;
+            }
+            mfScore += Math.min(4, bonus);
+          }
+        }
+        mfScore = Math.min(25, Math.max(0, mfScore));
+
+        // 2. 大戶累積買進（TDCC 集保，滿分 20；公司異動標記則強制 0 分）
+        let whaleScore = 0;
+        if (hasTdcc && s.hasTdcc && !s.tdccAnomaly) {
+          const w400 = s.whale400CumDiffPp;
+          if (w400 !== null && w400 > 0) {
+            if (w400 >= 1.5) whaleScore += 10;
+            else if (w400 >= 0.5) whaleScore += 7;
+            else whaleScore += 4;
+          }
+          if (s.whale1000CumDiffPp !== null && s.whale1000CumDiffPp > 0) whaleScore += 4;
+          if (s.whaleStreakWeeks !== null && s.whaleStreakWeeks >= 2) whaleScore += 3;
+          if (
+            (s.retailLt50CumDiffPp !== null && s.retailLt50CumDiffPp < 0) ||
+            (s.holdersCumDiff !== null && s.holdersCumDiff < 0)
+          ) {
+            whaleScore += 3;
+          }
+        }
+        whaleScore = Math.min(20, Math.max(0, whaleScore));
+
+        // 3. 單日法人動能（T86，滿分 10；含單日誘多防陷阱機制）
+        let dailyInst = 0;
+        if (hasT86 && s.hasT86) {
+          if (s.foreignLots > 0 && s.trustLots > 0) dailyInst += 4;
+          let volAndLots = 0;
+          if (s.instTotalLots > 0) {
+            if (s.instVolRatio !== null && s.instVolRatio >= 15) volAndLots += 4;
+            else if (s.instVolRatio !== null && s.instVolRatio >= 8) volAndLots += 2;
+            if (s.instTotalLots >= 1000) volAndLots += 2;
+            else if (s.instTotalLots >= 300) volAndLots += 1;
+          }
+          dailyInst += Math.min(6, volAndLots);
+          // 防誘多機制：單日法人買超但近 5 日主力仍大幅賣超（<-500 張），壓抑單日 T86 加分
+          if (s.hasMainForce && s.instTotalLots > 0 && s.mainForce5dLots !== null && s.mainForce5dLots < -500) {
+            dailyInst = Math.min(dailyInst, 2);
+          }
+        }
+        dailyInst = Math.min(10, Math.max(0, dailyInst));
+
+        // 4. 價量與均線動能（滿分 20；過度正乖離 >12% 防追高）
         let momentum = 0;
         if (s.changePct !== null) {
-          if (s.changePct >= 5) momentum += 14;
-          else if (s.changePct >= 2) momentum += 11;
-          else if (s.changePct > 0) momentum += 8;
-          else if (s.changePct === 0) momentum += 4;
-          else if (s.changePct > -2) momentum += 2;
+          if (s.changePct >= 5) momentum += 10;
+          else if (s.changePct >= 2) momentum += 8;
+          else if (s.changePct > 0) momentum += 6;
+          else if (s.changePct === 0) momentum += 3;
+          else if (s.changePct > -2) momentum += 1;
         }
         if (s.monthlyBias !== null) {
-          if (s.monthlyBias > 0 && s.monthlyBias <= 8) momentum += 9;
-          else if (s.monthlyBias > 8) momentum += 5;
+          if (s.monthlyBias > 0 && s.monthlyBias <= 8) momentum += 8;
+          else if (s.monthlyBias > 8 && s.monthlyBias <= 12) momentum += 5;
+          else if (s.monthlyBias > 12) momentum += 2;
           else if (s.monthlyBias >= -3) momentum += 3;
         }
         if (s.close !== null && s.open !== null && s.close > s.open) {
           momentum += 2;
         }
-        if (!hasT86) {
-          momentum = Math.round((momentum / 25) * 35);
-        }
-        momentum = Math.min(momentumMax, Math.max(0, momentum));
+        momentum = Math.min(20, Math.max(0, momentum));
 
-        // 2. 法人籌碼評分（僅在有 T86 時啟用，滿分 30）
-        const instMax = hasT86 ? 30 : 0;
-        let inst = 0;
-        if (hasT86 && s.hasT86) {
-          if (s.foreignLots > 0 && s.trustLots > 0) inst += 10; // 土洋合買加分
-          if (s.instTotalLots >= 3000) inst += 10;
-          else if (s.instTotalLots >= 1000) inst += 8;
-          else if (s.instTotalLots >= 300) inst += 5;
-          else if (s.instTotalLots > 0) inst += 3;
-
-          if (s.trustLots >= 500) inst += 6;
-          else if (s.trustLots >= 100) inst += 4;
-          else if (s.trustLots > 0) inst += 2;
-
-          if (s.instVolRatio !== null && s.instVolRatio >= 15) inst += 4;
-          else if (s.instVolRatio !== null && s.instVolRatio >= 8) inst += 2;
-        }
-        inst = Math.min(instMax, Math.max(0, inst));
-
-        // 3. 流動性評分
-        const liqMax = hasT86 ? 15 : 25;
+        // 5. 市場流動性（滿分 10）
         let liq = 0;
-        if (s.volumeLots >= 20000) liq = liqMax;
-        else if (s.volumeLots >= 8000) liq = Math.round(liqMax * 0.85);
-        else if (s.volumeLots >= 3000) liq = Math.round(liqMax * 0.7);
-        else if (s.volumeLots >= 1000) liq = Math.round(liqMax * 0.5);
-        else if (s.volumeLots >= 300) liq = Math.round(liqMax * 0.3);
+        if (s.volumeLots >= 20000) liq = 10;
+        else if (s.volumeLots >= 8000) liq = 8;
+        else if (s.volumeLots >= 3000) liq = 7;
+        else if (s.volumeLots >= 1000) liq = 5;
+        else if (s.volumeLots >= 300) liq = 3;
 
-        // 4. 估值與殖利率評分
-        const valMax = hasT86 ? 30 : 40;
+        // 6. 估值與殖利率（滿分 15）
         let val = 0;
         if (s.yield !== null) {
-          if (s.yield >= 6) val += 15;
-          else if (s.yield >= 4.5) val += 12;
-          else if (s.yield >= 3) val += 8;
-          else if (s.yield >= 1.5) val += 4;
+          if (s.yield >= 6) val += 7;
+          else if (s.yield >= 4.5) val += 5;
+          else if (s.yield >= 3) val += 4;
+          else if (s.yield >= 1.5) val += 2;
         }
         if (s.pe !== null && s.pe > 0) {
-          if (s.pe <= 12) val += 10;
-          else if (s.pe <= 18) val += 7;
-          else if (s.pe <= 25) val += 4;
+          if (s.pe <= 12) val += 5;
+          else if (s.pe <= 18) val += 4;
+          else if (s.pe <= 25) val += 2;
         }
         if (s.pb !== null && s.pb > 0) {
-          if (s.pb <= 1.2) val += 5;
-          else if (s.pb <= 2.2) val += 3;
+          if (s.pb <= 1.2) val += 3;
+          else if (s.pb <= 2.2) val += 2;
         }
-        if (!hasT86) {
-          val = Math.round((val / 30) * 40);
-        }
-        val = Math.min(valMax, Math.max(0, val));
+        val = Math.min(15, Math.max(0, val));
 
-        const total = Math.min(100, momentum + inst + liq + val);
-        return {
-          total,
-          breakdown: hasT86
-            ? [
-                { label: '價量動能', val: momentum, max: momentumMax, color: 'bg-[#ef4444]' },
-                { label: '三大法人籌碼 (T86)', val: inst, max: instMax, color: 'bg-sky-500' },
-                { label: '市場流動性', val: liq, max: liqMax, color: 'bg-amber-400' },
-                { label: '估值與殖利率', val: val, max: valMax, color: 'bg-emerald-500' },
-              ]
-            : [
-                { label: '價量動能', val: momentum, max: momentumMax, color: 'bg-[#ef4444]' },
-                { label: '市場流動性', val: liq, max: liqMax, color: 'bg-amber-400' },
-                { label: '估值與殖利率', val: val, max: valMax, color: 'bg-emerald-500' },
-              ],
-        };
+        // 依可用資料動態組裝維度，並等比例縮放至滿分 100
+        const dims = [];
+        if (hasMainForce) {
+          dims.push({ label: '主力累積買進 (5D)', rawVal: mfScore, baseMax: 25, color: 'bg-rose-500' });
+        }
+        if (hasTdcc) {
+          dims.push({ label: '大戶累積買進 (TDCC)', rawVal: whaleScore, baseMax: 20, color: 'bg-violet-500' });
+        }
+        if (hasT86) {
+          const t86BaseMax = !hasMainForce && !hasTdcc ? 20 : 10;
+          const t86Raw = !hasMainForce && !hasTdcc ? dailyInst * 2 : dailyInst;
+          dims.push({ label: '單日法人動能 (T86)', rawVal: t86Raw, baseMax: t86BaseMax, color: 'bg-sky-500' });
+        }
+        dims.push({ label: '價量與均線動能', rawVal: momentum, baseMax: 20, color: 'bg-[#ef4444]' });
+        dims.push({ label: '市場流動性', rawVal: liq, baseMax: 10, color: 'bg-amber-400' });
+        dims.push({ label: '估值與殖利率', rawVal: val, baseMax: 15, color: 'bg-emerald-500' });
+
+        const baseSum = dims.reduce((acc, d) => acc + d.baseMax, 0);
+        let breakdown;
+        if (baseSum === 100) {
+          breakdown = dims.map((d) => ({
+            label: d.label,
+            val: Math.min(d.baseMax, Math.max(0, Math.round(d.rawVal))),
+            max: d.baseMax,
+            color: d.color,
+          }));
+        } else {
+          // 最大餘數法確保所有啟用維度之 max 加總恆為 100
+          const exactMaxes = dims.map((d) => (d.baseMax / baseSum) * 100);
+          const floors = exactMaxes.map((x) => Math.floor(x));
+          let rem = 100 - floors.reduce((a, b) => a + b, 0);
+          const order = exactMaxes
+            .map((x, idx) => ({ idx, frac: x - floors[idx] }))
+            .sort((a, b) => b.frac - a.frac);
+          for (let i = 0; i < rem; i++) {
+            floors[order[i].idx] += 1;
+          }
+          breakdown = dims.map((d, idx) => {
+            const scaledMax = floors[idx];
+            const scaledVal = d.baseMax > 0
+              ? Math.min(scaledMax, Math.max(0, Math.round((d.rawVal / d.baseMax) * scaledMax)))
+              : 0;
+            return {
+              label: d.label,
+              val: scaledVal,
+              max: scaledMax,
+              color: d.color,
+            };
+          });
+        }
+
+        const total = Math.min(100, Math.max(0, breakdown.reduce((acc, b) => acc + b.val, 0)));
+        return { total, breakdown };
       }
 
       function rebuildAllDerivedData() {
@@ -2013,7 +2246,7 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
             if (closeAvgSrc !== null && monthlyAvg !== null && monthlyAvg > 0) {
               monthlyBias = ((closeAvgSrc - monthlyAvg) / monthlyAvg) * 100;
             }
-            avgFallbackMap.set(code, {
+            const fbItem = attachChipMetrics({
               code,
               name: name || code,
               market: 'OTHER',
@@ -2043,13 +2276,16 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
               instVolRatio: null,
               score: 0,
               scoreBreakdown: [],
-            });
+            }, code);
+            avgFallbackMap.set(code, fbItem);
           }
         }
 
-        // 4. 解析 T86 三大法人
+        // 4. 解析 T86 三大法人與多日主力／TDCC 狀態
         state.t86Map = parseT86Raw(state.raw.T86);
         const hasT86 = state.t86Map.size > 0;
+        const hasMainForceGlobal = state.chipAccumMap.size > 0;
+        const hasTdccGlobal = state.tdccMap.size > 0;
 
         // 5. 合併個股主資料（上市 TWSE）
         const stocks = [];
@@ -2095,7 +2331,7 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           const instTotalLots = t86 ? t86.instTotalLots : null;
           const instVolRatio = t86 && volumeLots > 0 ? (t86.instTotalLots / volumeLots) * 100 : null;
 
-          const item = {
+          const item = attachChipMetrics({
             code,
             name,
             market: 'TWSE',
@@ -2122,9 +2358,9 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
             dealerLots,
             instTotalLots,
             instVolRatio,
-          };
+          }, code);
 
-          const scoreRes = computeStockScore(item, hasT86);
+          const scoreRes = computeStockScore(item, hasT86, hasMainForceGlobal, hasTdccGlobal);
           item.score = scoreRes.total;
           item.scoreBreakdown = scoreRes.breakdown;
 
@@ -2173,7 +2409,7 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           }
 
           const peInfo = tpexPeMap.get(code) || {};
-          const item = {
+          const item = attachChipMetrics({
             code,
             name: name || code,
             market: 'TPEX',
@@ -2200,9 +2436,9 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
             dealerLots: null,
             instTotalLots: null,
             instVolRatio: null,
-          };
+          }, code);
 
-          const scoreRes = computeStockScore(item, false);
+          const scoreRes = computeStockScore(item, false, false, hasTdccGlobal);
           item.score = scoreRes.total;
           item.scoreBreakdown = scoreRes.breakdown;
 
@@ -2348,7 +2584,48 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           <span class="opacity-75">${escapeHtml(tpexMsg)}</span>
         </span>`;
 
-        badgesEl.innerHTML = twseBadgesHtml + tpexBadgeHtml;
+        const mfCount = state.chipAccumMap.size;
+        let mfCls = 'bg-gray-800/80 text-gray-400 border-gray-700';
+        let mfDotCls = 'bg-gray-500';
+        let mfMsg = '未載入';
+        if (mfCount > 0) {
+          mfCls = 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30';
+          mfDotCls = 'bg-emerald-400';
+          const winDays = state.chipAccumMeta?.window_days || 5;
+          mfMsg = `${winDays}日/${mfCount}檔`;
+        } else if (state.isSyncing || state.isInitialLoading) {
+          mfCls = 'bg-sky-500/10 text-sky-300 border-sky-500/30';
+          mfDotCls = 'bg-sky-400 animate-pulse';
+          mfMsg = '載入中';
+        }
+        const chipAccumBadgeHtml = `<span id="chipAccumEndpointBadge" title="主力累積買進 (CHIP_ACCUM): ${escapeHtml(state.chipAccumMeta?.as_of_date || mfMsg)}" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-mono ${mfCls}">
+          <span class="w-1.5 h-1.5 rounded-full ${mfDotCls}"></span>
+          <span>主力累買</span>
+          <span class="opacity-75">${escapeHtml(mfMsg)}</span>
+        </span>`;
+
+        const tdccCount = state.tdccMap.size;
+        let tdccCls = 'bg-gray-800/80 text-gray-400 border-gray-700';
+        let tdccDotCls = 'bg-gray-500';
+        let tdccMsg = '未載入';
+        if (tdccCount > 0) {
+          tdccCls = 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30';
+          tdccDotCls = 'bg-emerald-400';
+          const tdDate = (state.tdccMeta?.data_date_iso || state.tdccMeta?.data_date || '').slice(-5);
+          const wWin = state.tdccMeta?.weeks_window || 1;
+          tdccMsg = tdDate ? `${tdDate}/${wWin}週` : `${tdccCount}檔`;
+        } else if (state.isSyncing || state.isInitialLoading) {
+          tdccCls = 'bg-sky-500/10 text-sky-300 border-sky-500/30';
+          tdccDotCls = 'bg-sky-400 animate-pulse';
+          tdccMsg = '載入中';
+        }
+        const tdccBadgeHtml = `<span id="tdccEndpointBadge" title="TDCC 集保大戶: ${escapeHtml(state.tdccMeta?.data_date_iso || tdccMsg)} (${tdccCount}檔)" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-mono ${tdccCls}">
+          <span class="w-1.5 h-1.5 rounded-full ${tdccDotCls}"></span>
+          <span>TDCC集保</span>
+          <span class="opacity-75">${escapeHtml(tdccMsg)}</span>
+        </span>`;
+
+        badgesEl.innerHTML = twseBadgesHtml + tpexBadgeHtml + chipAccumBadgeHtml + tdccBadgeHtml;
 
         document.getElementById('tabScreenerCount').textContent = state.stocks.length.toLocaleString('zh-TW');
         document.getElementById('tabWatchlistCount').textContent = state.watchlist.length.toLocaleString('zh-TW');
@@ -2681,7 +2958,52 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           if (sc.minVolumeLots > 0 && s.volumeLots < sc.minVolumeLots) return false;
           if (sc.minYield > 0 && (s.yield === null || s.yield < sc.minYield)) return false;
 
+          const chipFilter = sc.chipAccumFilter || 'all';
+          if (chipFilter === 'mf_pos') {
+            if (!s.hasMainForce || !Number.isFinite(s.mainForce5dLots) || s.mainForce5dLots <= 0) return false;
+          } else if (chipFilter === 'mf_streak3') {
+            if (!s.hasMainForce || !Number.isFinite(s.mainForceStreakDays) || s.mainForceStreakDays < 3) return false;
+          } else if (chipFilter === 'whale_up') {
+            if (!s.hasTdcc || s.tdccAnomaly || !Number.isFinite(s.whale400CumDiffPp) || s.whale400CumDiffPp <= 0) return false;
+          } else if (chipFilter === 'resonance') {
+            if (
+              !s.hasMainForce || !Number.isFinite(s.mainForce5dLots) || s.mainForce5dLots <= 0 ||
+              !s.hasTdcc || s.tdccAnomaly || !Number.isFinite(s.whale400CumDiffPp) || s.whale400CumDiffPp <= 0
+            ) {
+              return false;
+            }
+          }
+
           switch (sc.strategy) {
+            case 'smartMoneyResonance':
+              return (
+                s.hasMainForce &&
+                s.mainForce5dLots !== null &&
+                s.mainForce5dLots >= 300 &&
+                s.hasTdcc &&
+                !s.tdccAnomaly &&
+                s.whale400CumDiffPp !== null &&
+                s.whale400CumDiffPp > 0
+              );
+            case 'mainForceAccum':
+              return (
+                s.hasMainForce &&
+                s.mainForce5dLots !== null &&
+                s.mainForce5dLots >= 1000 &&
+                s.mainForceBuyDays5d !== null &&
+                s.mainForceBuyDays5d >= 3 &&
+                s.mainForce5dConcPct !== null &&
+                s.mainForce5dConcPct >= 6
+              );
+            case 'whaleAccum':
+              return (
+                s.hasTdcc &&
+                !s.tdccAnomaly &&
+                s.whale400CumDiffPp !== null &&
+                s.whale400CumDiffPp >= 0.5 &&
+                s.holdersCumDiff !== null &&
+                s.holdersCumDiff <= 0
+              );
             case 'bothBuy':
               return s.hasT86 && s.foreignLots > 0 && s.trustLots > 0 && s.instTotalLots > 500;
             case 'trustBuy':
@@ -2707,8 +3029,8 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
         const dir = sc.sortDir === 'asc' ? 1 : -1;
         list.sort((a, b) => {
           if (field === 'code') return a.code.localeCompare(b.code) * dir;
-          const va = a[field];
-          const vb = b[field];
+          const va = field === 'whale400CumDiffPp' && a.tdccAnomaly ? null : a[field];
+          const vb = field === 'whale400CumDiffPp' && b.tdccAnomaly ? null : b[field];
           const na = va === null || va === undefined || !Number.isFinite(va);
           const nb = vb === null || vb === undefined || !Number.isFinite(vb);
           if (na && nb) return 0;
@@ -2730,11 +3052,27 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
         const modeBadge = document.getElementById('scoreModeBadge');
 
         const hasT86 = state.t86Map.size > 0;
-        modeBadge.textContent = state.stocks.length === 0
-          ? '評分權重：尚未載入'
-          : hasT86
-            ? '評分權重：動能25 + 法人30 + 流動15 + 估值30'
-            : '評分權重：動能35 + 流動25 + 估值40（無T86）';
+        const hasMainForce = state.chipAccumMap.size > 0;
+        const hasTdcc = state.tdccMap.size > 0;
+        if (state.stocks.length === 0) {
+          modeBadge.textContent = '評分權重：尚未載入';
+        } else if (hasMainForce && hasTdcc) {
+          modeBadge.textContent = hasT86
+            ? '滿分100（主力累買＋大戶集保）'
+            : '滿分100（主力累買＋大戶集保，無單日T86）';
+        } else if (hasMainForce && !hasTdcc) {
+          modeBadge.textContent = hasT86
+            ? '滿分100（主力累買＋法人動能，待載入TDCC）'
+            : '滿分100（主力累買，無單日T86/TDCC）';
+        } else if (!hasMainForce && hasTdcc) {
+          modeBadge.textContent = hasT86
+            ? '滿分100（大戶集保＋法人動能，待載入主力累買）'
+            : '滿分100（大戶集保，無單日T86/主力累買）';
+        } else if (hasT86) {
+          modeBadge.textContent = '滿分100（單日T86＋價量估值，無多日籌碼）';
+        } else {
+          modeBadge.textContent = '滿分100（價量流動與估值，無籌碼資料）';
+        }
 
         const filtered = getFilteredStocks();
         matchEl.textContent = filtered.length.toLocaleString('zh-TW');
@@ -2750,8 +3088,10 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           }
         });
 
+        const mobileCardsEl = document.getElementById('screenerMobileCards');
         if (filtered.length === 0) {
           tbody.innerHTML = '';
+          if (mobileCardsEl) mobileCardsEl.innerHTML = '';
           emptyBox.classList.remove('hidden');
           pagBar.classList.add('hidden');
           if (state.stocks.length === 0) {
@@ -2759,7 +3099,7 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
             emptySub.textContent = '請使用上方 Proxy 同步或匯入 TWSE 官方 JSON 檔。';
           } else {
             emptyTitle.textContent = '查無符合目前篩選條件的個股';
-            emptySub.textContent = '可嘗試放寬成交量／殖利率門檻或點選「重設條件」。';
+            emptySub.textContent = '可嘗試放寬成交量／殖利率／籌碼累積門檻或點選「重設條件」。';
           }
           return;
         }
@@ -2783,6 +3123,33 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
 
         tbody.innerHTML = pageItems.map((s) => {
           const isWatch = wlSet.has(s.code);
+          const mfSubParts = [];
+          if (s.mainForceStreakDays !== null && s.mainForceStreakDays >= 2) {
+            mfSubParts.push(`<span class="px-1 py-0.2 rounded bg-rose-500/15 text-rose-300">連${Math.round(s.mainForceStreakDays)}買</span>`);
+          }
+          if (s.mainForce5dConcPct !== null && Number.isFinite(s.mainForce5dConcPct)) {
+            mfSubParts.push(`<span class="text-gray-400">集中${fmtNum(s.mainForce5dConcPct, 1)}%</span>`);
+          }
+          const mfCellHtml = s.hasMainForce && s.mainForce5dLots !== null
+            ? `<div class="font-semibold ${twColorClass(s.mainForce5dLots)}">${fmtSignedLots(s.mainForce5dLots)}</div>
+               ${mfSubParts.length ? `<div class="flex items-center justify-end gap-1 mt-0.5 text-[10px]">${mfSubParts.join('')}</div>` : ''}`
+            : '<span class="text-gray-500">--</span>';
+
+          let whaleCellHtml = '<span class="text-gray-500">--</span>';
+          if (s.hasTdcc && s.tdccAnomaly) {
+            whaleCellHtml = '<span title="公司異動／特殊結構（已排除大戶評分）" class="px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 text-[10px]">異動</span>';
+          } else if (s.hasTdcc && s.whale400CumDiffPp !== null) {
+            const wSubParts = [];
+            if (s.whale400CumLots !== null) {
+              wSubParts.push(`<span class="${twColorClass(s.whale400CumLots)}">${fmtSignedLots(s.whale400CumLots)}張</span>`);
+            }
+            if (s.whaleStreakWeeks !== null && s.whaleStreakWeeks >= 2) {
+              wSubParts.push(`<span class="px-1 py-0.2 rounded bg-violet-500/15 text-violet-300">連${Math.round(s.whaleStreakWeeks)}週</span>`);
+            }
+            whaleCellHtml = `<div class="font-semibold ${twColorClass(s.whale400CumDiffPp)}">${fmtSigned(s.whale400CumDiffPp, 2, '%')}</div>
+              ${wSubParts.length ? `<div class="flex items-center justify-end gap-1 mt-0.5 text-[10px]">${wSubParts.join('')}</div>` : ''}`;
+          }
+
           return `
             <tr data-open-code="${escapeHtml(s.code)}" class="stock-row cursor-pointer">
               <td class="py-2.5 px-2.5 text-center">
@@ -2806,6 +3173,8 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
               <td class="py-2.5 px-2.5 text-right tabular-nums ${twColorClass(s.trustLots)}">${fmtSignedLots(s.trustLots)}</td>
               <td class="py-2.5 px-2.5 text-right tabular-nums ${twColorClass(s.dealerLots)}">${fmtSignedLots(s.dealerLots)}</td>
               <td class="py-2.5 px-2.5 text-right tabular-nums font-semibold ${twColorClass(s.instTotalLots)}">${fmtSignedLots(s.instTotalLots)}</td>
+              <td class="py-2.5 px-2.5 text-right tabular-nums">${mfCellHtml}</td>
+              <td class="py-2.5 px-2.5 text-right tabular-nums">${whaleCellHtml}</td>
               <td class="py-2.5 px-2.5 text-right tabular-nums text-gray-300">${fmtNum(s.pe, 1)}</td>
               <td class="py-2.5 px-2.5 text-right tabular-nums ${s.yield >= 5 ? 'text-emerald-400 font-semibold' : 'text-gray-300'}">${fmtNum(s.yield, 2)}</td>
               <td class="py-2.5 px-2.5 text-right tabular-nums ${twColorClass(s.monthlyBias)}">${s.monthlyBias !== null ? fmtSigned(s.monthlyBias, 2, '%') : '--'}</td>
@@ -2816,10 +3185,19 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           `;
         }).join('');
 
-        const mobileCardsEl = document.getElementById('screenerMobileCards');
         if (mobileCardsEl) {
           mobileCardsEl.innerHTML = pageItems.map((s) => {
             const watched = state.watchlist.includes(s.code);
+            const mfMobileText = s.hasMainForce && s.mainForce5dLots !== null
+              ? `${fmtSignedLots(s.mainForce5dLots)}${s.mainForceStreakDays >= 2 ? ` 連${Math.round(s.mainForceStreakDays)}買` : ''}`
+              : '--';
+            const whaleMobileText = s.hasTdcc
+              ? (s.tdccAnomaly
+                ? '異動'
+                : (s.whale400CumDiffPp !== null
+                  ? `${fmtSigned(s.whale400CumDiffPp, 2, '%')}${s.whaleStreakWeeks >= 2 ? ` 連${Math.round(s.whaleStreakWeeks)}週` : ''}`
+                  : '--'))
+              : '--';
             return `
               <div class="p-3.5 active:bg-[#1f2937]/60 transition cursor-pointer" data-open-code="${escapeHtml(s.code)}">
                 <div class="flex items-start justify-between gap-2">
@@ -2862,6 +3240,16 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
                     <span class="font-semibold ${twColorClass(s.instTotalLots)}">${fmtSignedLots(s.instTotalLots)}</span>
                   </div>
                 </div>
+                <div class="grid grid-cols-2 gap-1.5 mt-1.5 text-[11px] tabular-nums">
+                  <div class="bg-[#0b0f17] rounded-lg px-2 py-1 flex items-center justify-between border border-[#1f2937]/70">
+                    <span class="text-gray-500">主力5日</span>
+                    <span class="font-semibold ${twColorClass(s.mainForce5dLots)}">${mfMobileText}</span>
+                  </div>
+                  <div class="bg-[#0b0f17] rounded-lg px-2 py-1 flex items-center justify-between border border-[#1f2937]/70">
+                    <span class="text-gray-500">大戶集保</span>
+                    <span class="font-semibold ${s.tdccAnomaly ? 'text-gray-400' : twColorClass(s.whale400CumDiffPp)}">${whaleMobileText}</span>
+                  </div>
+                </div>
               </div>
             `;
           }).join('');
@@ -2874,23 +3262,43 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
           showToast('目前沒有可匯出的篩選結果', 'warn');
           return;
         }
-        const headers = ['代號', '名稱', '收盤價', '漲跌幅(%)', '成交量(張)', '外資(張)', '投信(張)', '自營(張)', '三大法人(張)', '本益比', '殖利率(%)', '月均乖離(%)', '綜合評分'];
+        const headers = [
+          '代號', '名稱', '收盤價', '漲跌幅(%)', '成交量(張)',
+          '外資(張)', '投信(張)', '自營(張)', '三大法人(張)',
+          '本益比', '殖利率(%)', '月均乖離(%)', '綜合評分',
+          '主力5日累買(張)', '主力連買天數', '主力5日集中度(%)',
+          '大戶400張持股(%)', '大戶累積增減(pp)', '大戶累積買進(張)',
+        ];
+        const csvCell = (val) => {
+          if (val === null || val === undefined) return '';
+          let str = String(val);
+          if (/^[=+\-@\t\r]/.test(str)) {
+            str = "'" + str;
+          }
+          return `"${str.replace(/"/g, '""')}"`;
+        };
         const csvLines = [
           headers.join(','),
           ...rows.map((s) => [
-            `"${s.code}"`,
-            `"${s.name}"`,
-            s.close ?? '',
-            s.changePct !== null ? s.changePct.toFixed(2) : '',
-            Math.round(s.volumeLots),
-            s.foreignLots !== null ? Math.round(s.foreignLots) : '',
-            s.trustLots !== null ? Math.round(s.trustLots) : '',
-            s.dealerLots !== null ? Math.round(s.dealerLots) : '',
-            s.instTotalLots !== null ? Math.round(s.instTotalLots) : '',
-            s.pe ?? '',
-            s.yield ?? '',
-            s.monthlyBias !== null ? s.monthlyBias.toFixed(2) : '',
-            s.score,
+            csvCell(s.code),
+            csvCell(s.name),
+            Number.isFinite(s.close) ? s.close : '',
+            Number.isFinite(s.changePct) ? s.changePct.toFixed(2) : '',
+            Number.isFinite(s.volumeLots) ? Math.round(s.volumeLots) : '',
+            Number.isFinite(s.foreignLots) ? Math.round(s.foreignLots) : '',
+            Number.isFinite(s.trustLots) ? Math.round(s.trustLots) : '',
+            Number.isFinite(s.dealerLots) ? Math.round(s.dealerLots) : '',
+            Number.isFinite(s.instTotalLots) ? Math.round(s.instTotalLots) : '',
+            Number.isFinite(s.pe) ? s.pe : '',
+            Number.isFinite(s.yield) ? s.yield : '',
+            Number.isFinite(s.monthlyBias) ? s.monthlyBias.toFixed(2) : '',
+            Number.isFinite(s.score) ? s.score : '',
+            Number.isFinite(s.mainForce5dLots) ? Math.round(s.mainForce5dLots) : '',
+            Number.isFinite(s.mainForceStreakDays) ? Math.round(s.mainForceStreakDays) : '',
+            Number.isFinite(s.mainForce5dConcPct) ? s.mainForce5dConcPct.toFixed(2) : '',
+            Number.isFinite(s.whale400Pct) && !s.tdccAnomaly ? s.whale400Pct.toFixed(2) : '',
+            Number.isFinite(s.whale400CumDiffPp) && !s.tdccAnomaly ? s.whale400CumDiffPp.toFixed(2) : '',
+            Number.isFinite(s.whale400CumLots) && !s.tdccAnomaly ? Math.round(s.whale400CumLots) : '',
           ].join(',')),
         ];
         const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -2975,12 +3383,20 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
             titleHtml = `<span class="text-sm font-medium text-gray-400">查無此代號（非上市／上櫃標的）</span>`;
           }
 
-          const t86Badges = s && s.hasT86
-            ? `<div class="flex flex-wrap items-center gap-1.5 mt-2 text-[11px] tabular-nums">
-                <span class="px-2 py-0.5 rounded bg-[#0b0f17] border border-[#1f2937]">外資 <strong class="${twColorClass(s.foreignLots)}">${fmtSignedLots(s.foreignLots)}</strong></span>
-                <span class="px-2 py-0.5 rounded bg-[#0b0f17] border border-[#1f2937]">投信 <strong class="${twColorClass(s.trustLots)}">${fmtSignedLots(s.trustLots)}</strong></span>
-                <span class="px-2 py-0.5 rounded bg-[#0b0f17] border border-[#1f2937]">三大法人 <strong class="${twColorClass(s.instTotalLots)}">${fmtSignedLots(s.instTotalLots)}</strong></span>
-              </div>`
+          const badgeParts = [];
+          if (s && s.hasT86) {
+            badgeParts.push(`<span class="px-2 py-0.5 rounded bg-[#0b0f17] border border-[#1f2937]">外資 <strong class="${twColorClass(s.foreignLots)}">${fmtSignedLots(s.foreignLots)}</strong></span>`);
+            badgeParts.push(`<span class="px-2 py-0.5 rounded bg-[#0b0f17] border border-[#1f2937]">投信 <strong class="${twColorClass(s.trustLots)}">${fmtSignedLots(s.trustLots)}</strong></span>`);
+            badgeParts.push(`<span class="px-2 py-0.5 rounded bg-[#0b0f17] border border-[#1f2937]">三大法人 <strong class="${twColorClass(s.instTotalLots)}">${fmtSignedLots(s.instTotalLots)}</strong></span>`);
+          }
+          if (s && s.hasMainForce && s.mainForce5dLots !== null) {
+            badgeParts.push(`<span class="px-2 py-0.5 rounded bg-[#0b0f17] border border-rose-500/25">主力5日 <strong class="${twColorClass(s.mainForce5dLots)}">${fmtSignedLots(s.mainForce5dLots)}張</strong></span>`);
+          }
+          if (s && s.hasTdcc && !s.tdccAnomaly && s.whale400CumDiffPp !== null) {
+            badgeParts.push(`<span class="px-2 py-0.5 rounded bg-[#0b0f17] border border-violet-500/25">大戶集保 <strong class="${twColorClass(s.whale400CumDiffPp)}">${fmtSigned(s.whale400CumDiffPp, 2, '%')}</strong></span>`);
+          }
+          const t86Badges = badgeParts.length > 0
+            ? `<div class="flex flex-wrap items-center gap-1.5 mt-2 text-[11px] tabular-nums">${badgeParts.join('')}</div>`
             : '';
 
           return `
@@ -3142,10 +3558,150 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
         }).join('');
       }
 
+      function renderDrawerChipAccum(s) {
+        const box = document.getElementById('drChipAccumContainer');
+        const badge = document.getElementById('drChipAccumStatusBadge');
+        if (!box) return;
+
+        const hasMf = Boolean(s.hasMainForce);
+        const hasTd = Boolean(s.hasTdcc);
+        if (badge) {
+          if (hasMf && hasTd && !s.tdccAnomaly && s.mainForce5dLots >= 300 && s.whale400CumDiffPp > 0) {
+            badge.textContent = '主力＋大戶雙買共振';
+            badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/40 text-rose-300';
+          } else if (hasMf || hasTd) {
+            const parts = [];
+            if (hasMf) parts.push(`主力${state.chipAccumMeta?.window_days || 5}日`);
+            if (hasTd) parts.push(s.tdccAnomaly ? 'TDCC異動' : `集保${s.tdccWeeksWindow || state.tdccMeta?.weeks_window || 1}週`);
+            badge.textContent = parts.join(' ｜ ');
+            badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#0b0f17] border border-[#1f2937] text-gray-300';
+          } else {
+            badge.textContent = '尚無多日／集保資料';
+            badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-md bg-[#0b0f17] border border-[#1f2937] text-gray-500';
+          }
+        }
+
+        if (!hasMf && !hasTd) {
+          box.innerHTML = `<div class="py-5 text-center text-xs text-gray-500 rounded-xl bg-[#0b0f17] border border-[#1f2937]">尚無此標的之多日主力累積買進或 TDCC 集保大戶資料</div>`;
+          return;
+        }
+
+        const mfBlock = hasMf
+          ? `<div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-rose-300">主動主力累積買進（外資＋投信＋自營自行）</span>
+                <span class="text-[10px] text-gray-500">${state.chipAccumMeta?.as_of_date ? `截至 ${escapeHtml(state.chipAccumMeta.as_of_date)}` : ''}</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs tabular-nums">
+                <div class="rounded-xl bg-[#0b0f17] border border-[#1f2937] p-2.5">
+                  <div class="text-[10px] text-gray-500">5日主力累買</div>
+                  <div class="mt-0.5 font-bold ${twColorClass(s.mainForce5dLots)}">${fmtSignedLots(s.mainForce5dLots)} 張</div>
+                </div>
+                <div class="rounded-xl bg-[#0b0f17] border border-[#1f2937] p-2.5">
+                  <div class="text-[10px] text-gray-500">10日主力累買</div>
+                  <div class="mt-0.5 font-bold ${twColorClass(s.mainForce10dLots)}">${fmtSignedLots(s.mainForce10dLots)} 張</div>
+                </div>
+                <div class="rounded-xl bg-[#0b0f17] border border-[#1f2937] p-2.5">
+                  <div class="text-[10px] text-gray-500">5日籌碼集中度</div>
+                  <div class="mt-0.5 font-bold ${twColorClass(s.mainForce5dConcPct)}">${s.mainForce5dConcPct !== null ? fmtSigned(s.mainForce5dConcPct, 2, '%') : '--'}</div>
+                </div>
+                <div class="rounded-xl bg-[#0b0f17] border border-[#1f2937] p-2.5">
+                  <div class="text-[10px] text-gray-500">連買 / 近5日買超</div>
+                  <div class="mt-0.5 font-bold text-gray-100">${s.mainForceStreakDays !== null ? `連 ${Math.round(s.mainForceStreakDays)} 日` : '--'} <span class="text-[10px] text-gray-400">(${s.mainForceBuyDays5d !== null ? `${Math.round(s.mainForceBuyDays5d)}/5` : '--'})</span></div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-gray-400 tabular-nums">
+                <span class="px-2 py-0.5 rounded bg-[#0b0f17] border border-[#1f2937]">5日融資增減：<strong class="${s.margin5dDiffLots !== null ? (s.margin5dDiffLots <= 0 ? 'text-emerald-300' : 'text-amber-300') : 'text-gray-400'}">${fmtSignedLots(s.margin5dDiffLots)} 張</strong></span>
+                ${s.foreign5dLots !== null ? `<span class="px-2 py-0.5 rounded bg-[#0b0f17] border border-[#1f2937]">5日外資：<strong class="${twColorClass(s.foreign5dLots)}">${fmtSignedLots(s.foreign5dLots)} 張</strong></span>` : ''}
+                ${s.trust5dLots !== null ? `<span class="px-2 py-0.5 rounded bg-[#0b0f17] border border-[#1f2937]">5日投信：<strong class="${twColorClass(s.trust5dLots)}">${fmtSignedLots(s.trust5dLots)} 張</strong></span>` : ''}
+              </div>
+            </div>`
+          : `<div class="rounded-xl bg-[#0b0f17] border border-[#1f2937] px-3 py-2.5 text-xs text-gray-500">此標的尚無多日主力累積買進資料（上櫃或尚未累積）。</div>`;
+
+        const tdccBlock = hasTd
+          ? (s.tdccAnomaly
+            ? `<div class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3 py-2.5 text-xs text-amber-200">
+                ⚠️ TDCC 集保大戶資料標記為公司異動／特殊結構（如換股、減資、股東數極低或 ETF），已自動排除大戶評分加權。
+              </div>`
+            : `<div class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-violet-300">TDCC 集保大戶累積買進（多週籌碼集中）</span>
+                  <span class="text-[10px] text-gray-500">${state.tdccMeta?.data_date_iso ? `集保日 ${escapeHtml(state.tdccMeta.data_date_iso)}（近 ${Math.round(Number(s.tdccWeeksWindow || state.tdccMeta.weeks_window) || 1)} 週）` : ''}</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs tabular-nums">
+                  <div class="rounded-xl bg-[#0b0f17] border border-[#1f2937] p-2.5">
+                    <div class="text-[10px] text-gray-500">400張大戶持股 / 累增</div>
+                    <div class="mt-0.5 font-bold text-white">${fmtNum(s.whale400Pct, 2)}% <span class="${twColorClass(s.whale400CumDiffPp)}">(${fmtSigned(s.whale400CumDiffPp, 2, 'pp')})</span></div>
+                    <div class="text-[10px] ${twColorClass(s.whale400CumLots)}">${fmtSignedLots(s.whale400CumLots)} 張</div>
+                  </div>
+                  <div class="rounded-xl bg-[#0b0f17] border border-[#1f2937] p-2.5">
+                    <div class="text-[10px] text-gray-500">1000張超大戶 / 累增</div>
+                    <div class="mt-0.5 font-bold text-white">${fmtNum(s.whale1000Pct, 2)}% <span class="${twColorClass(s.whale1000CumDiffPp)}">(${fmtSigned(s.whale1000CumDiffPp, 2, 'pp')})</span></div>
+                    <div class="text-[10px] ${twColorClass(s.whale1000CumLots)}">${fmtSignedLots(s.whale1000CumLots)} 張</div>
+                  </div>
+                  <div class="rounded-xl bg-[#0b0f17] border border-[#1f2937] p-2.5">
+                    <div class="text-[10px] text-gray-500">&lt;50張散戶累積變化</div>
+                    <div class="mt-0.5 font-bold ${s.retailLt50CumDiffPp !== null ? (s.retailLt50CumDiffPp < 0 ? 'text-emerald-300' : 'text-amber-300') : 'text-gray-400'}">${s.retailLt50CumDiffPp !== null ? fmtSigned(s.retailLt50CumDiffPp, 2, 'pp') : '--'}</div>
+                    <div class="text-[10px] text-gray-500">大戶連買 ${s.whaleStreakWeeks !== null ? `${Math.round(s.whaleStreakWeeks)} 週` : '--'}</div>
+                  </div>
+                  <div class="rounded-xl bg-[#0b0f17] border border-[#1f2937] p-2.5">
+                    <div class="text-[10px] text-gray-500">總股東人數變化</div>
+                    <div class="mt-0.5 font-bold ${s.holdersCumDiff !== null ? (s.holdersCumDiff < 0 ? 'text-emerald-300' : 'text-amber-300') : 'text-gray-400'}">${s.holdersCumDiff !== null ? fmtSignedLots(s.holdersCumDiff) + ' 人' : '--'}</div>
+                    <div class="text-[10px] text-gray-500">現有 ${fmtInt(s.holders)} 人</div>
+                  </div>
+                </div>
+              </div>`)
+          : `<div class="rounded-xl bg-[#0b0f17] border border-[#1f2937] px-3 py-2.5 text-xs text-gray-500">此標的尚無 TDCC 集保大戶週資料。</div>`;
+
+        box.innerHTML = mfBlock + tdccBlock;
+      }
+
       function buildStockInsights(s) {
         const list = [];
         if (s.isExDiv) {
           list.push('⚠️ 今日為除權息交易日，漲跌點數與漲跌幅需搭配除權息參考價解讀。');
+        }
+        if (
+          s.hasMainForce &&
+          s.mainForce5dLots !== null &&
+          s.mainForce5dLots >= 300 &&
+          s.hasTdcc &&
+          !s.tdccAnomaly &&
+          s.whale400CumDiffPp !== null &&
+          s.whale400CumDiffPp > 0
+        ) {
+          list.push(`💎 主力與大戶雙重累積買進共振：近5日主力累買 ${fmtSignedLots(s.mainForce5dLots)} 張，且集保400張大戶多週增持 ${fmtSigned(s.whale400CumDiffPp, 2, 'pp')}（${fmtSignedLots(s.whale400CumLots)} 張），中期籌碼底氣扎實。`);
+        }
+        if (
+          s.hasT86 &&
+          s.instTotalLots !== null &&
+          s.instTotalLots > 0 &&
+          s.hasMainForce &&
+          s.mainForce5dLots !== null &&
+          s.mainForce5dLots < -500
+        ) {
+          list.push(`⚠️ 單日急買與多日主力背離警示（防誘多）：今日三大法人買超 ${fmtSignedLots(s.instTotalLots)} 張，但近5日主力仍累積賣超 ${fmtSignedLots(s.mainForce5dLots)} 張，須防範隔日沖或假突破誘多。`);
+        }
+        if (
+          s.hasMainForce &&
+          s.mainForce5dLots !== null &&
+          s.mainForce5dLots > 0 &&
+          s.margin5dDiffLots !== null &&
+          s.margin5dDiffLots < 0
+        ) {
+          list.push(`🧲 主力吸籌、散戶融資退場：近5日主力累買 ${fmtSignedLots(s.mainForce5dLots)} 張，同期融資減少 ${fmtInt(Math.abs(s.margin5dDiffLots))} 張，籌碼呈現良性沉澱。`);
+        }
+        if (
+          s.hasTdcc &&
+          !s.tdccAnomaly &&
+          s.whale400CumDiffPp !== null &&
+          s.whale400CumDiffPp >= 0.5 &&
+          ((s.retailLt50CumDiffPp !== null && s.retailLt50CumDiffPp < 0) || (s.holdersCumDiff !== null && s.holdersCumDiff < 0))
+        ) {
+          list.push(`🐋 大戶累積買進、散戶退場：集保400張大戶累積增持 ${fmtSigned(s.whale400CumDiffPp, 2, 'pp')}，散戶持股／總股東人數同步收斂，籌碼趨於集中。`);
+        }
+        if (s.hasTdcc && s.tdccAnomaly) {
+          list.push('ℹ️ 集保大戶資料標記為公司異動／特殊結構，評分模型已自動排除大戶加分避免失真。');
         }
         if (s.hasT86) {
           if (s.foreignLots > 0 && s.trustLots > 0) {
@@ -3203,6 +3759,7 @@ HTTPServer(("127.0.0.1", 8787), Proxy).serve_forever()`;
         updateDrawerWatchBtn(code);
         renderDrawerSvgKbar(s);
         renderDrawerT86(s);
+        renderDrawerChipAccum(s);
 
         const metrics = [
           { k: '成交量 (張)', v: fmtInt(s.volumeLots) },
@@ -3300,6 +3857,20 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
           state.endpointStatus.T86 = { status: 'ok', msg: `${json.data.length}筆` };
           return `✅ ${fileName} → 識別為 T86（${json.data.length} 筆）`;
         }
+        if (json && typeof json === 'object' && !Array.isArray(json)) {
+          if (json.by_code && (json.data_date || json.pit_effective_date || json.weeks_window !== undefined)) {
+            const cnt = ingestTdccPayload(json);
+            if (cnt > 0) {
+              return `✅ ${fileName} → 識別為 TDCC 集保大戶資料（${cnt} 檔）`;
+            }
+          }
+          if ((json.summary && json.summary.by_code) || (json.by_code && json.window_days !== undefined)) {
+            const cnt = ingestChipAccumPayload(json);
+            if (cnt > 0) {
+              return `✅ ${fileName} → 識別為多日主力累積買進資料（${cnt} 檔）`;
+            }
+          }
+        }
         if (Array.isArray(json) && json.length > 0) {
           const sample = json[0] || {};
           if ('ClosingPrice' in sample && 'TradeVolume' in sample) {
@@ -3328,7 +3899,7 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
             return `✅ ${fileName} → 識別為 MI_INDEX（${json.length} 筆）`;
           }
         }
-        return `⚠️ ${fileName} → 無法辨識為已知的 TWSE 6 支端點格式`;
+        return `⚠️ ${fileName} → 無法辨識為已知的 TWSE 6 支端點或籌碼格式`;
       }
 
       async function handleImportedFiles(files) {
@@ -3524,6 +4095,11 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
           state.screener.page = 1;
           renderScreener();
         });
+        document.getElementById('chipAccumFilter')?.addEventListener('change', (e) => {
+          state.screener.chipAccumFilter = e.target.value || 'all';
+          state.screener.page = 1;
+          renderScreener();
+        });
         document.getElementById('btnResetScreener').addEventListener('click', () => {
           state.screener = {
             commonOnly: true,
@@ -3531,6 +4107,7 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
             search: '',
             minVolumeLots: 0,
             minYield: 0,
+            chipAccumFilter: 'all',
             sortField: 'score',
             sortDir: 'desc',
             page: 1,
@@ -3540,6 +4117,8 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
           document.getElementById('screenerSearch').value = '';
           document.getElementById('minVolumeFilter').value = '0';
           document.getElementById('minYieldFilter').value = '0';
+          const chipFilterEl = document.getElementById('chipAccumFilter');
+          if (chipFilterEl) chipFilterEl.value = 'all';
           document.querySelectorAll('.strategy-btn').forEach((b) => {
             const active = b.dataset.strategy === 'all';
             b.className = active
@@ -3677,8 +4256,13 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
           if (Array.isArray(raw.TPEX_PERATIO) && raw.TPEX_PERATIO.length > 0) {
             state.raw.TPEX_PERATIO = raw.TPEX_PERATIO;
           }
+          if (raw.CHIP_ACCUM) {
+            ingestChipAccumPayload(raw.CHIP_ACCUM);
+          }
 
           if (loadedCount === 0) return false;
+
+          await loadAuxiliaryChipData();
 
           state.isInitialLoading = false;
           state.hasLoadedMarketData = true;
@@ -4029,21 +4613,39 @@ curl -s "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=${today}&sel
           const renderCandList = (title, items, badgeClass, tagText) => {
             const rows = (items || []).length
               ? items
-                  .map(
-                    (it) => `
-                  <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#0b0f17] border border-[#1f2937]">
-                    <button type="button" data-open-code="${ledgerEsc(it.code)}" class="flex items-center gap-2 text-left hover:text-sky-300 cursor-pointer min-w-0">
-                      <span class="font-mono font-bold text-sky-400">${ledgerEsc(it.code)}</span>
-                      <span class="text-xs text-gray-200 truncate">${ledgerEsc(it.name || '--')}</span>
-                    </button>
-                    <div class="flex items-center gap-2 shrink-0 tabular-nums text-xs">
-                      <span class="text-gray-300">${fmtLedgerPrice(it.close)}</span>
-                      ${it.score !== null && it.score !== undefined ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px]">${Number(it.score).toFixed(2)}</span>` : ''}
-                      <button type="button" data-toggle-watch="${ledgerEsc(it.code)}" class="text-amber-400 hover:text-amber-300 text-xs cursor-pointer" title="加入／移除自選">★</button>
+                  .map((it) => {
+                    const codeKey = String(it.code || '').trim().toUpperCase();
+                    const stRef = state.stockMap.get(codeKey);
+                    const mf5 = it.main_force_5d_lots !== undefined && it.main_force_5d_lots !== null
+                      ? parseNum(it.main_force_5d_lots)
+                      : (stRef && stRef.hasMainForce ? stRef.mainForce5dLots : null);
+                    const w400 = it.whale_400_cum_diff_pp !== undefined && it.whale_400_cum_diff_pp !== null
+                      ? parseNum(it.whale_400_cum_diff_pp)
+                      : (stRef && stRef.hasTdcc && !stRef.tdccAnomaly ? stRef.whale400CumDiffPp : null);
+                    const chipTags = [];
+                    if (mf5 !== null) {
+                      chipTags.push(`<span class="px-1.5 py-0.5 rounded bg-[#111827] border border-rose-500/25 text-[10px]">主力5日 <strong class="${twColorClass(mf5)}">${fmtSignedLots(mf5)}</strong></span>`);
+                    }
+                    if (w400 !== null) {
+                      chipTags.push(`<span class="px-1.5 py-0.5 rounded bg-[#111827] border border-violet-500/25 text-[10px]">大戶集保 <strong class="${twColorClass(w400)}">${fmtSigned(w400, 2, '%')}</strong></span>`);
+                    }
+                    return `
+                  <div class="px-2.5 py-2 rounded-xl bg-[#0b0f17] border border-[#1f2937] space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <button type="button" data-open-code="${ledgerEsc(it.code)}" class="flex items-center gap-2 text-left hover:text-sky-300 cursor-pointer min-w-0">
+                        <span class="font-mono font-bold text-sky-400">${ledgerEsc(it.code)}</span>
+                        <span class="text-xs text-gray-200 truncate">${ledgerEsc(it.name || '--')}</span>
+                      </button>
+                      <div class="flex items-center gap-2 shrink-0 tabular-nums text-xs">
+                        <span class="text-gray-300">${fmtLedgerPrice(it.close)}</span>
+                        ${it.score !== null && it.score !== undefined ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px]">${Number(it.score).toFixed(2)}</span>` : ''}
+                        <button type="button" data-toggle-watch="${ledgerEsc(it.code)}" class="text-amber-400 hover:text-amber-300 text-xs cursor-pointer" title="加入／移除自選">★</button>
+                      </div>
                     </div>
+                    ${chipTags.length > 0 ? `<div class="flex flex-wrap items-center gap-1.5 tabular-nums">${chipTags.join('')}</div>` : ''}
                   </div>
-                `
-                  )
+                `;
+                  })
                   .join('')
               : '<div class="text-xs text-gray-500 py-2">無候選標的（或已由體制濾網暫停）</div>';
             return `
