@@ -24,11 +24,12 @@ GitHub Actions 內建 `schedule` 在高負載時段常延遲 1～2 小時；改�
    - Type：**Secret**
    - Variable name：`GITHUB_PAT`
    - Value：貼上步驟 1 的 `github_pat_...` → **Save**。
-4. 進入 **Settings → Trigger Events → Cron Triggers → Add Cron Trigger**，依序新增以下 4 組 UTC 排程：
+4. 進入 **Settings → Trigger Events → Cron Triggers → Add Cron Trigger**，依序新增以下 5 組 UTC 排程：
    - `41 23 * * SUN-THU`（週一～週五 **07:41 TST** → 盤前簡報約 **07:45** 送達）
    - `41 9 * * MON-FRI`（週一～週五 **17:41 TST** → 盤後簡報約 **17:45** 送達）
    - `48 23 * * SUN-THU`（週一～週五 **07:48 TST** → TWSE Pulse 盤前同步）
    - `48 9 * * MON-FRI`（週一～週五 **17:48 TST** → TWSE Pulse 盤後同步）
+   - `35 21 * * FRI`（週六 **05:35 TST**，台指期週五夜盤收盤後 → 每週策略檢討 `weekly-review.yml`）
 
 ### 或使用 Wrangler CLI 部署
 ```bash
@@ -55,3 +56,12 @@ npx wrangler deploy
    - Method / Headers / Body 同上。
 
 > **不會重複推播**：`daily-premarket.yml` 與 `daily-postmarket.yml` 已內建 `schedule` 同日去重守衛，只要 Cloudflare Worker / cron-job.org 當日已成功產出歸檔，GitHub 備援排程就會自動略過；萬一外部排程失效，GitHub 備援排程仍會自動補跑。
+
+---
+
+## 台股休市日自動略過機制（Defense-in-Depth）
+
+- **每日 4 組排程**（`41 23 * * SUN-THU`、`41 9 * * MON-FRI`、`48 23 * * SUN-THU`、`48 9 * * MON-FRI`）：`worker.js` 在呼叫 GitHub `workflow_dispatch` 前會先以 `Asia/Taipei` 日期查詢 TWSE 官方開休市行事曆（`rwd/zh/holidaySchedule`），若當日為週末、國定假日、農曆春節僅辦理結算交割日或 `TWSE_EXTRA_CLOSED_DATES`（可選 Worker 環境變數，以逗號分隔 `YYYY-MM-DD`，用於臨時颱風假）所列日期，將直接略過派發。
+- **每週策略檢討排程**（`35 21 * * FRI` = 週六 05:35 TST → `weekly-review.yml`）：**不**以「當日是否開盤」攔截，改由 `weekly-review.yml` 檢查當週一至週五是否至少有 1 個交易日（避免週五遇假日如 12/25 行憲紀念日時誤略過整週檢討）。
+- **網路異常採 Fail-Open**：若 Cloudflare Worker 查詢 TWSE 逾時或異常，會放行派發，由各 repo 的 GitHub Actions 早期守衛進行最終權威檢核。
+- **提醒：需重新部署 Worker 才會生效**：更新本目錄 `worker.js` 並不會自動同步至線上 Cloudflare Worker；若希望在 Worker 層也提早略過（節省 GitHub Actions 啟動次數），請執行 `npx wrangler deploy` 或於 Cloudflare Dashboard 重新貼上部署。即使尚未重新部署，3 個 repo 的 GitHub Actions 亦已內建同級休市日守衛，休市日仍不會執行後續排程與推播。

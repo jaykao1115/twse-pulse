@@ -24,6 +24,10 @@ on:
         description: 'Dry-run（不發 Telegram 通知）'
         type: boolean
         default: false
+      force_run:
+        description: '強制執行（略過台股開盤日檢核）'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -42,6 +46,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     env:
       TZ: Asia/Taipei
+      TWSE_EXTRA_CLOSED_DATES: ${{ vars.TWSE_EXTRA_CLOSED_DATES }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
@@ -54,8 +59,29 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Check if today is a TWSE trading day
+        id: trading_day
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          FORCE_RUN_INPUT: ${{ github.event.inputs.force_run }}
+        run: |
+          if [ "$EVENT_NAME" = "push" ]; then
+            echo "is_trading_day=true" >> "$GITHUB_OUTPUT"
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "push 事件觸發（UI/腳本部署），略過休市日攔截以確保 GitHub Pages 正常更新。"
+            exit 0
+          fi
+          if [ "$FORCE_RUN_INPUT" = "true" ]; then
+            echo "is_trading_day=true" >> "$GITHUB_OUTPUT"
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "已啟用 force_run，略過台股開盤日檢核。"
+            exit 0
+          fi
+          python3 scripts/check_twse_trading_day.py --github-output
+
       - name: Determine session (premarket 08:00 vs postmarket 18:00)
         id: session_detect
+        if: steps.trading_day.outputs.should_run == 'true'
         run: |
           if [ -n "${{ github.event.inputs.session }}" ]; then
             echo "session=${{ github.event.inputs.session }}" >> "$GITHUB_OUTPUT"
@@ -71,20 +97,24 @@ jobs:
           fi
 
       - name: Fetch 6 official TWSE endpoints snapshot
+        if: steps.trading_day.outputs.should_run == 'true'
         run: |
           python3 scripts/fetch_twse_snapshot.py --session "${{ steps.session_detect.outputs.session }}"
 
       - name: Sync premarket/postmarket paper-trade ledger
+        if: steps.trading_day.outputs.should_run == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 scripts/build_paper_ledger.py
 
       - name: Archive weekly TDCC shareholder dispersion (1-5)
+        if: steps.trading_day.outputs.should_run == 'true'
         run: |
           python3 scripts/archive_tdcc_weekly.py
 
       - name: Commit updated data snapshot to repository
+        if: steps.trading_day.outputs.should_run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -95,19 +125,22 @@ jobs:
           fi
 
       - name: Setup GitHub Pages
+        if: steps.trading_day.outputs.should_run == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload public/ to Pages artifact
+        if: steps.trading_day.outputs.should_run == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: 'public'
 
       - name: Deploy to GitHub Pages
         id: deployment
+        if: steps.trading_day.outputs.should_run == 'true'
         uses: actions/deploy-pages@v4
 
       - name: Send Telegram Pulse update
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+        if: steps.trading_day.outputs.should_run == 'true' && github.event.inputs.dry_run != 'true'
         env:
           TWSE_PULSE_URL: ${{ steps.deployment.outputs.page_url || vars.TWSE_PULSE_URL || 'https://jaykao1115.github.io/twse-pulse/' }}
         run: |
