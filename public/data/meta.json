@@ -1,7 +1,7 @@
 {
-  "session": "premarket",
-  "session_label": "盤前 08:00",
-  "updated_at_taipei": "2026-12-25 08:59 Asia/Taipei",
+  "session": "postmarket",
+  "session_label": "盤後 18:00",
+  "updated_at_taipei": "2026-12-25 18:28 Asia/Taipei",
   "trade_date": "115/12/24",
   "t86_date": "20261224",
   "taiex": "38,040.02",
@@ -62,8 +62,8 @@
       "mf_5d_lots": 37275,
       "mf_streak_days": 7,
       "mf_5d_conc_pct": 15.43,
-      "w400_cum_pp": null,
-      "w400_cum_lots": null
+      "w400_cum_pp": 12.88,
+      "w400_cum_lots": 39186
     },
     {
       "code": "2535",
@@ -71,8 +71,8 @@
       "mf_5d_lots": 36026,
       "mf_streak_days": 4,
       "mf_5d_conc_pct": 83.35,
-      "w400_cum_pp": null,
-      "w400_cum_lots": null
+      "w400_cum_pp": 0.13,
+      "w400_cum_lots": 371
     },
     {
       "code": "6285",
@@ -80,8 +80,8 @@
       "mf_5d_lots": 34589,
       "mf_streak_days": 0,
       "mf_5d_conc_pct": 11.48,
-      "w400_cum_pp": null,
-      "w400_cum_lots": null
+      "w400_cum_pp": 8.29,
+      "w400_cum_lots": 46770
     },
     {
       "code": "3706",
@@ -89,8 +89,8 @@
       "mf_5d_lots": 32480,
       "mf_streak_days": 10,
       "mf_5d_conc_pct": 26.8,
-      "w400_cum_pp": null,
-      "w400_cum_lots": null
+      "w400_cum_pp": 1.96,
+      "w400_cum_lots": 28456
     },
     {
       "code": "2317",
@@ -98,8 +98,8 @@
       "mf_5d_lots": 31537,
       "mf_streak_days": 1,
       "mf_5d_conc_pct": 18.72,
-      "w400_cum_pp": null,
-      "w400_cum_lots": null
+      "w400_cum_pp": 0.17,
+      "w400_cum_lots": 22826
     }
   ]
 }

@@ -1,0 +1,105 @@
+{
+  "session": "postmarket",
+  "session_label": "盤後 18:00",
+  "updated_at_taipei": "2026-12-25 18:28 Asia/Taipei",
+  "trade_date": "115/12/24",
+  "t86_date": "20261224",
+  "taiex": "38,040.02",
+  "taiex_change": "768.89",
+  "trade_value_billion_twd": 5882.95,
+  "stock_count": 1406,
+  "endpoint_counts": {
+    "STOCK_DAY_ALL": 1406,
+    "BWIBBU_ALL": 1091,
+    "STOCK_DAY_AVG_ALL": 32779,
+    "FMTQIK": 18,
+    "MI_INDEX": 270,
+    "T86": 1322,
+    "TPEX_QUOTES": 1024,
+    "TPEX_PERATIO": 899
+  },
+  "top_both_buy_5": [
+    {
+      "code": "2330",
+      "name": "台積電",
+      "foreign_lots": 3015,
+      "trust_lots": 134,
+      "total_lots": 3802
+    },
+    {
+      "code": "5388",
+      "name": "中磊",
+      "foreign_lots": 3041,
+      "trust_lots": 230,
+      "total_lots": 3255
+    },
+    {
+      "code": "3596",
+      "name": "智易",
+      "foreign_lots": 646,
+      "trust_lots": 1050,
+      "total_lots": 1727
+    },
+    {
+      "code": "1301",
+      "name": "台塑",
+      "foreign_lots": 934,
+      "trust_lots": 14,
+      "total_lots": 1082
+    },
+    {
+      "code": "2006",
+      "name": "東和鋼鐵",
+      "foreign_lots": 476,
+      "trust_lots": 330,
+      "total_lots": 887
+    }
+  ],
+  "top_smart_money_5": [
+    {
+      "code": "5388",
+      "name": "中磊",
+      "mf_5d_lots": 37275,
+      "mf_streak_days": 7,
+      "mf_5d_conc_pct": 15.43,
+      "w400_cum_pp": 12.88,
+      "w400_cum_lots": 39186
+    },
+    {
+      "code": "2535",
+      "name": "達欣工",
+      "mf_5d_lots": 36026,
+      "mf_streak_days": 4,
+      "mf_5d_conc_pct": 83.35,
+      "w400_cum_pp": 0.13,
+      "w400_cum_lots": 371
+    },
+    {
+      "code": "6285",
+      "name": "啟碁",
+      "mf_5d_lots": 34589,
+      "mf_streak_days": 0,
+      "mf_5d_conc_pct": 11.48,
+      "w400_cum_pp": 8.29,
+      "w400_cum_lots": 46770
+    },
+    {
+      "code": "3706",
+      "name": "神達",
+      "mf_5d_lots": 32480,
+      "mf_streak_days": 10,
+      "mf_5d_conc_pct": 26.8,
+      "w400_cum_pp": 1.96,
+      "w400_cum_lots": 28456
+    },
+    {
+      "code": "2317",
+      "name": "鴻海",
+      "mf_5d_lots": 31537,
+      "mf_streak_days": 1,
+      "mf_5d_conc_pct": 18.72,
+      "w400_cum_pp": 0.17,
+      "w400_cum_lots": 22826
+    }
+  ]
+}
