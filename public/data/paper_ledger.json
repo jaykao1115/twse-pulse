@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at_taipei": "2026-12-24 18:36 Asia/Taipei",
+  "generated_at_taipei": "2026-12-25 08:21 Asia/Taipei",
   "snapshot_trade_date": "20261224",
   "sources": {
     "premarket_repo": "jaykao1115/twse-premarket-brief",
     "postmarket_repo": "jaykao1115/twse-postmarket-brief",
-    "premarket_days_synced": 19,
+    "premarket_days_synced": 20,
     "postmarket_days_synced": 17,
     "tracked_dates": [
       "2026-11-27",
@@ -27,7 +27,8 @@
       "2026-12-21",
       "2026-12-22",
       "2026-12-23",
-      "2026-12-24"
+      "2026-12-24",
+      "2026-12-25"
     ]
   },
   "summary": {
@@ -1246,6 +1247,96 @@
     "daytrade_policy": "watchlist_only_no_auto_trade"
   },
   "daily_audit_logs": [
+    {
+      "date": "2026-12-25",
+      "mode": "swing",
+      "code": "9945",
+      "name": "潤泰新",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-25",
+      "mode": "swing",
+      "code": "9939",
+      "name": "宏全",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-25",
+      "mode": "swing",
+      "code": "3706",
+      "name": "神達",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-25",
+      "mode": "swing",
+      "code": "2504",
+      "name": "國產",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-25",
+      "mode": "swing",
+      "code": "2451",
+      "name": "創見",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
+    {
+      "date": "2026-12-25",
+      "mode": "daytrade",
+      "code": "2006",
+      "name": "東和鋼鐵",
+      "open": null,
+      "high": null,
+      "low": null,
+      "close": null,
+      "open_to_close_ret_pct": null,
+      "close_to_close_ret_pct": null,
+      "net_ret_pct": null,
+      "verdict": "無法確認",
+      "source": "close_facts_ohlc"
+    },
     {
       "date": "2026-12-24",
       "mode": "swing",
