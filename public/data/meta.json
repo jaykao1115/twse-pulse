@@ -1,7 +1,7 @@
 {
   "session": "premarket",
   "session_label": "盤前 08:00",
-  "updated_at_taipei": "2026-12-25 08:21 Asia/Taipei",
+  "updated_at_taipei": "2026-12-25 08:59 Asia/Taipei",
   "trade_date": "115/12/24",
   "t86_date": "20261224",
   "taiex": "38,040.02",
@@ -53,6 +53,53 @@
       "foreign_lots": 476,
       "trust_lots": 330,
       "total_lots": 887
+    }
+  ],
+  "top_smart_money_5": [
+    {
+      "code": "5388",
+      "name": "中磊",
+      "mf_5d_lots": 37275,
+      "mf_streak_days": 7,
+      "mf_5d_conc_pct": 15.43,
+      "w400_cum_pp": null,
+      "w400_cum_lots": null
+    },
+    {
+      "code": "2535",
+      "name": "達欣工",
+      "mf_5d_lots": 36026,
+      "mf_streak_days": 4,
+      "mf_5d_conc_pct": 83.35,
+      "w400_cum_pp": null,
+      "w400_cum_lots": null
+    },
+    {
+      "code": "6285",
+      "name": "啟碁",
+      "mf_5d_lots": 34589,
+      "mf_streak_days": 0,
+      "mf_5d_conc_pct": 11.48,
+      "w400_cum_pp": null,
+      "w400_cum_lots": null
+    },
+    {
+      "code": "3706",
+      "name": "神達",
+      "mf_5d_lots": 32480,
+      "mf_streak_days": 10,
+      "mf_5d_conc_pct": 26.8,
+      "w400_cum_pp": null,
+      "w400_cum_lots": null
+    },
+    {
+      "code": "2317",
+      "name": "鴻海",
+      "mf_5d_lots": 31537,
+      "mf_streak_days": 1,
+      "mf_5d_conc_pct": 18.72,
+      "w400_cum_pp": null,
+      "w400_cum_lots": null
     }
   ]
 }
