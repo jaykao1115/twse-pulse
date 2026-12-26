@@ -109,6 +109,8 @@ export function getTaipeiDateInfo(now = new Date()) {
   };
 }
 
+export const DGPA_NDS_URL = "https://www.dgpa.gov.tw/typh/daily/nds.html";
+
 export function parseExtraClosedDates(raw) {
   if (!raw) return new Set();
   const tokens = String(raw)
@@ -118,16 +120,470 @@ export function parseExtraClosedDates(raw) {
   return new Set(tokens);
 }
 
+function isDgpaEnabled(env = {}) {
+  const raw = String(env?.TWSE_ENABLE_DGPA_CHECK ?? "true")
+    .trim()
+    .toLowerCase();
+  return !["false", "0", "no", "off"].includes(raw);
+}
+
+function makeIsoDate(year, month, day) {
+  const y = Number(year);
+  const m = Number(month);
+  const d = Number(day);
+  if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) {
+    return null;
+  }
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (
+    dt.getUTCFullYear() !== y ||
+    dt.getUTCMonth() !== m - 1 ||
+    dt.getUTCDate() !== d
+  ) {
+    return null;
+  }
+  return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+function addDaysIso(isoDate, deltaDays) {
+  const parts = String(isoDate).split("-").map(Number);
+  if (parts.length !== 3) return null;
+  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + deltaDays));
+  return makeIsoDate(
+    dt.getUTCFullYear(),
+    dt.getUTCMonth() + 1,
+    dt.getUTCDate()
+  );
+}
+
+const NAMED_HTML_ENTITIES = {
+  nbsp: " ",
+  ensp: " ",
+  emsp: " ",
+  thinsp: " ",
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+};
+
+const SUBAREA_NON_LOCATION_KEYWORDS = [
+  "今天",
+  "今日",
+  "本日",
+  "明天",
+  "明日",
+  "後天",
+  "後日",
+  "停止上班",
+  "停班",
+  "停止辦公",
+  "照常",
+  "正常",
+  "停止上課",
+  "未達",
+  "無停班",
+  "尚未",
+  "備註",
+  "說明",
+  "公告",
+  "全區",
+  "全市",
+];
+
+const DGPA_NEGATION_KEYWORDS = [
+  "照常上班",
+  "正常上班",
+  "照常辦公",
+  "正常辦公",
+  "恢復上班",
+  "未達停止上班",
+  "未達停班",
+  "尚未達停班",
+  "無停班",
+  "不停班",
+  "不停止上班",
+  "未停班",
+  "尚未列入警戒區",
+];
+
+function normalizeFullwidth(str) {
+  return String(str)
+    .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/／/g, "/")
+    .replace(/－/g, "-");
+}
+
+function decodeHtmlEntities(str) {
+  return String(str).replace(
+    /&(?:#x([0-9a-fA-F]+)|#(\d+)|(nbsp|ensp|emsp|thinsp|amp|lt|gt|quot|apos));/gi,
+    (match, hex, dec, named) => {
+      if (hex !== undefined) {
+        const code = parseInt(hex, 16);
+        return Number.isFinite(code) &&
+          code >= 1 &&
+          code <= 0x10ffff &&
+          !(code >= 0xd800 && code <= 0xdfff)
+          ? String.fromCodePoint(code)
+          : "\uFFFD";
+      }
+      if (dec !== undefined) {
+        const code = Number(dec);
+        return Number.isFinite(code) &&
+          code >= 1 &&
+          code <= 0x10ffff &&
+          !(code >= 0xd800 && code <= 0xdfff)
+          ? String.fromCodePoint(code)
+          : "\uFFFD";
+      }
+      const key = String(named || "").toLowerCase();
+      return NAMED_HTML_ENTITIES[key] ?? match;
+    }
+  );
+}
+
+function stripHtmlText(fragment) {
+  const withoutTags = String(fragment).replace(/<[^<>]+>/g, "");
+  return normalizeFullwidth(decodeHtmlEntities(withoutTags))
+    .replace(/\u00a0/g, " ")
+    .replace(/[\u200b-\u200d\ufeff]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalizeCityName(name) {
+  return String(name)
+    .replace(/\s+/g, "")
+    .replace(/台/g, "臺")
+    .replace(/巿/g, "市");
+}
+
+function extractTagBlocks(htmlText, tagName) {
+  const openRegex = new RegExp(`<${tagName}\\b[^<>]*>`, "gi");
+  const closeRegex = new RegExp(`</${tagName}\\s*>`, "gi");
+  const blocks = [];
+  let pos = 0;
+  while (pos < htmlText.length) {
+    openRegex.lastIndex = pos;
+    const openMatch = openRegex.exec(htmlText);
+    if (!openMatch) break;
+    const innerStart = openMatch.index + openMatch[0].length;
+    closeRegex.lastIndex = innerStart;
+    const closeMatch = closeRegex.exec(htmlText);
+    if (!closeMatch) break;
+    blocks.push(htmlText.slice(innerStart, closeMatch.index));
+    pos = closeMatch.index + closeMatch[0].length;
+  }
+  return blocks;
+}
+
+function extractTagInnerHtmlByClass(htmlText, tagName, classToken) {
+  const tokenLower = classToken.toLowerCase();
+  const openRegex = new RegExp(`<${tagName}\\b([^<>]*)>`, "gi");
+  const classAttrRegex = /(?<![\w-])class\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
+  const closeRegex = new RegExp(`</${tagName}\\s*>`, "gi");
+
+  let openMatch;
+  while ((openMatch = openRegex.exec(htmlText)) !== null) {
+    const attrs = openMatch[1];
+    const mCls = attrs.match(classAttrRegex);
+    if (!mCls) continue;
+    const classVal = mCls[1] || mCls[2] || mCls[3] || "";
+    const classTokens = classVal.toLowerCase().trim().split(/\s+/);
+    if (!classTokens.includes(tokenLower)) continue;
+
+    const innerStart = openMatch.index + openMatch[0].length;
+    closeRegex.lastIndex = innerStart;
+    const closeMatch = closeRegex.exec(htmlText);
+    if (closeMatch) {
+      return htmlText.slice(innerStart, closeMatch.index);
+    }
+    return null;
+  }
+  return null;
+}
+
+function extractDgpaAnchorDate(htmlText) {
+  const unescapedHtml = normalizeFullwidth(decodeHtmlEntities(htmlText));
+  const mUpdate = unescapedHtml.match(
+    /更新時間[:：]\s*(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:\s+(\d{1,2}:\d{2}(?::\d{2})?))?/
+  );
+  if (mUpdate) {
+    const iso = makeIsoDate(mUpdate[1], mUpdate[2], mUpdate[3]);
+    if (iso) {
+      const y = String(Number(mUpdate[1])).padStart(4, "0");
+      const m = String(Number(mUpdate[2])).padStart(2, "0");
+      const d = String(Number(mUpdate[3])).padStart(2, "0");
+      const updateTime = mUpdate[4] ? `${y}/${m}/${d} ${mUpdate[4]}` : `${y}/${m}/${d}`;
+      return { pageDate: iso, updateTime };
+    }
+  }
+
+  const headerInner = extractTagInnerHtmlByClass(htmlText, "div", "header_ymd");
+  if (headerInner !== null) {
+    const headerText = stripHtmlText(headerInner);
+    const mRoc = headerText.match(
+      /(?:民國\s*)?(\d{2,3})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/
+    );
+    if (mRoc) {
+      const iso = makeIsoDate(Number(mRoc[1]) + 1911, mRoc[2], mRoc[3]);
+      if (iso) {
+        return { pageDate: iso, updateTime: null };
+      }
+    }
+  }
+
+  return { pageDate: null, updateTime: null };
+}
+
+function isSubareaOrSchoolClause(clause) {
+  const m = clause.match(/^([^:：]+)[:：](.*)$/);
+  if (!m) return false;
+  const prefix = m[1].trim();
+  const rest = m[2].trim();
+  if (/\d{1,2}$/.test(prefix) && /^\d{2}(?!\d)/.test(rest)) {
+    return false;
+  }
+  if (normalizeCityName(prefix) === "臺北市") {
+    return false;
+  }
+  if (/[。，,；;（(）)「」【】]/.test(prefix)) {
+    return false;
+  }
+  if (/https?/i.test(prefix)) {
+    return false;
+  }
+  if (SUBAREA_NON_LOCATION_KEYWORDS.some((k) => prefix.includes(k))) {
+    return false;
+  }
+  return true;
+}
+
+function resolveDgpaClauseDate(clause, pageDate) {
+  const mYmd = clause.match(/(?<!\d)(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?!\d)/);
+  if (mYmd) {
+    return makeIsoDate(mYmd[1], mYmd[2], mYmd[3]);
+  }
+
+  const mYmdZh = clause.match(
+    /(?<!\d)(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/
+  );
+  if (mYmdZh) {
+    return makeIsoDate(mYmdZh[1], mYmdZh[2], mYmdZh[3]);
+  }
+
+  const mRoc = clause.match(
+    /(?:民國\s*)?(?<!\d)(\d{2,3})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/
+  );
+  if (mRoc) {
+    return makeIsoDate(Number(mRoc[1]) + 1911, mRoc[2], mRoc[3]);
+  }
+
+  const mRocSlash = clause.match(/(?<![\d/])(\d{2,3})\/(\d{1,2})\/(\d{1,2})(?![\d/])/);
+  if (mRocSlash) {
+    const rocYear = Number(mRocSlash[1]);
+    if (rocYear >= 100 && rocYear <= 299) {
+      return makeIsoDate(rocYear + 1911, mRocSlash[2], mRocSlash[3]);
+    }
+  }
+
+  let mMd = clause.match(/(?<!\d)(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+  if (!mMd) {
+    mMd = clause.match(/(?<![\d/])(\d{1,2})\/(\d{1,2})(?![\d/])/);
+  }
+  if (mMd) {
+    const [pageYear, pageMonth] = pageDate.split("-").map(Number);
+    const month = Number(mMd[1]);
+    const day = Number(mMd[2]);
+    let year = pageYear;
+    if (pageMonth === 12 && month === 1) {
+      year += 1;
+    } else if (pageMonth === 1 && month === 12) {
+      year -= 1;
+    }
+    return makeIsoDate(year, month, day);
+  }
+
+  if (
+    clause.includes("後天") ||
+    clause.includes("後日") ||
+    /後\s*[（(]\s*\d{1,2}\s*[）)]\s*日/.test(clause)
+  ) {
+    return addDaysIso(pageDate, 2);
+  }
+  if (
+    clause.includes("明天") ||
+    clause.includes("明日") ||
+    /明\s*[（(]\s*\d{1,2}\s*[）)]\s*日/.test(clause)
+  ) {
+    return addDaysIso(pageDate, 1);
+  }
+  if (
+    clause.includes("今天") ||
+    clause.includes("今日") ||
+    clause.includes("本日") ||
+    /今\s*[（(]\s*\d{1,2}\s*[）)]\s*日/.test(clause)
+  ) {
+    return pageDate;
+  }
+  return pageDate;
+}
+
+function isTwseClosingDgpaSubclause(subClause) {
+  if (DGPA_NEGATION_KEYWORDS.some((k) => subClause.includes(k))) {
+    return false;
+  }
+  if (
+    !subClause.includes("停止上班") &&
+    !subClause.includes("停班") &&
+    !subClause.includes("停止辦公")
+  ) {
+    return false;
+  }
+  if (
+    subClause.includes("下午") ||
+    subClause.includes("晚上") ||
+    subClause.includes("晚間") ||
+    subClause.includes("夜間") ||
+    subClause.includes("中午")
+  ) {
+    return false;
+  }
+
+  let mTime = subClause.match(/(?<!\d)(\d{1,2})[:：](\d{2})\s*(?:起|開始)/);
+  if (!mTime) {
+    mTime = subClause.match(
+      /(?<!\d)(\d{1,2})\s*[時點]\s*(?:\d{1,2}\s*分\s*)?(?:起|開始)/
+    );
+  }
+  if (mTime && Number(mTime[1]) >= 12) {
+    return false;
+  }
+
+  return true;
+}
+
+function isTwseClosingDgpaClause(clause) {
+  const subClauses = clause
+    .split(/[，,；;。]/)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+  return subClauses.some((sub) => isTwseClosingDgpaSubclause(sub));
+}
+
+/**
+ * 解析人事行政總處 nds.html，判斷目標日期臺北市是否達 TWSE 全日休市標準（Art. 1(1)–(3)）。
+ */
+export function parseDgpaTaipeiWorkSuspension(html, targetDate) {
+  const htmlText = String(html ?? "");
+  const targetStr = String(targetDate ?? "").trim();
+  const { pageDate, updateTime } = extractDgpaAnchorDate(htmlText);
+  if (!pageDate) {
+    return {
+      ok: false,
+      isClosed: false,
+      pageDate: null,
+      updateTime: null,
+      matchedClause: "",
+      taipeiClauses: [],
+      reason: "無法解析人事行政總處頁面日期",
+    };
+  }
+
+  const tbodyHtml = extractTagInnerHtmlByClass(htmlText, "tbody", "table_body");
+  if (tbodyHtml === null) {
+    return {
+      ok: false,
+      isClosed: false,
+      pageDate,
+      updateTime,
+      matchedClause: "",
+      taipeiClauses: [],
+      reason: "無法解析人事行政總處停班停課表格（缺少 Table_Body）",
+    };
+  }
+
+  let taipeiStatusHtml = null;
+  for (const rowHtml of extractTagBlocks(tbodyHtml, "tr")) {
+    const cells = extractTagBlocks(rowHtml, "td");
+    if (cells.length < 2) continue;
+    const cityName = normalizeCityName(stripHtmlText(cells[0]));
+    if (cityName === "臺北市") {
+      taipeiStatusHtml = cells[1];
+      break;
+    }
+  }
+
+  if (taipeiStatusHtml === null) {
+    if (stripHtmlText(tbodyHtml).includes("無停班停課訊息")) {
+      return {
+        ok: true,
+        isClosed: false,
+        pageDate,
+        updateTime,
+        matchedClause: "",
+        taipeiClauses: [],
+        reason: "人事行政總處公告無停班停課訊息",
+      };
+    }
+    return {
+      ok: true,
+      isClosed: false,
+      pageDate,
+      updateTime,
+      matchedClause: "",
+      taipeiClauses: [],
+      reason: "人事行政總處公告未列臺北市停班停課訊息",
+    };
+  }
+
+  const rawSegments = taipeiStatusHtml.split(
+    /(?:<br\b[^<>]*>|<\/p>|<\/div>|<\/li>|\r?\n)/i
+  );
+  const taipeiClauses = rawSegments
+    .map((seg) => stripHtmlText(seg))
+    .filter((text) => text.length > 0);
+
+  for (const clause of taipeiClauses) {
+    if (isSubareaOrSchoolClause(clause)) continue;
+    const clauseDate = resolveDgpaClauseDate(clause, pageDate);
+    if (clauseDate !== targetStr) continue;
+    if (isTwseClosingDgpaClause(clause)) {
+      return {
+        ok: true,
+        isClosed: true,
+        pageDate,
+        updateTime,
+        matchedClause: clause,
+        taipeiClauses,
+        reason: `天然災害停止上班（臺北市：${clause}）`,
+      };
+    }
+  }
+
+  return {
+    ok: true,
+    isClosed: false,
+    pageDate,
+    updateTime,
+    matchedClause: "",
+    taipeiClauses,
+    reason: "臺北市未達天然災害全日或上午停班標準",
+  };
+}
+
 /**
  * 檢查台北當日是否為 TWSE 開盤日（供每日 4 組 cron 做前置防禦性攔截）。
- * 網路或 TWSE API 異常時採 fail-open，交由各 repo 的 GitHub Actions 守衛做最終權威判定。
+ * 依序檢查：週末 -> TWSE_EXTRA_CLOSED_DATES -> TWSE RWD ZH 行事曆 -> 人事行政總處臺北市停班公告。
+ * 網路或外部來源異常時採 fail-open，交由各 repo 的 GitHub Actions 守衛做最終權威判定。
  */
 export async function checkTwseTradingDay({
   now = new Date(),
   env = {},
   fetchImpl = fetch,
 } = {}) {
-  const { dateStr, year, isWeekend } = getTaipeiDateInfo(now);
+  const { dateStr, year, dayOfWeek, isWeekend } = getTaipeiDateInfo(now);
 
   if (isWeekend) {
     return {
@@ -148,6 +604,7 @@ export async function checkTwseTradingDay({
     };
   }
 
+  let calendarResult = null;
   const url = `https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&date=${year}0101`;
   try {
     const fetchInit = {
@@ -173,48 +630,96 @@ export async function checkTwseTradingDay({
       !Array.isArray(payload.data) ||
       payload.data.length === 0
     ) {
-      return {
+      calendarResult = {
         isTradingDay: true,
         targetDate: dateStr,
         reason: "TWSE 行事曆無資料，採 fail-open 交由 GitHub Actions 檢核",
         source: "fallback_fail_open",
       };
-    }
-
-    for (const row of payload.data) {
-      if (!Array.isArray(row) || row.length < 2) continue;
-      const rowDate = String(row[0] ?? "").trim();
-      if (rowDate !== dateStr) continue;
-      const name = String(row[1] ?? "").trim();
-      const desc = row.length > 2 ? String(row[2] ?? "").trim() : "";
-      if (isTwseClosureRow(name, desc)) {
-        const cleanName = name.replace(/。+$/, "") || "台股休市";
-        return {
-          isTradingDay: false,
-          targetDate: dateStr,
-          reason: `台股休市（${cleanName}）`,
-          source: "twse_rwd_zh",
-        };
+    } else {
+      for (const row of payload.data) {
+        if (!Array.isArray(row) || row.length < 2) continue;
+        const rowDate = String(row[0] ?? "").trim();
+        if (rowDate !== dateStr) continue;
+        const name = String(row[1] ?? "").trim();
+        const desc = row.length > 2 ? String(row[2] ?? "").trim() : "";
+        if (isTwseClosureRow(name, desc)) {
+          const cleanName = name.replace(/。+$/, "") || "台股休市";
+          return {
+            isTradingDay: false,
+            targetDate: dateStr,
+            reason: `台股休市（${cleanName}）`,
+            source: "twse_rwd_zh",
+          };
+        }
       }
-    }
 
-    return {
-      isTradingDay: true,
-      targetDate: dateStr,
-      reason: "正常交易日",
-      source: "twse_rwd_zh",
-    };
+      calendarResult = {
+        isTradingDay: true,
+        targetDate: dateStr,
+        reason: "正常交易日",
+        source: "twse_rwd_zh",
+      };
+    }
   } catch (err) {
     console.warn(
       `⚠️ [twse-cron-dispatcher] TWSE 行事曆查詢失敗 (${err?.message || err})，採 fail-open 交由 GitHub Actions 檢核。`
     );
-    return {
+    calendarResult = {
       isTradingDay: true,
       targetDate: dateStr,
       reason: "TWSE 行事曆查詢失敗，採 fail-open 交由 GitHub Actions 檢核",
       source: "fallback_fail_open",
     };
   }
+
+  if (isDgpaEnabled(env)) {
+    try {
+      const dgpaInit = {
+        headers: {
+          "User-Agent": "twse-cron-dispatcher-worker/1.0",
+          Accept: "text/html, application/xhtml+xml, */*",
+        },
+      };
+      if (
+        typeof AbortSignal !== "undefined" &&
+        typeof AbortSignal.timeout === "function"
+      ) {
+        dgpaInit.signal = AbortSignal.timeout(10000);
+      }
+      const dgpaResp = await fetchImpl(DGPA_NDS_URL, dgpaInit);
+      if (!dgpaResp.ok) {
+        throw new Error(`HTTP ${dgpaResp.status}`);
+      }
+      const htmlText =
+        typeof dgpaResp.arrayBuffer === "function"
+          ? new TextDecoder("utf-8").decode(await dgpaResp.arrayBuffer())
+          : await dgpaResp.text();
+      const parsed = parseDgpaTaipeiWorkSuspension(htmlText, dateStr);
+      if (!parsed.ok) {
+        console.warn(
+          `⚠️ [twse-cron-dispatcher] 人事行政總處停班停課頁面解析失敗 (${parsed.reason})，採 fail-open。`
+        );
+      } else if (parsed.isClosed) {
+        const matched = parsed.matchedClause.replace(/。+$/, "");
+        return {
+          isTradingDay: false,
+          targetDate: dateStr,
+          dateStr,
+          weekday: dayOfWeek,
+          holidayName: "天然災害停止上班（臺北市）",
+          reason: `臨時休市（人事行政總處公告臺北市：${matched}）`,
+          source: "dgpa_nds",
+        };
+      }
+    } catch (err) {
+      console.warn(
+        `⚠️ [twse-cron-dispatcher] 人事行政總處停班停課查詢失敗 (${err?.message || err})，採 fail-open。`
+      );
+    }
+  }
+
+  return calendarResult;
 }
 
 export async function triggerWorkflow(env, target, fetchImpl = fetch) {

@@ -61,7 +61,10 @@ npx wrangler deploy
 
 ## 台股休市日自動略過機制（Defense-in-Depth）
 
-- **每日 4 組排程**（`41 23 * * SUN-THU`、`41 9 * * MON-FRI`、`48 23 * * SUN-THU`、`48 9 * * MON-FRI`）：`worker.js` 在呼叫 GitHub `workflow_dispatch` 前會先以 `Asia/Taipei` 日期查詢 TWSE 官方開休市行事曆（`rwd/zh/holidaySchedule`），若當日為週末、國定假日、農曆春節僅辦理結算交割日或 `TWSE_EXTRA_CLOSED_DATES`（可選 Worker 環境變數，以逗號分隔 `YYYY-MM-DD`，用於臨時颱風假）所列日期，將直接略過派發。
+- **每日 4 組排程**（`41 23 * * SUN-THU`、`41 9 * * MON-FRI`、`48 23 * * SUN-THU`、`48 9 * * MON-FRI`）：`worker.js` 在呼叫 GitHub `workflow_dispatch` 前會先以 `Asia/Taipei` 日期依序檢核：
+  1. 週末規則與 `TWSE_EXTRA_CLOSED_DATES`（可選 Worker 環境變數，以逗號分隔 `YYYY-MM-DD`，用於手動覆寫臨時休市）。
+  2. TWSE 官方開休市行事曆（`rwd/zh/holidaySchedule`），涵蓋國定假日與農曆春節僅辦理結算交割日。
+  3. **行政院人事行政總處（DGPA）天然災害停止上班及上課公告**（`https://www.dgpa.gov.tw/typh/daily/nds.html`）：依臺灣證券交易所《天然災害侵襲處理措施》第 1 條第 (1)–(3) 項，當**臺北市**全體公教機關宣布當日**全日**或**上午**停止上班（如颱風假）時自動判定台股休市並略過派發；僅停課、下午／晚上停班、單一學校／局部區域停班或其他縣市停班則維持開盤。可透過 Worker 環境變數 `TWSE_ENABLE_DGPA_CHECK=false` 停用（預設啟用）。
 - **每週策略檢討排程**（`35 21 * * FRI` = 週六 05:35 TST → `weekly-review.yml`）：**不**以「當日是否開盤」攔截，改由 `weekly-review.yml` 檢查當週一至週五是否至少有 1 個交易日（避免週五遇假日如 12/25 行憲紀念日時誤略過整週檢討）。
-- **網路異常採 Fail-Open**：若 Cloudflare Worker 查詢 TWSE 逾時或異常，會放行派發，由各 repo 的 GitHub Actions 早期守衛進行最終權威檢核。
-- **提醒：需重新部署 Worker 才會生效**：更新本目錄 `worker.js` 並不會自動同步至線上 Cloudflare Worker；若希望在 Worker 層也提早略過（節省 GitHub Actions 啟動次數），請執行 `npx wrangler deploy` 或於 Cloudflare Dashboard 重新貼上部署。即使尚未重新部署，3 個 repo 的 GitHub Actions 亦已內建同級休市日守衛，休市日仍不會執行後續排程與推播。
+- **網路異常採 Fail-Open**：若 Cloudflare Worker 查詢 TWSE 或人事行政總處逾時、失敗或頁面結構異常，會於日誌輸出警告並放行派發，由各 repo 的 GitHub Actions 早期守衛進行最終權威檢核。
+- **提醒：需重新部署 Worker 才會生效**：更新本目錄 `worker.js` 並不會自動同步至線上 Cloudflare Worker；若希望在 Worker 層也提早略過（節省 GitHub Actions 啟動次數），請執行 `npx wrangler deploy` 或於 Cloudflare Dashboard 重新貼上部署。即使尚未重新部署，3 個 repo 的 GitHub Actions 亦已內建同級休市日守衛（含人事行政總處停班檢核），休市日仍不會執行後續排程與推播。

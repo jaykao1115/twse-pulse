@@ -129,6 +129,158 @@ def test_cli_github_output(tmp_path: Path, monkeypatch, capsys):
     assert kv["source"] == "twse_rwd_zh"
 
 
+DGPA_FIXTURE_1_NORMAL = """<HTML lang="zh-TW"><HEAD><META http-equiv=Content-Type content="text/html; charset=UTF-8"></HEAD><BODY>
+<div class="Header_Div"><div class="Header_YMD">115年 12月 28日 天然災害停止上班及上課情形</div></div>
+<div id="Content">
+  <div class="f_right Content_Updata"><h4 style="font-weight:normal">更新時間：2026/12/28 07:30:05</h4></div>
+  <TABLE id="Table" rules="ALL">
+    <TR class="Table_Head"><TH>縣市名稱</TH><TH>是否停止上班上課情形</TH></TR>
+    <TBODY class="Table_Body">
+      <TR><TD headers='city_Name' vAlign=center align=left width='100%' colspan='2'><FONT color=#000000 ><h2>無停班停課訊息。</h2><br></FONT></TD></TR>
+    </TBODY>
+  </TABLE>
+</div></BODY></HTML>"""
+
+DGPA_FIXTURE_2_FULLDAY = """<HTML lang="zh-TW"><HEAD><META http-equiv=Content-Type content="text/html; charset=UTF-8"></HEAD><BODY>
+<div class="Header_Div"><div class="Header_YMD">115年 07月 24日 天然災害停止上班及上課情形</div></div>
+<div id="Content">
+  <div class="f_right Content_Updata"><h4 style="font-weight:normal">更新時間：2026/07/24 06:15:10</h4></div>
+  <TABLE id="Table" rules="ALL">
+    <TR class="Table_Head"><TH>縣市名稱</TH><TH>是否停止上班上課情形</TH></TR>
+    <TBODY class="Table_Body">
+      <TR><TD headers='city_Name' vAlign=center align=middle width='13%'><FONT >基隆市</FONT></TD><TD headers='StopWorkSchool_Info' vAlign=center align=left width='70%'><FONT color=#FF0000 >今天停止上班、停止上課。  </FONT></TD></TR><TR><TD headers='city_Name' vAlign=center align=middle width='13%'><FONT >臺北市</FONT></TD><TD headers='StopWorkSchool_Info' vAlign=center align=left width='70%'><FONT color=#FF0000 >今天停止上班、停止上課。  </FONT></TD></TR>
+    </TBODY>
+  </TABLE>
+</div></BODY></HTML>"""
+
+DGPA_FIXTURE_3_MORNING = """<HTML lang="zh-TW"><HEAD><META http-equiv=Content-Type content="text/html; charset=UTF-8"></HEAD><BODY>
+<div class="Header_Div"><div class="Header_YMD">115年 07月 24日 天然災害停止上班及上課情形</div></div>
+<div id="Content">
+  <div class="f_right Content_Updata"><h4 style="font-weight:normal">更新時間：2026/07/24 05:00:00</h4></div>
+  <TABLE id="Table" rules="ALL"><TBODY class="Table_Body">
+    <TR><TD headers='city_Name' vAlign=center align=middle width='13%'><FONT >臺北市</FONT></TD><TD headers='StopWorkSchool_Info' vAlign=center align=left width='70%'><FONT color=#FF0000 >今天上午停止上班、停止上課。  </FONT></TD></TR>
+  </TBODY></TABLE>
+</div></BODY></HTML>"""
+
+DGPA_FIXTURE_4_SCHOOL_ONLY = """<HTML lang="zh-TW"><HEAD><META http-equiv=Content-Type content="text/html; charset=UTF-8"></HEAD><BODY>
+<div class="Header_Div"><div class="Header_YMD">115年 07月 24日 天然災害停止上班及上課情形</div></div>
+<div id="Content">
+  <div class="f_right Content_Updata"><h4 style="font-weight:normal">更新時間：2026/07/24 06:30:00</h4></div>
+  <TABLE id="Table" rules="ALL"><TBODY class="Table_Body">
+    <TR><TD headers='city_Name' vAlign=center align=middle width='13%'><FONT >臺北市</FONT></TD><TD headers='StopWorkSchool_Info' vAlign=center align=left width='70%'><FONT color=#FF0000 >今天照常上班、停止上課。  </FONT></TD></TR>
+  </TBODY></TABLE>
+</div></BODY></HTML>"""
+
+DGPA_FIXTURE_5_TOMORROW = """<HTML lang="zh-TW"><HEAD><META http-equiv=Content-Type content="text/html; charset=UTF-8"></HEAD><BODY>
+<div class="Header_Div"><div class="Header_YMD">115年 07月 23日 天然災害停止上班及上課情形</div></div>
+<div id="Content">
+  <div class="f_right Content_Updata"><h4 style="font-weight:normal">更新時間：2026/07/23 20:31:11</h4></div>
+  <TABLE id="Table" rules="ALL"><TBODY class="Table_Body">
+    <TR><TD headers='city_Name' vAlign=center align=middle width='13%'><FONT >臺北市</FONT></TD><TD headers='StopWorkSchool_Info' vAlign=center align=left width='70%'><FONT color=#000000 >尚未列入警戒區。  </FONT><br><FONT color=#FF0000 >明天停止上班、停止上課。  </FONT></TD></TR>
+  </TBODY></TABLE>
+</div></BODY></HTML>"""
+
+DGPA_FIXTURE_6_EVENING = """<HTML lang="zh-TW"><HEAD><META http-equiv=Content-Type content="text/html; charset=UTF-8"></HEAD><BODY>
+<div class="Header_Div"><div class="Header_YMD">115年 07月 24日 天然災害停止上班及上課情形</div></div>
+<div id="Content">
+  <div class="f_right Content_Updata"><h4 style="font-weight:normal">更新時間：2026/07/24 10:35:00</h4></div>
+  <TABLE id="Table" rules="ALL"><TBODY class="Table_Body">
+    <TR><TD headers='city_Name' vAlign=center align=middle width='13%'><FONT >臺北市</FONT></TD><TD headers='StopWorkSchool_Info' vAlign=center align=left width='70%'><FONT color=#FF0000 >今天晚上06:00起停止上班、停止上課。  </FONT></TD></TR>
+  </TBODY></TABLE>
+</div></BODY></HTML>"""
+
+DGPA_FIXTURE_7_OTHER_COUNTY = """<HTML lang="zh-TW"><HEAD><META http-equiv=Content-Type content="text/html; charset=UTF-8"></HEAD><BODY>
+<div class="Header_Div"><div class="Header_YMD">115年 07月 24日 天然災害停止上班及上課情形</div></div>
+<div id="Content">
+  <div class="f_right Content_Updata"><h4 style="font-weight:normal">更新時間：2026/07/24 07:00:00</h4></div>
+  <TABLE id="Table" rules="ALL"><TBODY class="Table_Body">
+    <TR><TD headers='city_Name' vAlign=center align=middle width='13%'><FONT >臺北市</FONT></TD><TD headers='StopWorkSchool_Info' vAlign=center align=left width='70%'><FONT color=#000080 >今天照常上班、照常上課。  </FONT></TD></TR><TR><TD headers='city_Name' vAlign=center align=middle width='13%'><FONT >新北市</FONT></TD><TD headers='StopWorkSchool_Info' vAlign=center align=left width='70%'><FONT color=#FF0000 >今天停止上班、停止上課。  </FONT></TD></TR><TR><TD headers='city_Name' vAlign=center align=middle width='13%'><FONT >高雄市</FONT></TD><TD headers='StopWorkSchool_Info' vAlign=center align=left width='70%'><FONT color=#FF0000 >今天停止上班、停止上課。  </FONT></TD></TR>
+  </TBODY></TABLE>
+</div></BODY></HTML>"""
+
+DGPA_FIXTURE_8_SUBAREA = """<HTML lang="zh-TW"><HEAD><META http-equiv=Content-Type content="text/html; charset=UTF-8"></HEAD><BODY>
+<div class="Header_Div"><div class="Header_YMD">115年 10月 25日 天然災害停止上班及上課情形</div></div>
+<div id="Content">
+  <div class="f_right Content_Updata"><h4 style="font-weight:normal">更新時間：2026/10/25 06:45:00</h4></div>
+  <TABLE id="Table" rules="ALL"><TBODY class="Table_Body">
+    <TR><TD headers='city_Name' vAlign=center align=middle width='13%'><FONT >臺北市</FONT></TD><TD headers='StopWorkSchool_Info' vAlign=center align=left width='70%'><FONT color=#000080 >今天照常上班、照常上課。  </FONT><br><FONT color=#FF0000 >陽明山國小:今天停止上班、停止上課。  </FONT></TD></TR>
+  </TBODY></TABLE>
+</div></BODY></HTML>"""
+
+DGPA_FIXTURE_9_STALE = """<HTML lang="zh-TW"><HEAD><META http-equiv=Content-Type content="text/html; charset=UTF-8"></HEAD><BODY>
+<div class="Header_Div"><div class="Header_YMD">115年 07月 20日 天然災害停止上班及上課情形</div></div>
+<div id="Content">
+  <div class="f_right Content_Updata"><h4 style="font-weight:normal">更新時間：2026/07/20 20:00:00</h4></div>
+  <TABLE id="Table" rules="ALL"><TBODY class="Table_Body">
+    <TR><TD headers='city_Name' vAlign=center align=middle width='13%'><FONT >臺北市</FONT></TD><TD headers='StopWorkSchool_Info' vAlign=center align=left width='70%'><FONT color=#FF0000 >今天停止上班、停止上課。  </FONT></TD></TR>
+  </TBODY></TABLE>
+</div></BODY></HTML>"""
+
+
+@pytest.mark.parametrize(
+    ("html_doc", "target_date", "expected_closed"),
+    [
+        (DGPA_FIXTURE_1_NORMAL, "2026-12-28", False),
+        (DGPA_FIXTURE_2_FULLDAY, "2026-07-24", True),
+        (DGPA_FIXTURE_3_MORNING, "2026-07-24", True),
+        (DGPA_FIXTURE_4_SCHOOL_ONLY, "2026-07-24", False),
+        (DGPA_FIXTURE_5_TOMORROW, "2026-07-23", False),
+        (DGPA_FIXTURE_5_TOMORROW, "2026-07-24", True),
+        (DGPA_FIXTURE_6_EVENING, "2026-07-24", False),
+        (DGPA_FIXTURE_7_OTHER_COUNTY, "2026-07-24", False),
+        (DGPA_FIXTURE_8_SUBAREA, "2026-10-25", False),
+        (DGPA_FIXTURE_9_STALE, "2026-07-24", False),
+    ],
+)
+def test_python_dgpa_all_nine_fixtures(html_doc: str, target_date: str, expected_closed: bool):
+    parsed = checker.parse_dgpa_taipei_work_suspension(html_doc, target_date)
+    assert parsed["ok"] is True
+    assert parsed["is_closed"] is expected_closed
+
+
+def test_python_dgpa_integration_precedence_and_fail_open(monkeypatch, capsys):
+    twse_fetcher = lambda url, timeout: SAMPLE_RWD_ZH_2026
+
+    res_typhoon = checker.check_twse_trading_day(
+        "2026-07-24",
+        fetcher=twse_fetcher,
+        dgpa_fetcher=lambda url, timeout: DGPA_FIXTURE_2_FULLDAY,
+    )
+    assert res_typhoon["is_trading_day"] is False
+    assert res_typhoon["source"] == "dgpa_nds"
+    assert res_typhoon["holiday_name"] == "天然災害停止上班（臺北市）"
+
+    def forbid_dgpa(url: str, timeout: float) -> str:
+        raise AssertionError("DGPA must not be fetched when already closed")
+
+    assert checker.check_twse_trading_day("2026-12-25", fetcher=twse_fetcher, dgpa_fetcher=forbid_dgpa)["source"] == "twse_rwd_zh"
+    assert checker.check_twse_trading_day("2026-12-26", fetcher=twse_fetcher, dgpa_fetcher=forbid_dgpa)["source"] == "weekday_rule"
+
+    capsys.readouterr()
+    res_fail_open = checker.check_twse_trading_day(
+        "2026-07-24",
+        fetcher=twse_fetcher,
+        dgpa_fetcher=lambda url, timeout: (_ for _ in ()).throw(TimeoutError("DGPA timeout")),
+    )
+    assert res_fail_open["is_trading_day"] is True
+    assert res_fail_open["source"] == "twse_rwd_zh"
+    assert "fail-open" in capsys.readouterr().err
+
+    # Live-fetch date-window guard
+    live_calls = {"n": 0}
+    monkeypatch.setattr(
+        checker,
+        "_default_fetch_text",
+        lambda url, timeout=10.0, retries=1: (live_calls.__setitem__("n", live_calls["n"] + 1) or DGPA_FIXTURE_2_FULLDAY),
+    )
+    checker.check_twse_trading_day("2026-07-22", fetcher=twse_fetcher, today="2026-07-24")
+    assert live_calls["n"] == 0
+    res_live = checker.check_twse_trading_day("2026-07-24", fetcher=twse_fetcher, today="2026-07-24")
+    assert res_live["is_trading_day"] is False
+    assert res_live["source"] == "dgpa_nds"
+    assert live_calls["n"] == 1
+
+
 # ---------------------------------------------------------------------------
 # 2. Node.js subprocess tests for cloudflare-cron-dispatcher/worker.js
 # ---------------------------------------------------------------------------
@@ -190,7 +342,23 @@ const typhoonRes = await checkTwseTradingDay({{
 assert.equal(typhoonRes.isTradingDay, false);
 assert.equal(typhoonRes.source, 'env_override');
 
-// 5. Mocked TWSE RWD ZH payload for 2026 & 2027
+// 5. Mocked TWSE RWD ZH + DGPA normal day payload for 2026 & 2027
+const DGPA_FIXTURE_1_NORMAL = {json.dumps(DGPA_FIXTURE_1_NORMAL)};
+const DGPA_FIXTURE_2_FULLDAY = {json.dumps(DGPA_FIXTURE_2_FULLDAY)};
+const DGPA_FIXTURE_3_MORNING = {json.dumps(DGPA_FIXTURE_3_MORNING)};
+const DGPA_FIXTURE_4_SCHOOL_ONLY = {json.dumps(DGPA_FIXTURE_4_SCHOOL_ONLY)};
+const DGPA_FIXTURE_5_TOMORROW = {json.dumps(DGPA_FIXTURE_5_TOMORROW)};
+const DGPA_FIXTURE_6_EVENING = {json.dumps(DGPA_FIXTURE_6_EVENING)};
+const DGPA_FIXTURE_7_OTHER_COUNTY = {json.dumps(DGPA_FIXTURE_7_OTHER_COUNTY)};
+const DGPA_FIXTURE_8_SUBAREA = {json.dumps(DGPA_FIXTURE_8_SUBAREA)};
+const DGPA_FIXTURE_9_STALE = {json.dumps(DGPA_FIXTURE_9_STALE)};
+
+const makeHtmlResp = (htmlText) => ({{
+  ok: true,
+  status: 200,
+  arrayBuffer: async () => new TextEncoder().encode(htmlText).buffer,
+}});
+
 const mockTwseFetch = async (url) => {{
   if (url.includes('date=20260101')) {{
     return {{
@@ -205,6 +373,9 @@ const mockTwseFetch = async (url) => {{
       status: 200,
       json: async () => ({json.dumps(SAMPLE_RWD_ZH_2027)}),
     }};
+  }}
+  if (url.includes('dgpa.gov.tw')) {{
+    return makeHtmlResp(DGPA_FIXTURE_1_NORMAL);
   }}
   throw new Error('Unexpected URL: ' + url);
 }};
@@ -268,15 +439,15 @@ const skippedDaily = await handleScheduled(
 assert.equal(skippedDaily.skipped, true);
 assert.equal(dispatchCalls, 0);
 
-// Weekly cron (35 21 * * FRI = Sat 05:35 TST) -> NEVER blocked by weekend/today check
+// Weekly cron (35 21 * * FRI = Sat 05:35 TST) -> NEVER blocked by weekend/today/DGPA check
 const weeklyRun = await handleScheduled(
   {{ cron: '35 21 * * FRI' }},
   {{ GITHUB_PAT: 'test-token' }},
   {{
     now: new Date('2026-12-25T21:35:00Z'), // Sat 2026-12-26 05:35 TST
     fetchImpl: async (url) => {{
-      if (url.includes('twse.com.tw')) {{
-        throw new Error('weekly cron must not check today trading day');
+      if (url.includes('twse.com.tw') || url.includes('dgpa.gov.tw')) {{
+        throw new Error('weekly cron must not check today trading day or DGPA');
       }}
       if (url.includes('api.github.com')) {{
         dispatchCalls += 1;
@@ -356,6 +527,284 @@ try {{
   globalThis.fetch = origFetch;
 }}
 
+// 9. DGPA natural disaster parsing (all 9 fixtures) & Worker integration
+const {{ DGPA_NDS_URL, parseDgpaTaipeiWorkSuspension }} = mod;
+assert.equal(DGPA_NDS_URL, 'https://www.dgpa.gov.tw/typh/daily/nds.html');
+
+const fixtureCases = [
+  [DGPA_FIXTURE_1_NORMAL, '2026-12-28', false],
+  [DGPA_FIXTURE_2_FULLDAY, '2026-07-24', true],
+  [DGPA_FIXTURE_3_MORNING, '2026-07-24', true],
+  [DGPA_FIXTURE_4_SCHOOL_ONLY, '2026-07-24', false],
+  [DGPA_FIXTURE_5_TOMORROW, '2026-07-23', false],
+  [DGPA_FIXTURE_5_TOMORROW, '2026-07-24', true],
+  [DGPA_FIXTURE_6_EVENING, '2026-07-24', false],
+  [DGPA_FIXTURE_7_OTHER_COUNTY, '2026-07-24', false],
+  [DGPA_FIXTURE_8_SUBAREA, '2026-10-25', false],
+  [DGPA_FIXTURE_9_STALE, '2026-07-24', false],
+];
+for (const [doc, dtStr, expectedClosed] of fixtureCases) {{
+  const parsed = parseDgpaTaipeiWorkSuspension(doc, dtStr);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.isClosed, expectedClosed);
+}}
+
+// 9a. Taipei full-day typhoon closes an open weekday in checkTwseTradingDay & handleScheduled
+let dgpaDispatchCalls = 0;
+const typhoonFetch = async (url) => {{
+  if (url.includes('twse.com.tw')) {{
+    return {{ ok: true, status: 200, json: async () => ({json.dumps(SAMPLE_RWD_ZH_2026)}) }};
+  }}
+  if (url.includes('dgpa.gov.tw')) {{
+    return makeHtmlResp(DGPA_FIXTURE_2_FULLDAY);
+  }}
+  if (url.includes('api.github.com')) {{
+    dgpaDispatchCalls += 1;
+    return {{ ok: true, status: 204, text: async () => '' }};
+  }}
+  throw new Error('Unexpected URL: ' + url);
+}};
+
+const dgpaClosed = await checkTwseTradingDay({{
+  now: new Date('2026-07-23T23:41:00Z'), // 2026-07-24 07:41 TST
+  fetchImpl: typhoonFetch,
+}});
+assert.equal(dgpaClosed.isTradingDay, false);
+assert.equal(dgpaClosed.source, 'dgpa_nds');
+assert.equal(dgpaClosed.holidayName, '天然災害停止上班（臺北市）');
+
+const skippedTyphoon = await handleScheduled(
+  {{ cron: '41 23 * * SUN-THU' }},
+  {{ GITHUB_PAT: 'test-token' }},
+  {{ now: new Date('2026-07-23T23:41:00Z'), fetchImpl: typhoonFetch }}
+);
+assert.equal(skippedTyphoon.skipped, true);
+assert.equal(skippedTyphoon.check.source, 'dgpa_nds');
+assert.equal(dgpaDispatchCalls, 0);
+
+// 9b. TWSE_ENABLE_DGPA_CHECK=false disables DGPA fetch
+const dgpaDisabled = await checkTwseTradingDay({{
+  now: new Date('2026-07-23T23:41:00Z'),
+  env: {{ TWSE_ENABLE_DGPA_CHECK: 'false' }},
+  fetchImpl: async (url) => {{
+    if (url.includes('dgpa.gov.tw')) throw new Error('DGPA should be disabled');
+    return mockTwseFetch(url);
+  }},
+}});
+assert.equal(dgpaDisabled.isTradingDay, true);
+assert.equal(dgpaDisabled.source, 'twse_rwd_zh');
+
+// 9c. DGPA still closes even when TWSE RWD ZH fails open
+const dgpaWhenTwseDown = await checkTwseTradingDay({{
+  now: new Date('2026-07-23T23:41:00Z'),
+  fetchImpl: async (url) => {{
+    if (url.includes('twse.com.tw')) throw new Error('TWSE 503');
+    if (url.includes('dgpa.gov.tw')) return makeHtmlResp(DGPA_FIXTURE_2_FULLDAY);
+    throw new Error('Unexpected URL: ' + url);
+  }},
+}});
+assert.equal(dgpaWhenTwseDown.isTradingDay, false);
+assert.equal(dgpaWhenTwseDown.source, 'dgpa_nds');
+
+// 9d. DGPA HTTP 503 / malformed HTML -> fail-open
+const dgpaFailOpen = await checkTwseTradingDay({{
+  now: new Date('2026-07-23T23:41:00Z'),
+  fetchImpl: async (url) => {{
+    if (url.includes('dgpa.gov.tw')) return {{ ok: false, status: 503 }};
+    return mockTwseFetch(url);
+  }},
+}});
+assert.equal(dgpaFailOpen.isTradingDay, true);
+assert.equal(dgpaFailOpen.source, 'twse_rwd_zh');
+
+// 9e. Scheduled TWSE holiday short-circuits before DGPA
+const holNoDgpa = await checkTwseTradingDay({{
+  now: new Date('2026-12-24T23:41:00Z'), // 2026-12-25 TST
+  fetchImpl: async (url) => {{
+    if (url.includes('dgpa.gov.tw')) throw new Error('DGPA must not be fetched on TWSE holiday');
+    return mockTwseFetch(url);
+  }},
+}});
+assert.equal(holNoDgpa.isTradingDay, false);
+assert.equal(holNoDgpa.source, 'twse_rwd_zh');
+
+// 10. r2 regression tests for all 8 DGPA fix categories (100% Python parity)
+const makeTaipeiHtml = (cellHtml, updateLine = '更新時間：2026/07/24 08:00:00') =>
+  `<HTML><BODY><div class="Header_YMD">115年 07月 24日 天然災害停止上班及上課情形</div><div>${{updateLine}}</div><TABLE><TBODY class="Table_Body"><TR><TD><FONT>臺北市</FONT></TD><TD>${{cellHtml}}</TD></TR></TBODY></TABLE></BODY></HTML>`;
+
+// 10.1 Inline </FONT> must NOT split clauses; <br clear="all"> MUST split
+for (const inlineHtml of [
+  '<FONT>明天</FONT><FONT color=red>停止上班、停止上課。</FONT>',
+  '<FONT>陽明山國小:</FONT><FONT color=red>今天停止上班、停止上課。</FONT>',
+  '<FONT>今天下午</FONT><FONT color=red>停止上班、停止上課。</FONT>',
+  '<FONT>今天未達</FONT><FONT color=red>停止上班及上課標準。</FONT>',
+]) {{
+  const r = parseDgpaTaipeiWorkSuspension(makeTaipeiHtml(inlineHtml), '2026-07-24');
+  assert.equal(r.ok, true);
+  assert.equal(r.isClosed, false, 'Inline font split bug: ' + inlineHtml);
+}}
+assert.equal(
+  parseDgpaTaipeiWorkSuspension(
+    makeTaipeiHtml('<FONT>尚未列入警戒區。</FONT><br clear="all"><FONT>明天停止上班、停止上課。</FONT>', '更新時間：2026/07/23 20:00:00'),
+    '2026-07-24'
+  ).isClosed,
+  true
+);
+
+// 10.2 Morning suspension + afternoon normal/resume -> CLOSED; morning normal + afternoon suspension -> OPEN
+assert.equal(parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('今天上午停止上班、停止上課，下午照常上班、照常上課。'), '2026-07-24').isClosed, true);
+assert.equal(parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('今天上午停止上班、停止上課，下午恢復上班、上課。'), '2026-07-24').isClosed, true);
+assert.equal(parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('今天上午照常上班、照常上課，下午停止上班、停止上課。'), '2026-07-24').isClosed, false);
+
+// 10.3 Sub-area colon filter preserves city-wide closures with notes/URLs/timestamps
+assert.equal(parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('今天停止上班、停止上課。（備註：詳見本府官網）'), '2026-07-24').isClosed, true);
+assert.equal(parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('今天停止上班、停止上課。詳情請見 https://www.gov.taipei'), '2026-07-24').isClosed, true);
+assert.equal(parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('今天停止上班、停止上課。(發布時間：08:00)'), '2026-07-24').isClosed, true);
+assert.equal(parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('陽明山國小:今天上午08:00起停止上班、停止上課。'), '2026-07-24').isClosed, false);
+assert.equal(parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('陽明山國小：今天停止上班、停止上課。'), '2026-07-24').isClosed, false);
+
+// 10.4 Short-form negations -> OPEN
+for (const negClause of [
+  '今天未達停班停課標準。',
+  '今天未達停班標準。',
+  '今天無停班停課。',
+  '今天不停班、不停課。',
+  '今天照常辦公、停止上課。',
+]) {{
+  assert.equal(parseDgpaTaipeiWorkSuspension(makeTaipeiHtml(negClause), '2026-07-24').isClosed, false);
+}}
+
+// 10.5 ReDoS linear-time guard (< 50 ms on pathological unclosed tbody)
+const evilHtml = '更新時間：2026/07/24 08:00:00 <tbody ' + 'class=foo '.repeat(5000) + 'Table_Body ' + 'x=1 '.repeat(5000);
+const t0 = performance.now();
+const evilRes = parseDgpaTaipeiWorkSuspension(evilHtml, '2026-07-24');
+const elapsedMs = performance.now() - t0;
+assert.equal(evilRes.ok, false);
+assert.ok(elapsedMs < 50, `Node ReDoS regression: ${{elapsedMs.toFixed(2)}} ms`);
+
+// 10.6 Full-width digits and slash normalization
+assert.equal(parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('今天１２時起停止上班、停止上課。'), '2026-07-24').isClosed, false);
+assert.equal(parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('今天０８：００起停止上班、停止上課。'), '2026-07-24').isClosed, true);
+assert.equal(parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('７月２４日停止上班、停止上課。', '更新時間：2026/07/23 20:00:00'), '2026-07-24').isClosed, true);
+assert.equal(parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('７／２４停止上班、停止上課。', '更新時間：2026/07/23 20:00:00'), '2026-07-24').isClosed, true);
+
+// 10.7 Parenthesized relative dates
+const parenHtml = makeTaipeiHtml('明(24)日停止上班、停止上課。', '更新時間：2026/07/23 20:00:00');
+assert.equal(parseDgpaTaipeiWorkSuspension(parenHtml, '2026-07-23').isClosed, false);
+assert.equal(parseDgpaTaipeiWorkSuspension(parenHtml, '2026-07-24').isClosed, true);
+
+// 10.8 Hardening: single-pass decodeHtmlEntities, OOR entity, entity in 更新時間, ROC slash, 24h 開始
+const oorRes = parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('&#99999999;今天停止上班&amp;#39;。'), '2026-07-24');
+assert.equal(oorRes.isClosed, true);
+assert.ok(oorRes.matchedClause.includes('&#39;'), 'Double-unescape regression: ' + oorRes.matchedClause);
+
+assert.equal(
+  parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('今天停止上班、停止上課。', '更新時間&#65306;2026/07/24 08:00:00'), '2026-07-24').isClosed,
+  true
+);
+const rocSlashHtml = makeTaipeiHtml('115/07/24停止上班、停止上課。', '更新時間：2025/07/24 08:00:00');
+assert.equal(parseDgpaTaipeiWorkSuspension(rocSlashHtml, '2025-07-24').isClosed, false);
+assert.equal(parseDgpaTaipeiWorkSuspension(rocSlashHtml, '2026-07-24').isClosed, true);
+assert.equal(parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('今天14:00開始停止上班、停止上課。'), '2026-07-24').isClosed, false);
+
+// 11. r3 regression tests: 4 ReDoS payloads (< 100 ms), CSS class token matching, Taipei-first scan, note prefixes, Unicode/entities, period split
+const redosPayloads = [
+  ['10k_unclosed_tbody', '更新時間：2026/07/24 08:00:00 ' + '<tbody '.repeat(10000), false],
+  ['10k_unclosed_tr', '更新時間：2026/07/24 08:00:00 <tbody class="Table_Body">' + '<tr>'.repeat(10000) + '</tbody>', true],
+  ['10k_unclosed_td', '更新時間：2026/07/24 08:00:00 <tbody class="Table_Body"><tr>' + '<td>'.repeat(10000) + '</tr></tbody>', true],
+  ['20k_open_angles', '更新時間：2026/07/24 08:00:00 <tbody class="Table_Body"><tr><td>臺北市</td><td>' + '<'.repeat(20000) + '</td></tr></tbody>', true],
+];
+for (const [label, payload, expectedOk] of redosPayloads) {{
+  const tStart = performance.now();
+  const r = parseDgpaTaipeiWorkSuspension(payload, '2026-07-24');
+  const ms = performance.now() - tStart;
+  assert.equal(r.ok, expectedOk, `${{label}}: unexpected ok=${{r.ok}}`);
+  assert.ok(ms < 100, `Node ReDoS regression (${{label}}): ${{ms.toFixed(2)}} ms`);
+}}
+
+// 11.2 Exact CSS class token matching
+const htmlTbodyCollision =
+  '更新時間：2026/07/24 08:00:00 ' +
+  '<tbody class="MyTable_Body2"><tr><td>臺北市</td><td>照常上班</td></tr></tbody>' +
+  '<tbody data-class="Table_Body"><tr><td>臺北市</td><td>照常上班</td></tr></tbody>' +
+  '<tbody class="foo Table_Body bar"><tr><td>臺北市</td><td>今天停止上班。</td></tr></tbody>';
+assert.equal(parseDgpaTaipeiWorkSuspension(htmlTbodyCollision, '2026-07-24').isClosed, true);
+
+const htmlTbodyFakeOnly =
+  '更新時間：2026/07/24 08:00:00 ' +
+  '<tbody class="MyTable_Body2"><tr><td>臺北市</td><td>照常上班</td></tr></tbody>' +
+  '<tbody data-class="Table_Body"><tr><td>臺北市</td><td>照常上班</td></tr></tbody>';
+assert.equal(parseDgpaTaipeiWorkSuspension(htmlTbodyFakeOnly, '2026-07-24').ok, false);
+
+const htmlHeaderCollision =
+  '<div class="MyHeader_YMD2">民國114年01月01日</div>' +
+  '<div data-class="Header_YMD">民國114年02月02日</div>' +
+  '<div class="Header_YMD">民國115年07月24日</div>' +
+  '<tbody class="Table_Body"><tr><td>臺北市</td><td>今天停止上班。</td></tr></tbody>';
+const hdrColRes = parseDgpaTaipeiWorkSuspension(htmlHeaderCollision, '2026-07-24');
+assert.equal(hdrColRes.ok, true);
+assert.equal(hdrColRes.pageDate, '2026-07-24');
+assert.equal(hdrColRes.isClosed, true);
+
+// 11.3 Scan Taipei row BEFORE "無停班停課訊息" short-circuit
+const htmlNoMsgOther =
+  '更新時間：2026/07/24 08:00:00 <tbody class="Table_Body">' +
+  '<!-- 無停班停課訊息 -->' +
+  '<tr><td>嘉義縣</td><td>無停班停課訊息</td></tr>' +
+  '<tr><td>臺北市</td><td>今天停止上班、停止上課。</td></tr>' +
+  '</tbody>';
+assert.equal(parseDgpaTaipeiWorkSuspension(htmlNoMsgOther, '2026-07-24').isClosed, true);
+
+const htmlNoMsgCommentOnly =
+  '更新時間：2026/07/24 08:00:00 <tbody class="Table_Body">' +
+  '<!-- 無停班停課訊息 -->' +
+  '<tr><td>嘉義縣</td><td>照常上班</td></tr>' +
+  '</tbody>';
+const commentOnlyRes = parseDgpaTaipeiWorkSuspension(htmlNoMsgCommentOnly, '2026-07-24');
+assert.equal(commentOnlyRes.ok, true);
+assert.equal(commentOnlyRes.isClosed, false);
+assert.ok(commentOnlyRes.reason.includes('未列臺北市'));
+
+// 11.4 Leading note/citywide prefix keywords
+for (const prefix of ['備註', '說明', '公告', '全區', '全市']) {{
+  assert.equal(
+    parseDgpaTaipeiWorkSuspension(makeTaipeiHtml(`${{prefix}}：今天停止上班、停止上課。`), '2026-07-24').isClosed,
+    true,
+    `Prefix dropped: ${{prefix}}`
+  );
+}}
+
+// 11.5 Full Unicode / HTML entity parity (fullwidth hyphen, ZWSP, BOM, emsp/ensp, null/surrogate)
+const fwHyphenRes = parseDgpaTaipeiWorkSuspension(
+  makeTaipeiHtml('２０２６－０７－２４停止上班。', '更新時間：２０２６－０７－２４ ０８：００：００'),
+  '2026-07-24'
+);
+assert.equal(fwHyphenRes.ok, true);
+assert.equal(fwHyphenRes.isClosed, true);
+
+for (const [cityHtml, clauseHtml] of [
+  ['臺\\u200b北市', '今天停止\\u200b上班、停止上課。'],
+  ['\\ufeff臺北市', '今天停止上班、停止上課。'],
+  ['臺&emsp;北&ensp;市', '今天停止上班、停止上課。'],
+]) {{
+  const htmlUni = `更新時間：2026/07/24 08:00:00 <tbody class="Table_Body"><tr><td>${{cityHtml}}</td><td>${{clauseHtml}}</td></tr></tbody>`;
+  assert.equal(parseDgpaTaipeiWorkSuspension(htmlUni, '2026-07-24').isClosed, true);
+}}
+
+const nullEntRes = parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('今天停止上班&#0;'), '2026-07-24');
+assert.equal(nullEntRes.isClosed, true);
+assert.equal(nullEntRes.matchedClause, '今天停止上班\\uFFFD');
+
+const surrogateEntRes = parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('今天停止上班&#xD800;'), '2026-07-24');
+assert.equal(surrogateEntRes.isClosed, true);
+assert.equal(surrogateEntRes.matchedClause, '今天停止上班\\uFFFD');
+
+// 11.6 Period-separated morning suspension + afternoon normal -> CLOSED
+assert.equal(
+  parseDgpaTaipeiWorkSuspension(makeTaipeiHtml('今天上午停止上班、停止上課。下午照常上班、照常上課。'), '2026-07-24').isClosed,
+  true
+);
+
 console.log('ALL_NODE_WORKER_TESTS_PASSED');
 """
 
@@ -368,3 +817,179 @@ console.log('ALL_NODE_WORKER_TESTS_PASSED');
     )
     assert proc.returncode == 0, f"Node test failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
     assert "ALL_NODE_WORKER_TESTS_PASSED" in proc.stdout
+
+
+def test_python_dgpa_r2_regression_fixes():
+    import time
+
+    def make_html(cell_html: str, update_line: str = "更新時間：2026/07/24 08:00:00") -> str:
+        return (
+            '<HTML><BODY><div class="Header_YMD">115年 07月 24日 天然災害停止上班及上課情形</div>'
+            f"<div>{update_line}</div>"
+            f'<TABLE><TBODY class="Table_Body"><TR><TD><FONT>臺北市</FONT></TD><TD>{cell_html}</TD></TR></TBODY></TABLE></BODY></HTML>'
+        )
+
+    # 1. Inline </FONT> & <br clear="all">
+    for inline_html in (
+        "<FONT>明天</FONT><FONT color=red>停止上班、停止上課。</FONT>",
+        "<FONT>陽明山國小:</FONT><FONT color=red>今天停止上班、停止上課。</FONT>",
+        "<FONT>今天下午</FONT><FONT color=red>停止上班、停止上課。</FONT>",
+        "<FONT>今天未達</FONT><FONT color=red>停止上班及上課標準。</FONT>",
+    ):
+        assert checker.parse_dgpa_taipei_work_suspension(make_html(inline_html), "2026-07-24")["is_closed"] is False
+    assert checker.parse_dgpa_taipei_work_suspension(
+        make_html('<FONT>尚未列入警戒區。</FONT><br clear="all"><FONT>明天停止上班、停止上課。</FONT>', "更新時間：2026/07/23 20:00:00"),
+        "2026-07-24",
+    )["is_closed"] is True
+
+    # 2. Morning suspension + afternoon normal/resume
+    assert checker.parse_dgpa_taipei_work_suspension(make_html("今天上午停止上班、停止上課，下午照常上班、照常上課。"), "2026-07-24")["is_closed"] is True
+    assert checker.parse_dgpa_taipei_work_suspension(make_html("今天上午停止上班、停止上課，下午恢復上班、上課。"), "2026-07-24")["is_closed"] is True
+    assert checker.parse_dgpa_taipei_work_suspension(make_html("今天上午照常上班、照常上課，下午停止上班、停止上課。"), "2026-07-24")["is_closed"] is False
+
+    # 3. Sub-area colon filter
+    assert checker.parse_dgpa_taipei_work_suspension(make_html("今天停止上班、停止上課。（備註：詳見本府官網）"), "2026-07-24")["is_closed"] is True
+    assert checker.parse_dgpa_taipei_work_suspension(make_html("今天停止上班、停止上課。詳情請見 https://www.gov.taipei"), "2026-07-24")["is_closed"] is True
+    assert checker.parse_dgpa_taipei_work_suspension(make_html("今天停止上班、停止上課。(發布時間：08:00)"), "2026-07-24")["is_closed"] is True
+    assert checker.parse_dgpa_taipei_work_suspension(make_html("陽明山國小:今天上午08:00起停止上班、停止上課。"), "2026-07-24")["is_closed"] is False
+
+    # 4. Short-form negations
+    for neg in ("今天未達停班停課標準。", "今天未達停班標準。", "今天無停班停課。", "今天不停班、不停課。"):
+        assert checker.parse_dgpa_taipei_work_suspension(make_html(neg), "2026-07-24")["is_closed"] is False
+
+    # 5. ReDoS linear-time guard (< 50 ms)
+    evil_html = "更新時間：2026/07/24 08:00:00 <tbody " + "class=foo " * 5000 + "Table_Body " + "x=1 " * 5000
+    t0 = time.perf_counter()
+    res_evil = checker.parse_dgpa_taipei_work_suspension(evil_html, "2026-07-24")
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    assert res_evil["ok"] is False
+    assert elapsed_ms < 50.0, f"Python ReDoS regression: {elapsed_ms:.2f} ms"
+
+    # 6. Full-width digits & slash
+    assert checker.parse_dgpa_taipei_work_suspension(make_html("今天１２時起停止上班、停止上課。"), "2026-07-24")["is_closed"] is False
+    assert checker.parse_dgpa_taipei_work_suspension(make_html("今天０８：００起停止上班、停止上課。"), "2026-07-24")["is_closed"] is True
+    assert checker.parse_dgpa_taipei_work_suspension(make_html("７月２４日停止上班、停止上課。", "更新時間：2026/07/23 20:00:00"), "2026-07-24")["is_closed"] is True
+
+    # 7. Parenthesized relative dates
+    paren_html = make_html("明(24)日停止上班、停止上課。", "更新時間：2026/07/23 20:00:00")
+    assert checker.parse_dgpa_taipei_work_suspension(paren_html, "2026-07-23")["is_closed"] is False
+    assert checker.parse_dgpa_taipei_work_suspension(paren_html, "2026-07-24")["is_closed"] is True
+
+    # 8. Entity in 更新時間, ROC slash date, 24h 開始
+    assert checker.parse_dgpa_taipei_work_suspension(make_html("今天停止上班、停止上課。", "更新時間&#65306;2026/07/24 08:00:00"), "2026-07-24")["is_closed"] is True
+    roc_html = make_html("115/07/24停止上班、停止上課。", "更新時間：2025/07/24 08:00:00")
+    assert checker.parse_dgpa_taipei_work_suspension(roc_html, "2025-07-24")["is_closed"] is False
+    assert checker.parse_dgpa_taipei_work_suspension(roc_html, "2026-07-24")["is_closed"] is True
+    assert checker.parse_dgpa_taipei_work_suspension(make_html("今天14:00開始停止上班、停止上課。"), "2026-07-24")["is_closed"] is False
+
+
+def test_python_dgpa_r3_regression_fixes():
+    import time
+
+    def make_html(cell_html: str, update_line: str = "更新時間：2026/07/24 08:00:00") -> str:
+        return (
+            '<HTML><BODY><div class="Header_YMD">115年 07月 24日 天然災害停止上班及上課情形</div>'
+            f"<div>{update_line}</div>"
+            f'<TABLE><TBODY class="Table_Body"><TR><TD><FONT>臺北市</FONT></TD><TD>{cell_html}</TD></TR></TBODY></TABLE></BODY></HTML>'
+        )
+
+    # 1. All 4 ReDoS payloads must finish in < 100 ms
+    redos_payloads = [
+        ("10k_unclosed_tbody", "更新時間：2026/07/24 08:00:00 " + "<tbody " * 10000, False),
+        ("10k_unclosed_tr", '更新時間：2026/07/24 08:00:00 <tbody class="Table_Body">' + "<tr>" * 10000 + "</tbody>", True),
+        ("10k_unclosed_td", '更新時間：2026/07/24 08:00:00 <tbody class="Table_Body"><tr>' + "<td>" * 10000 + "</tr></tbody>", True),
+        ("20k_open_angles", '更新時間：2026/07/24 08:00:00 <tbody class="Table_Body"><tr><td>臺北市</td><td>' + "<" * 20000 + "</td></tr></tbody>", True),
+    ]
+    for label, payload, expected_ok in redos_payloads:
+        t0 = time.perf_counter()
+        res = checker.parse_dgpa_taipei_work_suspension(payload, "2026-07-24")
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        assert res["ok"] is expected_ok, f"{label}: unexpected ok={res['ok']}"
+        assert elapsed_ms < 100.0, f"Python ReDoS regression ({label}): {elapsed_ms:.2f} ms"
+
+    # 2. Exact CSS class token matching
+    html_tbody_collision = (
+        '更新時間：2026/07/24 08:00:00 '
+        '<tbody class="MyTable_Body2"><tr><td>臺北市</td><td>照常上班</td></tr></tbody>'
+        '<tbody data-class="Table_Body"><tr><td>臺北市</td><td>照常上班</td></tr></tbody>'
+        '<tbody class="foo Table_Body bar"><tr><td>臺北市</td><td>今天停止上班。</td></tr></tbody>'
+    )
+    assert checker.parse_dgpa_taipei_work_suspension(html_tbody_collision, "2026-07-24")["is_closed"] is True
+
+    html_tbody_fake_only = (
+        '更新時間：2026/07/24 08:00:00 '
+        '<tbody class="MyTable_Body2"><tr><td>臺北市</td><td>照常上班</td></tr></tbody>'
+        '<tbody data-class="Table_Body"><tr><td>臺北市</td><td>照常上班</td></tr></tbody>'
+    )
+    assert checker.parse_dgpa_taipei_work_suspension(html_tbody_fake_only, "2026-07-24")["ok"] is False
+
+    html_header_collision = (
+        '<div class="MyHeader_YMD2">民國114年01月01日</div>'
+        '<div data-class="Header_YMD">民國114年02月02日</div>'
+        '<div class="Header_YMD">民國115年07月24日</div>'
+        '<tbody class="Table_Body"><tr><td>臺北市</td><td>今天停止上班。</td></tr></tbody>'
+    )
+    res_hdr = checker.parse_dgpa_taipei_work_suspension(html_header_collision, "2026-07-24")
+    assert res_hdr["ok"] is True
+    assert res_hdr["page_date"] == "2026-07-24"
+    assert res_hdr["is_closed"] is True
+
+    # 3. Scan Taipei row BEFORE "無停班停課訊息" short-circuit
+    html_no_msg_other = (
+        '更新時間：2026/07/24 08:00:00 <tbody class="Table_Body">'
+        "<!-- 無停班停課訊息 -->"
+        "<tr><td>嘉義縣</td><td>無停班停課訊息</td></tr>"
+        "<tr><td>臺北市</td><td>今天停止上班、停止上課。</td></tr>"
+        "</tbody>"
+    )
+    assert checker.parse_dgpa_taipei_work_suspension(html_no_msg_other, "2026-07-24")["is_closed"] is True
+
+    html_no_msg_comment_only = (
+        '更新時間：2026/07/24 08:00:00 <tbody class="Table_Body">'
+        "<!-- 無停班停課訊息 -->"
+        "<tr><td>嘉義縣</td><td>照常上班</td></tr>"
+        "</tbody>"
+    )
+    res_comment_only = checker.parse_dgpa_taipei_work_suspension(html_no_msg_comment_only, "2026-07-24")
+    assert res_comment_only["ok"] is True
+    assert res_comment_only["is_closed"] is False
+    assert "未列臺北市" in res_comment_only["reason"]
+
+    # 4. Leading note/citywide prefix keywords
+    for prefix in ("備註", "說明", "公告", "全區", "全市"):
+        assert checker.parse_dgpa_taipei_work_suspension(
+            make_html(f"{prefix}：今天停止上班、停止上課。"), "2026-07-24"
+        )["is_closed"] is True
+
+    # 5. Unicode & HTML entity parity
+    res_fw = checker.parse_dgpa_taipei_work_suspension(
+        make_html("２０２６－０７－２４停止上班。", "更新時間：２０２６－０７－２４ ０８：００：００"),
+        "2026-07-24",
+    )
+    assert res_fw["ok"] is True
+    assert res_fw["is_closed"] is True
+
+    for city_html, clause_html in (
+        ("臺\u200b北市", "今天停止\u200b上班、停止上課。"),
+        ("\ufeff臺北市", "今天停止上班、停止上課。"),
+        ("臺&emsp;北&ensp;市", "今天停止上班、停止上課。"),
+    ):
+        html_uni = (
+            '更新時間：2026/07/24 08:00:00 <tbody class="Table_Body">'
+            f"<tr><td>{city_html}</td><td>{clause_html}</td></tr></tbody>"
+        )
+        assert checker.parse_dgpa_taipei_work_suspension(html_uni, "2026-07-24")["is_closed"] is True
+
+    res_null = checker.parse_dgpa_taipei_work_suspension(make_html("今天停止上班&#0;"), "2026-07-24")
+    assert res_null["is_closed"] is True
+    assert res_null["matched_clause"] == "今天停止上班\ufffd"
+
+    res_surrogate = checker.parse_dgpa_taipei_work_suspension(make_html("今天停止上班&#xD800;"), "2026-07-24")
+    assert res_surrogate["is_closed"] is True
+    assert res_surrogate["matched_clause"] == "今天停止上班\ufffd"
+
+    # 6. Period-separated morning suspension + afternoon normal -> CLOSED
+    assert checker.parse_dgpa_taipei_work_suspension(
+        make_html("今天上午停止上班、停止上課。下午照常上班、照常上課。"),
+        "2026-07-24",
+    )["is_closed"] is True
