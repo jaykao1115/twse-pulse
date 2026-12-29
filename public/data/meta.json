@@ -1,105 +1,105 @@
 {
   "session": "premarket",
   "session_label": "盤前 08:00",
-  "updated_at_taipei": "2026-12-29 12:59 Asia/Taipei",
-  "trade_date": "115/12/28",
-  "t86_date": "20261228",
-  "taiex": "37,870.34",
-  "taiex_change": "-169.68",
-  "trade_value_billion_twd": 5467.16,
+  "updated_at_taipei": "2026-12-30 01:34 Asia/Taipei",
+  "trade_date": "115/12/29",
+  "t86_date": "20261229",
+  "taiex": "38,774.44",
+  "taiex_change": "904.10",
+  "trade_value_billion_twd": 5451.98,
   "stock_count": 1406,
   "endpoint_counts": {
     "STOCK_DAY_ALL": 1406,
     "BWIBBU_ALL": 1091,
     "STOCK_DAY_AVG_ALL": 33067,
-    "FMTQIK": 19,
+    "FMTQIK": 20,
     "MI_INDEX": 270,
-    "T86": 1322,
-    "TPEX_QUOTES": 1025,
-    "TPEX_PERATIO": 900
+    "T86": 1333,
+    "TPEX_QUOTES": 1028,
+    "TPEX_PERATIO": 903
   },
   "top_both_buy_5": [
     {
-      "code": "5388",
-      "name": "中磊",
-      "foreign_lots": 5610,
-      "trust_lots": 117,
-      "total_lots": 5815
+      "code": "3481",
+      "name": "群創",
+      "foreign_lots": 11685,
+      "trust_lots": 4,
+      "total_lots": 15398
     },
     {
-      "code": "8926",
-      "name": "台汽電",
-      "foreign_lots": 510,
-      "trust_lots": 3405,
-      "total_lots": 3930
+      "code": "2317",
+      "name": "鴻海",
+      "foreign_lots": 11737,
+      "trust_lots": 1190,
+      "total_lots": 14036
     },
     {
-      "code": "1802",
-      "name": "台玻",
-      "foreign_lots": 2299,
-      "trust_lots": 709,
-      "total_lots": 3166
+      "code": "2409",
+      "name": "友達",
+      "foreign_lots": 9944,
+      "trust_lots": 3,
+      "total_lots": 11465
     },
     {
-      "code": "3704",
-      "name": "合勤控",
-      "foreign_lots": 2121,
-      "trust_lots": 2,
-      "total_lots": 2072
+      "code": "2313",
+      "name": "華通",
+      "foreign_lots": 3489,
+      "trust_lots": 3366,
+      "total_lots": 8359
     },
     {
-      "code": "2464",
-      "name": "盟立",
-      "foreign_lots": 1262,
-      "trust_lots": 724,
-      "total_lots": 2036
+      "code": "2408",
+      "name": "南亞科",
+      "foreign_lots": 6345,
+      "trust_lots": 97,
+      "total_lots": 7545
     }
   ],
   "top_smart_money_5": [
     {
       "code": "5388",
       "name": "中磊",
-      "mf_5d_lots": 38603,
-      "mf_streak_days": 8,
-      "mf_5d_conc_pct": 12.97,
+      "mf_5d_lots": 41507,
+      "mf_streak_days": 9,
+      "mf_5d_conc_pct": 12.65,
       "w400_cum_pp": 12.88,
       "w400_cum_lots": 39186
     },
     {
-      "code": "2535",
-      "name": "達欣工",
-      "mf_5d_lots": 36522,
+      "code": "3036",
+      "name": "文曄",
+      "mf_5d_lots": 26451,
       "mf_streak_days": 5,
-      "mf_5d_conc_pct": 84.63,
-      "w400_cum_pp": 0.13,
-      "w400_cum_lots": 371
+      "mf_5d_conc_pct": 25.43,
+      "w400_cum_pp": 0.85,
+      "w400_cum_lots": 12195
     },
     {
       "code": "3706",
       "name": "神達",
-      "mf_5d_lots": 28053,
-      "mf_streak_days": 0,
-      "mf_5d_conc_pct": 26.54,
+      "mf_5d_lots": 24216,
+      "mf_streak_days": 1,
+      "mf_5d_conc_pct": 26.91,
       "w400_cum_pp": 1.96,
       "w400_cum_lots": 28456
     },
     {
-      "code": "2451",
-      "name": "創見",
-      "mf_5d_lots": 24742,
-      "mf_streak_days": 10,
-      "mf_5d_conc_pct": 44.41,
-      "w400_cum_pp": 2.69,
-      "w400_cum_lots": 11623
+      "code": "2353",
+      "name": "宏碁",
+      "mf_5d_lots": 21760,
+      "mf_streak_days": 2,
+      "mf_5d_conc_pct": 30.77,
+      "w400_cum_pp": 0.5,
+      "w400_cum_lots": 15148
     },
     {
-      "code": "3481",
-      "name": "群創",
-      "mf_5d_lots": 23600,
-      "mf_streak_days": 2,
-      "mf_5d_conc_pct": 8.25,
-      "w400_cum_pp": 0.13,
-      "w400_cum_lots": 9154
+      "code": "2317",
+      "name": "鴻海",
+      "mf_5d_lots": 21199,
+      "mf_streak_days": 3,
+      "mf_5d_conc_pct": 17.27,
+      "w400_cum_pp": 0.17,
+      "w400_cum_lots": 22826
     }
   ]
 }
