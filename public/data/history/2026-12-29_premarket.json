@@ -1,0 +1,105 @@
+{
+  "session": "premarket",
+  "session_label": "盤前 08:00",
+  "updated_at_taipei": "2026-12-29 12:59 Asia/Taipei",
+  "trade_date": "115/12/28",
+  "t86_date": "20261228",
+  "taiex": "37,870.34",
+  "taiex_change": "-169.68",
+  "trade_value_billion_twd": 5467.16,
+  "stock_count": 1406,
+  "endpoint_counts": {
+    "STOCK_DAY_ALL": 1406,
+    "BWIBBU_ALL": 1091,
+    "STOCK_DAY_AVG_ALL": 33067,
+    "FMTQIK": 19,
+    "MI_INDEX": 270,
+    "T86": 1322,
+    "TPEX_QUOTES": 1025,
+    "TPEX_PERATIO": 900
+  },
+  "top_both_buy_5": [
+    {
+      "code": "5388",
+      "name": "中磊",
+      "foreign_lots": 5610,
+      "trust_lots": 117,
+      "total_lots": 5815
+    },
+    {
+      "code": "8926",
+      "name": "台汽電",
+      "foreign_lots": 510,
+      "trust_lots": 3405,
+      "total_lots": 3930
+    },
+    {
+      "code": "1802",
+      "name": "台玻",
+      "foreign_lots": 2299,
+      "trust_lots": 709,
+      "total_lots": 3166
+    },
+    {
+      "code": "3704",
+      "name": "合勤控",
+      "foreign_lots": 2121,
+      "trust_lots": 2,
+      "total_lots": 2072
+    },
+    {
+      "code": "2464",
+      "name": "盟立",
+      "foreign_lots": 1262,
+      "trust_lots": 724,
+      "total_lots": 2036
+    }
+  ],
+  "top_smart_money_5": [
+    {
+      "code": "5388",
+      "name": "中磊",
+      "mf_5d_lots": 38603,
+      "mf_streak_days": 8,
+      "mf_5d_conc_pct": 12.97,
+      "w400_cum_pp": 12.88,
+      "w400_cum_lots": 39186
+    },
+    {
+      "code": "2535",
+      "name": "達欣工",
+      "mf_5d_lots": 36522,
+      "mf_streak_days": 5,
+      "mf_5d_conc_pct": 84.63,
+      "w400_cum_pp": 0.13,
+      "w400_cum_lots": 371
+    },
+    {
+      "code": "3706",
+      "name": "神達",
+      "mf_5d_lots": 28053,
+      "mf_streak_days": 0,
+      "mf_5d_conc_pct": 26.54,
+      "w400_cum_pp": 1.96,
+      "w400_cum_lots": 28456
+    },
+    {
+      "code": "2451",
+      "name": "創見",
+      "mf_5d_lots": 24742,
+      "mf_streak_days": 10,
+      "mf_5d_conc_pct": 44.41,
+      "w400_cum_pp": 2.69,
+      "w400_cum_lots": 11623
+    },
+    {
+      "code": "3481",
+      "name": "群創",
+      "mf_5d_lots": 23600,
+      "mf_streak_days": 2,
+      "mf_5d_conc_pct": 8.25,
+      "w400_cum_pp": 0.13,
+      "w400_cum_lots": 9154
+    }
+  ]
+}
