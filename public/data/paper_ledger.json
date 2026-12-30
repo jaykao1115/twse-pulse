@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generated_at_taipei": "2026-12-30 11:47 Asia/Taipei",
-  "snapshot_trade_date": "20261229",
+  "generated_at_taipei": "2026-12-31 04:32 Asia/Taipei",
+  "snapshot_trade_date": "20261230",
   "sources": {
     "premarket_repo": "jaykao1115/twse-premarket-brief",
     "postmarket_repo": "jaykao1115/twse-postmarket-brief",
@@ -36,10 +36,10 @@
   },
   "summary": {
     "initial_capital_twd": 100000.0,
-    "current_equity_twd": 105517.65,
-    "total_return_pct": 5.52,
+    "current_equity_twd": 105185.67,
+    "total_return_pct": 5.19,
     "taiex_return_pct": -3.66,
-    "excess_return_pct": 9.18,
+    "excess_return_pct": 8.85,
     "tracked_days": 19,
     "active_positions_count": 90,
     "closed_positions_count": 0,
@@ -238,12 +238,12 @@
     },
     {
       "date": "2026-12-28",
-      "portfolio_equity": 105517.65,
-      "portfolio_cum_ret_pct": 5.52,
+      "portfolio_equity": 105185.67,
+      "portfolio_cum_ret_pct": 5.19,
       "taiex_close": 37870.34,
       "taiex_equity": 96342.38,
       "taiex_cum_ret_pct": -3.66,
-      "day_return_pct": -0.89,
+      "day_return_pct": -1.21,
       "active_positions": 90
     }
   ],
@@ -253,11 +253,11 @@
       "name": "宏全",
       "entry_date": "2026-12-28",
       "entry_price": 138.5,
-      "latest_price": 134.0,
+      "latest_price": 136.0,
       "days_held": 1,
       "horizon_days": 20,
-      "gross_return_pct": -3.25,
-      "est_net_return_pct": -3.63,
+      "gross_return_pct": -1.81,
+      "est_net_return_pct": -2.18,
       "status": "OPEN"
     },
     {
@@ -265,11 +265,11 @@
       "name": "帝寶",
       "entry_date": "2026-12-28",
       "entry_price": 134.0,
-      "latest_price": 134.0,
+      "latest_price": 134.5,
       "days_held": 1,
       "horizon_days": 20,
-      "gross_return_pct": 0.0,
-      "est_net_return_pct": -0.38,
+      "gross_return_pct": 0.37,
+      "est_net_return_pct": -0.01,
       "status": "OPEN"
     },
     {
@@ -277,11 +277,11 @@
       "name": "研揚",
       "entry_date": "2026-12-28",
       "entry_price": 167.0,
-      "latest_price": 168.0,
+      "latest_price": 170.5,
       "days_held": 1,
       "horizon_days": 20,
-      "gross_return_pct": 0.6,
-      "est_net_return_pct": 0.22,
+      "gross_return_pct": 2.1,
+      "est_net_return_pct": 1.72,
       "status": "OPEN"
     },
     {
@@ -289,11 +289,11 @@
       "name": "神基",
       "entry_date": "2026-12-28",
       "entry_price": 122.5,
-      "latest_price": 127.0,
+      "latest_price": 126.0,
       "days_held": 1,
       "horizon_days": 20,
-      "gross_return_pct": 3.67,
-      "est_net_return_pct": 3.29,
+      "gross_return_pct": 2.86,
+      "est_net_return_pct": 2.48,
       "status": "OPEN"
     },
     {
@@ -313,11 +313,11 @@
       "name": "潤泰新",
       "entry_date": "2026-12-25",
       "entry_price": 25.95,
-      "latest_price": 26.75,
+      "latest_price": 26.6,
       "days_held": 2,
       "horizon_days": 20,
-      "gross_return_pct": 3.08,
-      "est_net_return_pct": 2.7,
+      "gross_return_pct": 2.5,
+      "est_net_return_pct": 2.13,
       "status": "OPEN"
     },
     {
@@ -325,11 +325,11 @@
       "name": "宏全",
       "entry_date": "2026-12-25",
       "entry_price": 136.5,
-      "latest_price": 134.0,
+      "latest_price": 136.0,
       "days_held": 2,
       "horizon_days": 20,
-      "gross_return_pct": -1.83,
-      "est_net_return_pct": -2.21,
+      "gross_return_pct": -0.37,
+      "est_net_return_pct": -0.75,
       "status": "OPEN"
     },
     {
@@ -337,11 +337,11 @@
       "name": "神達",
       "entry_date": "2026-12-25",
       "entry_price": 73.0,
-      "latest_price": 69.6,
+      "latest_price": 70.3,
       "days_held": 2,
       "horizon_days": 20,
-      "gross_return_pct": -4.66,
-      "est_net_return_pct": -5.04,
+      "gross_return_pct": -3.7,
+      "est_net_return_pct": -4.08,
       "status": "OPEN"
     },
     {
@@ -349,11 +349,11 @@
       "name": "國產",
       "entry_date": "2026-12-25",
       "entry_price": 32.95,
-      "latest_price": 33.6,
+      "latest_price": 33.75,
       "days_held": 2,
       "horizon_days": 20,
-      "gross_return_pct": 1.97,
-      "est_net_return_pct": 1.59,
+      "gross_return_pct": 2.43,
+      "est_net_return_pct": 2.05,
       "status": "OPEN"
     },
     {
@@ -361,11 +361,11 @@
       "name": "創見",
       "entry_date": "2026-12-25",
       "entry_price": 292.0,
-      "latest_price": 301.5,
+      "latest_price": 301.0,
       "days_held": 2,
       "horizon_days": 20,
-      "gross_return_pct": 3.25,
-      "est_net_return_pct": 2.87,
+      "gross_return_pct": 3.08,
+      "est_net_return_pct": 2.7,
       "status": "OPEN"
     },
     {
@@ -373,11 +373,11 @@
       "name": "致新",
       "entry_date": "2026-12-24",
       "entry_price": 224.0,
-      "latest_price": 224.5,
+      "latest_price": 221.0,
       "days_held": 3,
       "horizon_days": 20,
-      "gross_return_pct": 0.22,
-      "est_net_return_pct": -0.16,
+      "gross_return_pct": -1.34,
+      "est_net_return_pct": -1.72,
       "status": "OPEN"
     },
     {
@@ -385,11 +385,11 @@
       "name": "遠雄",
       "entry_date": "2026-12-24",
       "entry_price": 65.2,
-      "latest_price": 65.0,
+      "latest_price": 63.6,
       "days_held": 3,
       "horizon_days": 20,
-      "gross_return_pct": -0.31,
-      "est_net_return_pct": -0.69,
+      "gross_return_pct": -2.45,
+      "est_net_return_pct": -2.83,
       "status": "OPEN"
     },
     {
@@ -397,11 +397,11 @@
       "name": "京鼎",
       "entry_date": "2026-12-24",
       "entry_price": 246.0,
-      "latest_price": 242.5,
+      "latest_price": 240.5,
       "days_held": 3,
       "horizon_days": 20,
-      "gross_return_pct": -1.42,
-      "est_net_return_pct": -1.8,
+      "gross_return_pct": -2.24,
+      "est_net_return_pct": -2.62,
       "status": "OPEN"
     },
     {
@@ -409,11 +409,11 @@
       "name": "國產",
       "entry_date": "2026-12-24",
       "entry_price": 32.95,
-      "latest_price": 33.6,
+      "latest_price": 33.75,
       "days_held": 3,
       "horizon_days": 20,
-      "gross_return_pct": 1.97,
-      "est_net_return_pct": 1.59,
+      "gross_return_pct": 2.43,
+      "est_net_return_pct": 2.05,
       "status": "OPEN"
     },
     {
@@ -421,11 +421,11 @@
       "name": "創見",
       "entry_date": "2026-12-24",
       "entry_price": 292.0,
-      "latest_price": 301.5,
+      "latest_price": 301.0,
       "days_held": 3,
       "horizon_days": 20,
-      "gross_return_pct": 3.25,
-      "est_net_return_pct": 2.87,
+      "gross_return_pct": 3.08,
+      "est_net_return_pct": 2.7,
       "status": "OPEN"
     },
     {
@@ -433,11 +433,11 @@
       "name": "百和",
       "entry_date": "2026-12-23",
       "entry_price": 31.5,
-      "latest_price": 30.35,
+      "latest_price": 30.15,
       "days_held": 4,
       "horizon_days": 20,
-      "gross_return_pct": -3.65,
-      "est_net_return_pct": -4.03,
+      "gross_return_pct": -4.29,
+      "est_net_return_pct": -4.67,
       "status": "OPEN"
     },
     {
@@ -445,11 +445,11 @@
       "name": "帝寶",
       "entry_date": "2026-12-23",
       "entry_price": 135.5,
-      "latest_price": 134.0,
+      "latest_price": 134.5,
       "days_held": 4,
       "horizon_days": 20,
-      "gross_return_pct": -1.11,
-      "est_net_return_pct": -1.49,
+      "gross_return_pct": -0.74,
+      "est_net_return_pct": -1.12,
       "status": "OPEN"
     },
     {
@@ -457,11 +457,11 @@
       "name": "泰合",
       "entry_date": "2026-12-23",
       "entry_price": 211.0,
-      "latest_price": 210.0,
+      "latest_price": 204.0,
       "days_held": 4,
       "horizon_days": 20,
-      "gross_return_pct": -0.47,
-      "est_net_return_pct": -0.85,
+      "gross_return_pct": -3.32,
+      "est_net_return_pct": -3.7,
       "status": "OPEN"
     },
     {
@@ -469,11 +469,11 @@
       "name": "國產",
       "entry_date": "2026-12-23",
       "entry_price": 32.8,
-      "latest_price": 33.6,
+      "latest_price": 33.75,
       "days_held": 4,
       "horizon_days": 20,
-      "gross_return_pct": 2.44,
-      "est_net_return_pct": 2.06,
+      "gross_return_pct": 2.9,
+      "est_net_return_pct": 2.52,
       "status": "OPEN"
     },
     {
@@ -481,11 +481,11 @@
       "name": "裕隆",
       "entry_date": "2026-12-23",
       "entry_price": 24.3,
-      "latest_price": 23.7,
+      "latest_price": 23.95,
       "days_held": 4,
       "horizon_days": 20,
-      "gross_return_pct": -2.47,
-      "est_net_return_pct": -2.85,
+      "gross_return_pct": -1.44,
+      "est_net_return_pct": -1.82,
       "status": "OPEN"
     },
     {
@@ -493,11 +493,11 @@
       "name": "百和",
       "entry_date": "2026-12-21",
       "entry_price": 31.95,
-      "latest_price": 30.35,
+      "latest_price": 30.15,
       "days_held": 5,
       "horizon_days": 20,
-      "gross_return_pct": -5.01,
-      "est_net_return_pct": -5.39,
+      "gross_return_pct": -5.63,
+      "est_net_return_pct": -6.01,
       "status": "OPEN"
     },
     {
@@ -505,11 +505,11 @@
       "name": "復盛應用",
       "entry_date": "2026-12-21",
       "entry_price": 292.0,
-      "latest_price": 292.5,
+      "latest_price": 291.0,
       "days_held": 5,
       "horizon_days": 20,
-      "gross_return_pct": 0.17,
-      "est_net_return_pct": -0.21,
+      "gross_return_pct": -0.34,
+      "est_net_return_pct": -0.72,
       "status": "OPEN"
     },
     {
@@ -517,11 +517,11 @@
       "name": "天鈺",
       "entry_date": "2026-12-21",
       "entry_price": 184.5,
-      "latest_price": 188.0,
+      "latest_price": 184.5,
       "days_held": 5,
       "horizon_days": 20,
-      "gross_return_pct": 1.9,
-      "est_net_return_pct": 1.52,
+      "gross_return_pct": 0.0,
+      "est_net_return_pct": -0.38,
       "status": "OPEN"
     },
     {
@@ -529,11 +529,11 @@
       "name": "全科",
       "entry_date": "2026-12-21",
       "entry_price": 43.05,
-      "latest_price": 45.2,
+      "latest_price": 45.75,
       "days_held": 5,
       "horizon_days": 20,
-      "gross_return_pct": 4.99,
-      "est_net_return_pct": 4.61,
+      "gross_return_pct": 6.27,
+      "est_net_return_pct": 5.89,
       "status": "OPEN"
     },
     {
@@ -541,11 +541,11 @@
       "name": "佳世達",
       "entry_date": "2026-12-21",
       "entry_price": 27.4,
-      "latest_price": 27.5,
+      "latest_price": 27.45,
       "days_held": 5,
       "horizon_days": 20,
-      "gross_return_pct": 0.36,
-      "est_net_return_pct": -0.01,
+      "gross_return_pct": 0.18,
+      "est_net_return_pct": -0.2,
       "status": "OPEN"
     },
     {
@@ -553,11 +553,11 @@
       "name": "中保科",
       "entry_date": "2026-12-18",
       "entry_price": 105.0,
-      "latest_price": 107.0,
+      "latest_price": 110.5,
       "days_held": 6,
       "horizon_days": 20,
-      "gross_return_pct": 1.9,
-      "est_net_return_pct": 1.52,
+      "gross_return_pct": 5.24,
+      "est_net_return_pct": 4.86,
       "status": "OPEN"
     },
     {
@@ -565,11 +565,11 @@
       "name": "可寧衛*",
       "entry_date": "2026-12-18",
       "entry_price": 23.45,
-      "latest_price": 22.8,
+      "latest_price": 22.5,
       "days_held": 6,
       "horizon_days": 20,
-      "gross_return_pct": -2.77,
-      "est_net_return_pct": -3.15,
+      "gross_return_pct": -4.05,
+      "est_net_return_pct": -4.43,
       "status": "OPEN"
     },
     {
@@ -577,11 +577,11 @@
       "name": "復盛應用",
       "entry_date": "2026-12-18",
       "entry_price": 290.0,
-      "latest_price": 292.5,
+      "latest_price": 291.0,
       "days_held": 6,
       "horizon_days": 20,
-      "gross_return_pct": 0.86,
-      "est_net_return_pct": 0.48,
+      "gross_return_pct": 0.34,
+      "est_net_return_pct": -0.03,
       "status": "OPEN"
     },
     {
@@ -589,11 +589,11 @@
       "name": "融程電",
       "entry_date": "2026-12-18",
       "entry_price": 143.0,
-      "latest_price": 147.0,
+      "latest_price": 146.0,
       "days_held": 6,
       "horizon_days": 20,
-      "gross_return_pct": 2.8,
-      "est_net_return_pct": 2.42,
+      "gross_return_pct": 2.1,
+      "est_net_return_pct": 1.72,
       "status": "OPEN"
     },
     {
@@ -601,11 +601,11 @@
       "name": "陽明",
       "entry_date": "2026-12-18",
       "entry_price": 59.1,
-      "latest_price": 61.0,
+      "latest_price": 62.5,
       "days_held": 6,
       "horizon_days": 20,
-      "gross_return_pct": 3.21,
-      "est_net_return_pct": 2.84,
+      "gross_return_pct": 5.75,
+      "est_net_return_pct": 5.37,
       "status": "OPEN"
     },
     {
@@ -613,11 +613,11 @@
       "name": "可成",
       "entry_date": "2026-12-16",
       "entry_price": 202.5,
-      "latest_price": 200.5,
+      "latest_price": 204.5,
       "days_held": 7,
       "horizon_days": 20,
-      "gross_return_pct": -0.99,
-      "est_net_return_pct": -1.37,
+      "gross_return_pct": 0.99,
+      "est_net_return_pct": 0.61,
       "status": "OPEN"
     },
     {
@@ -625,11 +625,11 @@
       "name": "中華電",
       "entry_date": "2026-12-16",
       "entry_price": 172.5,
-      "latest_price": 172.0,
+      "latest_price": 175.0,
       "days_held": 7,
       "horizon_days": 20,
-      "gross_return_pct": -0.29,
-      "est_net_return_pct": -0.67,
+      "gross_return_pct": 1.45,
+      "est_net_return_pct": 1.07,
       "status": "OPEN"
     },
     {
@@ -637,11 +637,11 @@
       "name": "勝一",
       "entry_date": "2026-12-16",
       "entry_price": 129.0,
-      "latest_price": 135.5,
+      "latest_price": 136.5,
       "days_held": 7,
       "horizon_days": 20,
-      "gross_return_pct": 5.04,
-      "est_net_return_pct": 4.66,
+      "gross_return_pct": 5.81,
+      "est_net_return_pct": 5.43,
       "status": "OPEN"
     },
     {
@@ -649,11 +649,11 @@
       "name": "大統益",
       "entry_date": "2026-12-16",
       "entry_price": 172.0,
-      "latest_price": 169.0,
+      "latest_price": 172.0,
       "days_held": 7,
       "horizon_days": 20,
-      "gross_return_pct": -1.74,
-      "est_net_return_pct": -2.12,
+      "gross_return_pct": 0.0,
+      "est_net_return_pct": -0.38,
       "status": "OPEN"
     },
     {
@@ -661,11 +661,11 @@
       "name": "卜蜂",
       "entry_date": "2026-12-16",
       "entry_price": 106.0,
-      "latest_price": 107.5,
+      "latest_price": 108.0,
       "days_held": 7,
       "horizon_days": 20,
-      "gross_return_pct": 1.42,
-      "est_net_return_pct": 1.04,
+      "gross_return_pct": 1.89,
+      "est_net_return_pct": 1.51,
       "status": "OPEN"
     },
     {
@@ -673,11 +673,11 @@
       "name": "裕融",
       "entry_date": "2026-12-15",
       "entry_price": 68.7,
-      "latest_price": 68.1,
+      "latest_price": 68.3,
       "days_held": 8,
       "horizon_days": 20,
-      "gross_return_pct": -0.87,
-      "est_net_return_pct": -1.25,
+      "gross_return_pct": -0.58,
+      "est_net_return_pct": -0.96,
       "status": "OPEN"
     },
     {
@@ -685,11 +685,11 @@
       "name": "富邦媒",
       "entry_date": "2026-12-15",
       "entry_price": 194.5,
-      "latest_price": 223.0,
+      "latest_price": 233.5,
       "days_held": 8,
       "horizon_days": 20,
-      "gross_return_pct": 14.65,
-      "est_net_return_pct": 14.27,
+      "gross_return_pct": 20.05,
+      "est_net_return_pct": 19.67,
       "status": "OPEN"
     },
     {
@@ -697,11 +697,11 @@
       "name": "復盛應用",
       "entry_date": "2026-12-15",
       "entry_price": 279.0,
-      "latest_price": 292.5,
+      "latest_price": 291.0,
       "days_held": 8,
       "horizon_days": 20,
-      "gross_return_pct": 4.84,
-      "est_net_return_pct": 4.46,
+      "gross_return_pct": 4.3,
+      "est_net_return_pct": 3.92,
       "status": "OPEN"
     },
     {
@@ -709,11 +709,11 @@
       "name": "正新",
       "entry_date": "2026-12-15",
       "entry_price": 29.2,
-      "latest_price": 28.1,
+      "latest_price": 27.95,
       "days_held": 8,
       "horizon_days": 20,
-      "gross_return_pct": -3.77,
-      "est_net_return_pct": -4.15,
+      "gross_return_pct": -4.28,
+      "est_net_return_pct": -4.66,
       "status": "OPEN"
     },
     {
@@ -733,11 +733,11 @@
       "name": "宏全",
       "entry_date": "2026-12-14",
       "entry_price": 124.5,
-      "latest_price": 134.0,
+      "latest_price": 136.0,
       "days_held": 9,
       "horizon_days": 20,
-      "gross_return_pct": 7.63,
-      "est_net_return_pct": 7.25,
+      "gross_return_pct": 9.24,
+      "est_net_return_pct": 8.86,
       "status": "OPEN"
     },
     {
@@ -745,11 +745,11 @@
       "name": "台汽電",
       "entry_date": "2026-12-14",
       "entry_price": 48.8,
-      "latest_price": 58.9,
+      "latest_price": 56.5,
       "days_held": 9,
       "horizon_days": 20,
-      "gross_return_pct": 20.7,
-      "est_net_return_pct": 20.32,
+      "gross_return_pct": 15.78,
+      "est_net_return_pct": 15.4,
       "status": "OPEN"
     },
     {
@@ -757,11 +757,11 @@
       "name": "復盛應用",
       "entry_date": "2026-12-14",
       "entry_price": 279.0,
-      "latest_price": 292.5,
+      "latest_price": 291.0,
       "days_held": 9,
       "horizon_days": 20,
-      "gross_return_pct": 4.84,
-      "est_net_return_pct": 4.46,
+      "gross_return_pct": 4.3,
+      "est_net_return_pct": 3.92,
       "status": "OPEN"
     },
     {
@@ -769,11 +769,11 @@
       "name": "潤弘",
       "entry_date": "2026-12-14",
       "entry_price": 202.5,
-      "latest_price": 202.5,
+      "latest_price": 195.0,
       "days_held": 9,
       "horizon_days": 20,
-      "gross_return_pct": 0.0,
-      "est_net_return_pct": -0.38,
+      "gross_return_pct": -3.7,
+      "est_net_return_pct": -4.08,
       "status": "OPEN"
     },
     {
@@ -781,11 +781,11 @@
       "name": "大成",
       "entry_date": "2026-12-14",
       "entry_price": 53.1,
-      "latest_price": 52.2,
+      "latest_price": 52.0,
       "days_held": 9,
       "horizon_days": 20,
-      "gross_return_pct": -1.69,
-      "est_net_return_pct": -2.07,
+      "gross_return_pct": -2.07,
+      "est_net_return_pct": -2.45,
       "status": "OPEN"
     },
     {
@@ -793,11 +793,11 @@
       "name": "復盛應用",
       "entry_date": "2026-12-11",
       "entry_price": 277.0,
-      "latest_price": 292.5,
+      "latest_price": 291.0,
       "days_held": 10,
       "horizon_days": 20,
-      "gross_return_pct": 5.6,
-      "est_net_return_pct": 5.22,
+      "gross_return_pct": 5.05,
+      "est_net_return_pct": 4.67,
       "status": "OPEN"
     },
     {
@@ -805,11 +805,11 @@
       "name": "潤弘",
       "entry_date": "2026-12-11",
       "entry_price": 206.0,
-      "latest_price": 202.5,
+      "latest_price": 195.0,
       "days_held": 10,
       "horizon_days": 20,
-      "gross_return_pct": -1.7,
-      "est_net_return_pct": -2.08,
+      "gross_return_pct": -5.34,
+      "est_net_return_pct": -5.72,
       "status": "OPEN"
     },
     {
@@ -817,11 +817,11 @@
       "name": "華固",
       "entry_date": "2026-12-11",
       "entry_price": 99.3,
-      "latest_price": 110.0,
+      "latest_price": 106.5,
       "days_held": 10,
       "horizon_days": 20,
-      "gross_return_pct": 10.78,
-      "est_net_return_pct": 10.4,
+      "gross_return_pct": 7.25,
+      "est_net_return_pct": 6.87,
       "status": "OPEN"
     },
     {
@@ -829,11 +829,11 @@
       "name": "國產",
       "entry_date": "2026-12-11",
       "entry_price": 32.2,
-      "latest_price": 33.6,
+      "latest_price": 33.75,
       "days_held": 10,
       "horizon_days": 20,
-      "gross_return_pct": 4.35,
-      "est_net_return_pct": 3.97,
+      "gross_return_pct": 4.81,
+      "est_net_return_pct": 4.43,
       "status": "OPEN"
     },
     {
@@ -841,11 +841,11 @@
       "name": "大統益",
       "entry_date": "2026-12-11",
       "entry_price": 172.5,
-      "latest_price": 169.0,
+      "latest_price": 172.0,
       "days_held": 10,
       "horizon_days": 20,
-      "gross_return_pct": -2.03,
-      "est_net_return_pct": -2.41,
+      "gross_return_pct": -0.29,
+      "est_net_return_pct": -0.67,
       "status": "OPEN"
     },
     {
@@ -853,11 +853,11 @@
       "name": "中保科",
       "entry_date": "2026-12-10",
       "entry_price": 105.0,
-      "latest_price": 107.0,
+      "latest_price": 110.5,
       "days_held": 11,
       "horizon_days": 20,
-      "gross_return_pct": 1.9,
-      "est_net_return_pct": 1.52,
+      "gross_return_pct": 5.24,
+      "est_net_return_pct": 4.86,
       "status": "OPEN"
     },
     {
@@ -865,11 +865,11 @@
       "name": "瑞儀",
       "entry_date": "2026-12-10",
       "entry_price": 74.7,
-      "latest_price": 80.7,
+      "latest_price": 80.4,
       "days_held": 11,
       "horizon_days": 20,
-      "gross_return_pct": 8.03,
-      "est_net_return_pct": 7.65,
+      "gross_return_pct": 7.63,
+      "est_net_return_pct": 7.25,
       "status": "OPEN"
     },
     {
@@ -877,11 +877,11 @@
       "name": "潤弘",
       "entry_date": "2026-12-10",
       "entry_price": 201.0,
-      "latest_price": 202.5,
+      "latest_price": 195.0,
       "days_held": 11,
       "horizon_days": 20,
-      "gross_return_pct": 0.75,
-      "est_net_return_pct": 0.37,
+      "gross_return_pct": -2.99,
+      "est_net_return_pct": -3.36,
       "status": "OPEN"
     },
     {
@@ -889,11 +889,11 @@
       "name": "華固",
       "entry_date": "2026-12-10",
       "entry_price": 99.1,
-      "latest_price": 110.0,
+      "latest_price": 106.5,
       "days_held": 11,
       "horizon_days": 20,
-      "gross_return_pct": 11.0,
-      "est_net_return_pct": 10.62,
+      "gross_return_pct": 7.47,
+      "est_net_return_pct": 7.09,
       "status": "OPEN"
     },
     {
@@ -901,11 +901,11 @@
       "name": "聯華",
       "entry_date": "2026-12-10",
       "entry_price": 41.6,
-      "latest_price": 43.0,
+      "latest_price": 43.5,
       "days_held": 11,
       "horizon_days": 20,
-      "gross_return_pct": 3.37,
-      "est_net_return_pct": 2.99,
+      "gross_return_pct": 4.57,
+      "est_net_return_pct": 4.19,
       "status": "OPEN"
     },
     {
@@ -913,11 +913,11 @@
       "name": "櫻花",
       "entry_date": "2026-12-09",
       "entry_price": 78.7,
-      "latest_price": 80.5,
+      "latest_price": 81.0,
       "days_held": 12,
       "horizon_days": 20,
-      "gross_return_pct": 2.29,
-      "est_net_return_pct": 1.91,
+      "gross_return_pct": 2.92,
+      "est_net_return_pct": 2.54,
       "status": "OPEN"
     },
     {
@@ -925,11 +925,11 @@
       "name": "復盛應用",
       "entry_date": "2026-12-09",
       "entry_price": 275.5,
-      "latest_price": 292.5,
+      "latest_price": 291.0,
       "days_held": 12,
       "horizon_days": 20,
-      "gross_return_pct": 6.17,
-      "est_net_return_pct": 5.79,
+      "gross_return_pct": 5.63,
+      "est_net_return_pct": 5.25,
       "status": "OPEN"
     },
     {
@@ -937,11 +937,11 @@
       "name": "瑞智",
       "entry_date": "2026-12-09",
       "entry_price": 20.25,
-      "latest_price": 19.3,
+      "latest_price": 19.4,
       "days_held": 12,
       "horizon_days": 20,
-      "gross_return_pct": -4.69,
-      "est_net_return_pct": -5.07,
+      "gross_return_pct": -4.2,
+      "est_net_return_pct": -4.58,
       "status": "OPEN"
     },
     {
@@ -949,11 +949,11 @@
       "name": "潤弘",
       "entry_date": "2026-12-09",
       "entry_price": 198.5,
-      "latest_price": 202.5,
+      "latest_price": 195.0,
       "days_held": 12,
       "horizon_days": 20,
-      "gross_return_pct": 2.02,
-      "est_net_return_pct": 1.64,
+      "gross_return_pct": -1.76,
+      "est_net_return_pct": -2.14,
       "status": "OPEN"
     },
     {
@@ -961,11 +961,11 @@
       "name": "中華電",
       "entry_date": "2026-12-09",
       "entry_price": 165.5,
-      "latest_price": 172.0,
+      "latest_price": 175.0,
       "days_held": 12,
       "horizon_days": 20,
-      "gross_return_pct": 3.93,
-      "est_net_return_pct": 3.55,
+      "gross_return_pct": 5.74,
+      "est_net_return_pct": 5.36,
       "status": "OPEN"
     },
     {
@@ -973,11 +973,11 @@
       "name": "台灣大",
       "entry_date": "2026-12-07",
       "entry_price": 123.0,
-      "latest_price": 126.0,
+      "latest_price": 129.0,
       "days_held": 13,
       "horizon_days": 20,
-      "gross_return_pct": 2.44,
-      "est_net_return_pct": 2.06,
+      "gross_return_pct": 4.88,
+      "est_net_return_pct": 4.5,
       "status": "OPEN"
     },
     {
@@ -985,11 +985,11 @@
       "name": "潤弘",
       "entry_date": "2026-12-07",
       "entry_price": 200.0,
-      "latest_price": 202.5,
+      "latest_price": 195.0,
       "days_held": 13,
       "horizon_days": 20,
-      "gross_return_pct": 1.25,
-      "est_net_return_pct": 0.87,
+      "gross_return_pct": -2.5,
+      "est_net_return_pct": -2.88,
       "status": "OPEN"
     },
     {
@@ -997,11 +997,11 @@
       "name": "國建",
       "entry_date": "2026-12-07",
       "entry_price": 21.8,
-      "latest_price": 22.7,
+      "latest_price": 22.6,
       "days_held": 13,
       "horizon_days": 20,
-      "gross_return_pct": 4.13,
-      "est_net_return_pct": 3.75,
+      "gross_return_pct": 3.67,
+      "est_net_return_pct": 3.29,
       "status": "OPEN"
     },
     {
@@ -1009,11 +1009,11 @@
       "name": "中華電",
       "entry_date": "2026-12-07",
       "entry_price": 162.0,
-      "latest_price": 172.0,
+      "latest_price": 175.0,
       "days_held": 13,
       "horizon_days": 20,
-      "gross_return_pct": 6.17,
-      "est_net_return_pct": 5.79,
+      "gross_return_pct": 8.02,
+      "est_net_return_pct": 7.64,
       "status": "OPEN"
     },
     {
@@ -1021,11 +1021,11 @@
       "name": "聯華",
       "entry_date": "2026-12-07",
       "entry_price": 40.6,
-      "latest_price": 43.0,
+      "latest_price": 43.5,
       "days_held": 13,
       "horizon_days": 20,
-      "gross_return_pct": 5.91,
-      "est_net_return_pct": 5.53,
+      "gross_return_pct": 7.14,
+      "est_net_return_pct": 6.76,
       "status": "OPEN"
     },
     {
@@ -1033,11 +1033,11 @@
       "name": "百和",
       "entry_date": "2026-12-04",
       "entry_price": 30.85,
-      "latest_price": 30.35,
+      "latest_price": 30.15,
       "days_held": 14,
       "horizon_days": 20,
-      "gross_return_pct": -1.62,
-      "est_net_return_pct": -2.0,
+      "gross_return_pct": -2.27,
+      "est_net_return_pct": -2.65,
       "status": "OPEN"
     },
     {
@@ -1045,11 +1045,11 @@
       "name": "微星",
       "entry_date": "2026-12-04",
       "entry_price": 132.0,
-      "latest_price": 127.5,
+      "latest_price": 126.5,
       "days_held": 14,
       "horizon_days": 20,
-      "gross_return_pct": -3.41,
-      "est_net_return_pct": -3.79,
+      "gross_return_pct": -4.17,
+      "est_net_return_pct": -4.55,
       "status": "OPEN"
     },
     {
@@ -1057,11 +1057,11 @@
       "name": "宏碁",
       "entry_date": "2026-12-04",
       "entry_price": 29.0,
-      "latest_price": 31.1,
+      "latest_price": 30.65,
       "days_held": 14,
       "horizon_days": 20,
-      "gross_return_pct": 7.24,
-      "est_net_return_pct": 6.86,
+      "gross_return_pct": 5.69,
+      "est_net_return_pct": 5.31,
       "status": "OPEN"
     },
     {
@@ -1069,11 +1069,11 @@
       "name": "長興",
       "entry_date": "2026-12-04",
       "entry_price": 56.3,
-      "latest_price": 47.6,
+      "latest_price": 47.4,
       "days_held": 14,
       "horizon_days": 20,
-      "gross_return_pct": -15.45,
-      "est_net_return_pct": -15.83,
+      "gross_return_pct": -15.81,
+      "est_net_return_pct": -16.19,
       "status": "OPEN"
     },
     {
@@ -1081,11 +1081,11 @@
       "name": "士電",
       "entry_date": "2026-12-04",
       "entry_price": 170.0,
-      "latest_price": 179.0,
+      "latest_price": 177.5,
       "days_held": 14,
       "horizon_days": 20,
-      "gross_return_pct": 5.29,
-      "est_net_return_pct": 4.91,
+      "gross_return_pct": 4.41,
+      "est_net_return_pct": 4.03,
       "status": "OPEN"
     },
     {
@@ -1093,11 +1093,11 @@
       "name": "遠雄",
       "entry_date": "2026-12-03",
       "entry_price": 64.0,
-      "latest_price": 65.0,
+      "latest_price": 63.6,
       "days_held": 15,
       "horizon_days": 20,
-      "gross_return_pct": 1.56,
-      "est_net_return_pct": 1.18,
+      "gross_return_pct": -0.62,
+      "est_net_return_pct": -1.0,
       "status": "OPEN"
     },
     {
@@ -1105,11 +1105,11 @@
       "name": "台灣大",
       "entry_date": "2026-12-03",
       "entry_price": 122.5,
-      "latest_price": 126.0,
+      "latest_price": 129.0,
       "days_held": 15,
       "horizon_days": 20,
-      "gross_return_pct": 2.86,
-      "est_net_return_pct": 2.48,
+      "gross_return_pct": 5.31,
+      "est_net_return_pct": 4.93,
       "status": "OPEN"
     },
     {
@@ -1117,11 +1117,11 @@
       "name": "王品",
       "entry_date": "2026-12-03",
       "entry_price": 230.5,
-      "latest_price": 224.5,
+      "latest_price": 227.0,
       "days_held": 15,
       "horizon_days": 20,
-      "gross_return_pct": -2.6,
-      "est_net_return_pct": -2.98,
+      "gross_return_pct": -1.52,
+      "est_net_return_pct": -1.9,
       "status": "OPEN"
     },
     {
@@ -1129,11 +1129,11 @@
       "name": "中華電",
       "entry_date": "2026-12-03",
       "entry_price": 161.0,
-      "latest_price": 172.0,
+      "latest_price": 175.0,
       "days_held": 15,
       "horizon_days": 20,
-      "gross_return_pct": 6.83,
-      "est_net_return_pct": 6.45,
+      "gross_return_pct": 8.7,
+      "est_net_return_pct": 8.32,
       "status": "OPEN"
     },
     {
@@ -1141,11 +1141,11 @@
       "name": "潤隆",
       "entry_date": "2026-12-03",
       "entry_price": 43.0,
-      "latest_price": 36.9,
+      "latest_price": 37.3,
       "days_held": 15,
       "horizon_days": 20,
-      "gross_return_pct": -14.19,
-      "est_net_return_pct": -14.57,
+      "gross_return_pct": -13.26,
+      "est_net_return_pct": -13.64,
       "status": "OPEN"
     },
     {
@@ -1165,11 +1165,11 @@
       "name": "緯創",
       "entry_date": "2026-12-02",
       "entry_price": 170.5,
-      "latest_price": 151.0,
+      "latest_price": 149.5,
       "days_held": 16,
       "horizon_days": 20,
-      "gross_return_pct": -11.44,
-      "est_net_return_pct": -11.82,
+      "gross_return_pct": -12.32,
+      "est_net_return_pct": -12.7,
       "status": "OPEN"
     },
     {
@@ -1189,11 +1189,11 @@
       "name": "華通",
       "entry_date": "2026-12-02",
       "entry_price": 235.0,
-      "latest_price": 190.0,
+      "latest_price": 186.0,
       "days_held": 16,
       "horizon_days": 20,
-      "gross_return_pct": -19.15,
-      "est_net_return_pct": -19.53,
+      "gross_return_pct": -20.85,
+      "est_net_return_pct": -21.23,
       "status": "OPEN"
     },
     {
@@ -1201,11 +1201,11 @@
       "name": "台玻",
       "entry_date": "2026-12-02",
       "entry_price": 70.4,
-      "latest_price": 52.0,
+      "latest_price": 51.9,
       "days_held": 16,
       "horizon_days": 20,
-      "gross_return_pct": -26.14,
-      "est_net_return_pct": -26.52,
+      "gross_return_pct": -26.28,
+      "est_net_return_pct": -26.66,
       "status": "OPEN"
     },
     {
@@ -1225,11 +1225,11 @@
       "name": "鴻海",
       "entry_date": "2026-12-01",
       "entry_price": 226.0,
-      "latest_price": 229.0,
+      "latest_price": 225.5,
       "days_held": 17,
       "horizon_days": 20,
-      "gross_return_pct": 1.33,
-      "est_net_return_pct": 0.95,
+      "gross_return_pct": -0.22,
+      "est_net_return_pct": -0.6,
       "status": "OPEN"
     },
     {
@@ -1237,11 +1237,11 @@
       "name": "華通",
       "entry_date": "2026-12-01",
       "entry_price": 216.0,
-      "latest_price": 190.0,
+      "latest_price": 186.0,
       "days_held": 17,
       "horizon_days": 20,
-      "gross_return_pct": -12.04,
-      "est_net_return_pct": -12.42,
+      "gross_return_pct": -13.89,
+      "est_net_return_pct": -14.27,
       "status": "OPEN"
     },
     {
@@ -1249,11 +1249,11 @@
       "name": "聯電",
       "entry_date": "2026-12-01",
       "entry_price": 91.8,
-      "latest_price": 84.8,
+      "latest_price": 84.0,
       "days_held": 17,
       "horizon_days": 20,
-      "gross_return_pct": -7.63,
-      "est_net_return_pct": -8.01,
+      "gross_return_pct": -8.5,
+      "est_net_return_pct": -8.88,
       "status": "OPEN"
     },
     {
@@ -1261,11 +1261,11 @@
       "name": "光寶科",
       "entry_date": "2026-12-01",
       "entry_price": 208.0,
-      "latest_price": 230.0,
+      "latest_price": 226.0,
       "days_held": 17,
       "horizon_days": 20,
-      "gross_return_pct": 10.58,
-      "est_net_return_pct": 10.2,
+      "gross_return_pct": 8.65,
+      "est_net_return_pct": 8.27,
       "status": "OPEN"
     },
     {
@@ -1273,11 +1273,11 @@
       "name": "南亞科",
       "entry_date": "2026-11-30",
       "entry_price": 332.0,
-      "latest_price": 287.5,
+      "latest_price": 283.5,
       "days_held": 18,
       "horizon_days": 20,
-      "gross_return_pct": -13.4,
-      "est_net_return_pct": -13.78,
+      "gross_return_pct": -14.61,
+      "est_net_return_pct": -14.99,
       "status": "OPEN"
     },
     {
@@ -1297,11 +1297,11 @@
       "name": "鴻海",
       "entry_date": "2026-11-30",
       "entry_price": 225.0,
-      "latest_price": 229.0,
+      "latest_price": 225.5,
       "days_held": 18,
       "horizon_days": 20,
-      "gross_return_pct": 1.78,
-      "est_net_return_pct": 1.4,
+      "gross_return_pct": 0.22,
+      "est_net_return_pct": -0.16,
       "status": "OPEN"
     },
     {
@@ -1309,11 +1309,11 @@
       "name": "華通",
       "entry_date": "2026-11-30",
       "entry_price": 193.0,
-      "latest_price": 190.0,
+      "latest_price": 186.0,
       "days_held": 18,
       "horizon_days": 20,
-      "gross_return_pct": -1.55,
-      "est_net_return_pct": -1.93,
+      "gross_return_pct": -3.63,
+      "est_net_return_pct": -4.01,
       "status": "OPEN"
     },
     {
@@ -1321,11 +1321,11 @@
       "name": "光寶科",
       "entry_date": "2026-11-30",
       "entry_price": 205.0,
-      "latest_price": 230.0,
+      "latest_price": 226.0,
       "days_held": 18,
       "horizon_days": 20,
-      "gross_return_pct": 12.2,
-      "est_net_return_pct": 11.82,
+      "gross_return_pct": 10.24,
+      "est_net_return_pct": 9.86,
       "status": "OPEN"
     }
   ],
