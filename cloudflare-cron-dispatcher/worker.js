@@ -1,70 +1,255 @@
 /**
- * Cloudflare Worker Cron Trigger — 準點觸發台股盤前／盤後簡報與 TWSE Pulse
+ * Cloudflare Worker Cron Trigger — 準點觸發台股 4 大專案排程（4 組 Cron Triggers，符合 Workers Free 上限 5 組）
  *
- * 透過 GitHub REST API `workflow_dispatch` 觸發（約 3 秒內啟動，完全避開 GitHub Actions `schedule` 1~2 小時排隊延遲）：
- * - 41 23 * * 0-4 (UTC) = 週一～週五 07:41 TST → 觸發 twse-premarket-brief（約 07:45 送達 Telegram）
- * - 41 9  * * 1-5 (UTC) = 週一～週五 17:41 TST → 觸發 twse-postmarket-brief（約 17:45 送達 Telegram）
- * - 48 23 * * 0-4 (UTC) = 週一～週五 07:48 TST → 觸發 twse-pulse (premarket)
- * - 48 9  * * 1-5 (UTC) = 週一～週五 17:48 TST → 觸發 twse-pulse (postmarket)
- * - 35 21 * * 5   (UTC) = 週六 05:35 TST → 觸發 twse-postmarket-brief (weekly-review，台指期週五夜盤收盤後)
+ * 透過 GitHub REST API `workflow_dispatch` 觸發（約 3 秒內啟動，完全避開 GitHub Actions `schedule` 排隊延遲）：
+ * - 41,48 23 * * SUN-THU (UTC) = 週一～週五 07:41 TST → twse-premarket-brief；07:48 TST → twse-pulse (premarket)
+ * - 41,48 9 * * MON-FRI  (UTC) = 週一～週五 17:41 TST → twse-postmarket-brief；17:48 TST → twse-pulse (postmarket)
+ * - 8 10 * * MON-FRI     (UTC) = 週一～週五 18:08 TST → twse-daytrade-dashboard (sync-pulse-watchlist)
+ * - 35 21 * * FRI        (UTC) = 週六 05:35 TST → twse-postmarket-brief (weekly-review，台指期週五夜盤收盤後)
+ *
+ * 注意：Cloudflare Cron Triggers 使用 Quartz 星期語法（SUN..SAT 或 1=SUN..7=SAT），非 POSIX 0-6。
  *
  * 必要 Secret（於 Cloudflare Workers 設定）：
- * - GITHUB_PAT: Fine-grained Personal Access Token，僅需授予上述 3 個 repo 的 Actions: Read and write 權限
+ * - GITHUB_PAT: Fine-grained Personal Access Token，授予上述 4 個 repo 的 Actions: Read and write 權限
+ *
+ * 選用 Secret（派發異常告警）：
+ * - TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID: 缺少 PAT、未知 cron 或 GitHub API 派發失敗時主動推播告警
  */
 
-export const DISPATCH_MAP = {
-  // 週一～週五 07:41 TST（UTC 週日～週四 23:41，提前 4 分鐘啟動，約 07:45 推播 Telegram）
-  "41 23 * * SUN-THU": [
-    {
-      repo: "jaykao1115/twse-premarket-brief",
-      workflow: "daily-premarket.yml",
-      ref: "main",
-      inputs: {},
-    },
-  ],
-  // 週一～週五 17:41 TST（UTC 週一～週五 09:41，提前 4 分鐘啟動，約 17:45 推播 Telegram）
-  "41 9 * * MON-FRI": [
-    {
-      repo: "jaykao1115/twse-postmarket-brief",
-      workflow: "daily-postmarket.yml",
-      ref: "main",
-      inputs: {},
-    },
-  ],
-  // 週一～週五 07:48 TST（更新 TWSE Pulse 盤前快照與模擬帳本）
-  "48 23 * * SUN-THU": [
-    {
-      repo: "jaykao1115/twse-pulse",
-      workflow: "daily-pulse-sync.yml",
-      ref: "main",
-      inputs: { session: "premarket", dry_run: "false" },
-    },
-  ],
-  // 週一～週五 17:48 TST（更新 TWSE Pulse 盤後快照、模擬帳本與 TDCC）
-  "48 9 * * MON-FRI": [
-    {
-      repo: "jaykao1115/twse-pulse",
-      workflow: "daily-pulse-sync.yml",
-      ref: "main",
-      inputs: { session: "postmarket", dry_run: "false" },
-    },
-  ],
-  // 週六 05:35 TST（UTC 週五 21:35，台指期週五夜盤收盤後執行每週策略檢討與模型優化提案）
-  "35 21 * * FRI": [
-    {
-      repo: "jaykao1115/twse-postmarket-brief",
-      workflow: "weekly-review.yml",
-      ref: "main",
-      inputs: { mode: "propose" },
-    },
-  ],
+export const WORKER_VERSION = "2.0.0";
+
+const PREMARKET_TARGET = {
+  repo: "jaykao1115/twse-premarket-brief",
+  workflow: "daily-premarket.yml",
+  ref: "main",
+  inputs: { skip_if_exists: "true" },
 };
+
+const POSTMARKET_TARGET = {
+  repo: "jaykao1115/twse-postmarket-brief",
+  workflow: "daily-postmarket.yml",
+  ref: "main",
+  inputs: { skip_if_exists: "true" },
+};
+
+const PULSE_PREMARKET_TARGET = {
+  repo: "jaykao1115/twse-pulse",
+  workflow: "daily-pulse-sync.yml",
+  ref: "main",
+  inputs: { session: "premarket", dry_run: "false", skip_if_exists: "true" },
+};
+
+const PULSE_POSTMARKET_TARGET = {
+  repo: "jaykao1115/twse-pulse",
+  workflow: "daily-pulse-sync.yml",
+  ref: "main",
+  inputs: { session: "postmarket", dry_run: "false", skip_if_exists: "true" },
+};
+
+const DAYTRADE_DASHBOARD_TARGET = {
+  repo: "jaykao1115/twse-daytrade-dashboard",
+  workflow: "sync-pulse-watchlist.yml",
+  ref: "main",
+  inputs: { skip_if_exists: "true" },
+};
+
+const WEEKLY_REVIEW_TARGET = {
+  repo: "jaykao1115/twse-postmarket-brief",
+  workflow: "weekly-review.yml",
+  ref: "main",
+  inputs: { mode: "propose", skip_if_exists: "true" },
+};
+
+// 現行 4 組 Cloudflare Cron Triggers（與 wrangler.toml 一致，<= Workers Free 5 組帳號上限）
+export const ACTIVE_SCHEDULES_UTC = [
+  "41,48 23 * * SUN-THU",
+  "41,48 9 * * MON-FRI",
+  "8 10 * * MON-FRI",
+  "35 21 * * FRI",
+];
+
+// 合併觸發器：依 effectiveNow 的 UTC 時/分精準路由至對應目標（允許 -1～+3 分鐘漂移容錯）
+export const CONSOLIDATED_DISPATCH_MAP = {
+  "41,48 23 * * SUN-THU": {
+    utcHour: 23,
+    slots: [
+      { minute: 41, targets: [PREMARKET_TARGET] },
+      { minute: 48, targets: [PULSE_PREMARKET_TARGET] },
+    ],
+  },
+  "41,48 9 * * MON-FRI": {
+    utcHour: 9,
+    slots: [
+      { minute: 41, targets: [POSTMARKET_TARGET] },
+      { minute: 48, targets: [PULSE_POSTMARKET_TARGET] },
+    ],
+  },
+};
+
+// 單一時間點對照表（含現行單點觸發器 + 舊版單分鐘觸發器向下相容）
+export const DISPATCH_MAP = {
+  // 週一～週五 07:41 TST（舊版單點相容）
+  "41 23 * * SUN-THU": [PREMARKET_TARGET],
+  // 週一～週五 06:30 TST（舊版單點相容）
+  "30 22 * * SUN-THU": [PREMARKET_TARGET],
+  // 週一～週五 17:41 TST（舊版單點相容）
+  "41 9 * * MON-FRI": [POSTMARKET_TARGET],
+  // 週一～週五 07:48 TST（舊版單點相容）
+  "48 23 * * SUN-THU": [PULSE_PREMARKET_TARGET],
+  // 週一～週五 17:48 TST（舊版單點相容）
+  "48 9 * * MON-FRI": [PULSE_POSTMARKET_TARGET],
+  // 週一～週五 18:08 TST（TWSE Pulse 盤後完成後同步當沖潛力股清單）
+  "8 10 * * MON-FRI": [DAYTRADE_DASHBOARD_TARGET],
+  // 週六 05:35 TST（UTC 週五 21:35，台指期週五夜盤收盤後執行每週策略檢討與模型優化提案）
+  "35 21 * * FRI": [WEEKLY_REVIEW_TARGET],
+};
+
+export const TARGETS_SUMMARY = [
+  {
+    cron_utc: "41,48 23 * * SUN-THU",
+    slot_utc: "23:41",
+    slot_tst: "07:41 Mon-Fri",
+    repo: PREMARKET_TARGET.repo,
+    workflow: PREMARKET_TARGET.workflow,
+    inputs: PREMARKET_TARGET.inputs,
+  },
+  {
+    cron_utc: "41,48 23 * * SUN-THU",
+    slot_utc: "23:48",
+    slot_tst: "07:48 Mon-Fri",
+    repo: PULSE_PREMARKET_TARGET.repo,
+    workflow: PULSE_PREMARKET_TARGET.workflow,
+    inputs: PULSE_PREMARKET_TARGET.inputs,
+  },
+  {
+    cron_utc: "41,48 9 * * MON-FRI",
+    slot_utc: "09:41",
+    slot_tst: "17:41 Mon-Fri",
+    repo: POSTMARKET_TARGET.repo,
+    workflow: POSTMARKET_TARGET.workflow,
+    inputs: POSTMARKET_TARGET.inputs,
+  },
+  {
+    cron_utc: "41,48 9 * * MON-FRI",
+    slot_utc: "09:48",
+    slot_tst: "17:48 Mon-Fri",
+    repo: PULSE_POSTMARKET_TARGET.repo,
+    workflow: PULSE_POSTMARKET_TARGET.workflow,
+    inputs: PULSE_POSTMARKET_TARGET.inputs,
+  },
+  {
+    cron_utc: "8 10 * * MON-FRI",
+    slot_utc: "10:08",
+    slot_tst: "18:08 Mon-Fri",
+    repo: DAYTRADE_DASHBOARD_TARGET.repo,
+    workflow: DAYTRADE_DASHBOARD_TARGET.workflow,
+    inputs: DAYTRADE_DASHBOARD_TARGET.inputs,
+  },
+  {
+    cron_utc: "35 21 * * FRI",
+    slot_utc: "21:35",
+    slot_tst: "05:35 Sat",
+    repo: WEEKLY_REVIEW_TARGET.repo,
+    workflow: WEEKLY_REVIEW_TARGET.workflow,
+    inputs: WEEKLY_REVIEW_TARGET.inputs,
+  },
+];
+
+const QUARTZ_DOW_ALIASES = {
+  "1-5": "SUN-THU",
+  "2-6": "MON-FRI",
+  6: "FRI",
+};
+
+function stripLeadingZerosInField(field) {
+  return field
+    .split(",")
+    .map((part) => (/^\d+$/.test(part) ? String(Number(part)) : part))
+    .join(",");
+}
+
+/**
+ * 正規化 controller.cron（去頭尾空白、壓縮多餘空白、轉大寫、正規化前導零與 Quartz 數字星期別名）。
+ */
+export function normalizeCron(rawCron) {
+  const collapsed = String(rawCron ?? "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toUpperCase();
+  if (!collapsed) return "";
+  const parts = collapsed.split(" ");
+  if (parts.length !== 5) return collapsed;
+  parts[0] = stripLeadingZerosInField(parts[0]);
+  parts[1] = stripLeadingZerosInField(parts[1]);
+  if (Object.prototype.hasOwnProperty.call(QUARTZ_DOW_ALIASES, parts[4])) {
+    parts[4] = QUARTZ_DOW_ALIASES[parts[4]];
+  }
+  return parts.join(" ");
+}
+
+/**
+ * 依正規化後的 cron 與排程觸發時間（UTC）解析應派發的目標工作流。
+ */
+export function resolveTargetsForCron(rawCron, effectiveNow = new Date()) {
+  const normalizedCron = normalizeCron(rawCron);
+  if (!normalizedCron) {
+    return { normalizedCron, targets: [], reason: "unknown_cron" };
+  }
+
+  const consolidated = CONSOLIDATED_DISPATCH_MAP[normalizedCron];
+  if (consolidated) {
+    const dt =
+      effectiveNow instanceof Date ? effectiveNow : new Date(effectiveNow);
+    const utcHour = dt.getUTCHours();
+    const utcMinute = dt.getUTCMinutes();
+    if (utcHour !== consolidated.utcHour) {
+      return {
+        normalizedCron,
+        targets: [],
+        reason: "unmatched_time_slot",
+      };
+    }
+    // 優先精準分鐘命中，其次允許 -1～+3 分鐘漂移容錯（41 與 48 間距 7 分鐘無重疊）
+    for (const slot of consolidated.slots) {
+      if (utcMinute === slot.minute) {
+        return {
+          normalizedCron,
+          targets: slot.targets,
+          matchedSlot: `${String(utcHour).padStart(2, "0")}:${String(slot.minute).padStart(2, "0")}Z`,
+          reason: null,
+        };
+      }
+    }
+    for (const slot of consolidated.slots) {
+      const diff = utcMinute - slot.minute;
+      if (diff >= -1 && diff <= 3) {
+        return {
+          normalizedCron,
+          targets: slot.targets,
+          matchedSlot: `${String(utcHour).padStart(2, "0")}:${String(slot.minute).padStart(2, "0")}Z`,
+          reason: null,
+        };
+      }
+    }
+    return {
+      normalizedCron,
+      targets: [],
+      reason: "unmatched_time_slot",
+    };
+  }
+
+  const directTargets = DISPATCH_MAP[normalizedCron];
+  if (directTargets && directTargets.length > 0) {
+    return { normalizedCron, targets: directTargets, reason: null };
+  }
+  return { normalizedCron, targets: [], reason: "unknown_cron" };
+}
 
 // 週排程（週六 05:35 TST）不以「今日是否開盤」攔截，改由 weekly-review.yml 檢查整週一至週五窗口
 export const WEEKLY_CRONS = new Set(["35 21 * * FRI"]);
 
 export function shouldCheckTradingDayForCron(cron) {
-  return !WEEKLY_CRONS.has(cron);
+  return !WEEKLY_CRONS.has(normalizeCron(cron));
 }
 
 /**
@@ -722,30 +907,136 @@ export async function checkTwseTradingDay({
   return calendarResult;
 }
 
-export async function triggerWorkflow(env, target, fetchImpl = fetch) {
-  const url = `https://api.github.com/repos/${target.repo}/actions/workflows/${target.workflow}/dispatches`;
-  const resp = await fetchImpl(url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.GITHUB_PAT}`,
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "twse-cron-dispatcher-worker/1.0",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      ref: target.ref || "main",
-      inputs: target.inputs || {},
-    }),
-  });
+function defaultSleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
-  if (!resp.ok) {
-    const errText = await resp.text();
-    throw new Error(
-      `Dispatch failed for ${target.repo}/${target.workflow}: HTTP ${resp.status} ${errText}`
-    );
+function isRetryableHttpStatus(status) {
+  return status === 429 || (status >= 500 && status <= 599);
+}
+
+export async function sendTelegramAlert(env, message, fetchImpl = fetch) {
+  const token = env?.TELEGRAM_BOT_TOKEN;
+  const chatId = env?.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) {
+    return { sent: false, reason: "not_configured" };
   }
-  return { repo: target.repo, workflow: target.workflow, status: resp.status };
+  const url = `https://api.telegram.org/bot${token}/sendMessage`;
+  const init = {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: String(message).slice(0, 3900),
+      disable_web_page_preview: true,
+    }),
+  };
+  if (
+    typeof AbortSignal !== "undefined" &&
+    typeof AbortSignal.timeout === "function"
+  ) {
+    init.signal = AbortSignal.timeout(10000);
+  }
+  try {
+    const resp = await fetchImpl(url, init);
+    if (!resp.ok) {
+      const body = typeof resp.text === "function" ? await resp.text() : "";
+      console.error(
+        JSON.stringify({
+          level: "error",
+          event: "telegram_alert_failed",
+          status: resp.status,
+          body: body.slice(0, 300),
+        })
+      );
+      return { sent: false, status: resp.status };
+    }
+    return { sent: true, status: resp.status };
+  } catch (err) {
+    console.error(
+      JSON.stringify({
+        level: "error",
+        event: "telegram_alert_exception",
+        error: err?.message || String(err),
+      })
+    );
+    return { sent: false, error: err?.message || String(err) };
+  }
+}
+
+export async function triggerWorkflow(
+  env,
+  target,
+  fetchImpl = fetch,
+  {
+    maxAttempts = 3,
+    baseDelayMs = 1000,
+    timeoutMs = 10000,
+    sleepImpl = defaultSleep,
+  } = {}
+) {
+  const url = `https://api.github.com/repos/${target.repo}/actions/workflows/${target.workflow}/dispatches`;
+  const attempts = Math.max(1, Number(maxAttempts) || 1);
+  let lastError = null;
+
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    const init = {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.GITHUB_PAT}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": `twse-cron-dispatcher-worker/${WORKER_VERSION}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        ref: target.ref || "main",
+        inputs: target.inputs || {},
+      }),
+    };
+    if (
+      typeof AbortSignal !== "undefined" &&
+      typeof AbortSignal.timeout === "function"
+    ) {
+      init.signal = AbortSignal.timeout(timeoutMs);
+    }
+
+    try {
+      const resp = await fetchImpl(url, init);
+      if (resp.ok) {
+        return {
+          repo: target.repo,
+          workflow: target.workflow,
+          status: resp.status,
+          attempts: attempt,
+        };
+      }
+      const errText = typeof resp.text === "function" ? await resp.text() : "";
+      const err = new Error(
+        `Dispatch failed for ${target.repo}/${target.workflow}: HTTP ${resp.status} ${errText}`.trim()
+      );
+      err.status = resp.status;
+      if (!isRetryableHttpStatus(resp.status) || attempt >= attempts) {
+        throw err;
+      }
+      lastError = err;
+    } catch (err) {
+      if (err?.status && !isRetryableHttpStatus(err.status)) {
+        throw err;
+      }
+      lastError = err;
+      if (attempt >= attempts) {
+        throw err;
+      }
+    }
+
+    const delayMs = baseDelayMs * Math.pow(2, attempt - 1);
+    if (delayMs > 0) {
+      await sleepImpl(delayMs);
+    }
+  }
+
+  throw lastError || new Error(`Dispatch failed for ${target.repo}/${target.workflow}`);
 }
 
 function resolveScheduledNow(controller, explicitNow) {
@@ -774,21 +1065,74 @@ function resolveScheduledNow(controller, explicitNow) {
 export async function handleScheduled(
   controller,
   env,
-  { now, fetchImpl = fetch } = {}
+  { now, fetchImpl = fetch, retryOptions = {} } = {}
 ) {
   const effectiveNow = resolveScheduledNow(controller, now);
-  const cron = controller.cron;
-  const targets = DISPATCH_MAP[cron];
+  const rawCron = controller?.cron ?? "";
+  const { normalizedCron, targets, matchedSlot, reason } = resolveTargetsForCron(
+    rawCron,
+    effectiveNow
+  );
+
   if (!targets || targets.length === 0) {
-    console.log(`No dispatch targets configured for cron: ${cron}`);
-    return { skipped: true, reason: "unknown_cron", dispatched: [] };
-  }
-  if (!env.GITHUB_PAT) {
-    console.error("Missing GITHUB_PAT secret in Cloudflare Worker environment");
-    return { skipped: true, reason: "missing_pat", dispatched: [] };
+    const errMsg = `No dispatch targets configured for cron="${rawCron}" (normalized="${normalizedCron}", utc="${effectiveNow.toISOString()}", reason="${reason || "unknown_cron"}")`;
+    console.error(
+      JSON.stringify({
+        level: "error",
+        event: "dispatch_fatal",
+        reason: reason || "unknown_cron",
+        raw_cron: rawCron,
+        normalized_cron: normalizedCron,
+        utc: effectiveNow.toISOString(),
+        message: errMsg,
+      })
+    );
+    await sendTelegramAlert(
+      env,
+      `⚠️ [twse-cron-dispatcher] 排程比對失敗\n${errMsg}`,
+      fetchImpl
+    );
+    return {
+      skipped: true,
+      ok: false,
+      fatal: true,
+      reason: reason || "unknown_cron",
+      cron: normalizedCron,
+      error: errMsg,
+      dispatched: [],
+      failed: [],
+    };
   }
 
-  if (shouldCheckTradingDayForCron(cron)) {
+  if (!env?.GITHUB_PAT) {
+    const errMsg = `Missing GITHUB_PAT secret in Cloudflare Worker environment (cron="${normalizedCron}")`;
+    console.error(
+      JSON.stringify({
+        level: "error",
+        event: "dispatch_fatal",
+        reason: "missing_pat",
+        cron: normalizedCron,
+        message: errMsg,
+      })
+    );
+    await sendTelegramAlert(
+      env,
+      `🚨 [twse-cron-dispatcher] 缺少 GITHUB_PAT Secret\n${errMsg}`,
+      fetchImpl
+    );
+    return {
+      skipped: true,
+      ok: false,
+      fatal: true,
+      reason: "missing_pat",
+      cron: normalizedCron,
+      error: errMsg,
+      dispatched: [],
+      failed: [],
+    };
+  }
+
+  if (shouldCheckTradingDayForCron(normalizedCron)) {
     const check = await checkTwseTradingDay({
       now: effectiveNow,
       env,
@@ -796,41 +1140,118 @@ export async function handleScheduled(
     });
     if (!check.isTradingDay) {
       console.log(
-        `[SKIP] ${check.targetDate} 台股未開盤（${check.reason}，來源：${check.source}），略過 cron: ${cron}`
+        `[SKIP] ${check.targetDate} 台股未開盤（${check.reason}，來源：${check.source}），略過 cron: ${normalizedCron}`
       );
-      return { skipped: true, check, dispatched: [] };
+      return {
+        skipped: true,
+        ok: true,
+        fatal: false,
+        cron: normalizedCron,
+        check,
+        dispatched: [],
+        failed: [],
+      };
     }
   }
 
   const results = await Promise.allSettled(
-    targets.map((t) => triggerWorkflow(env, t, fetchImpl))
+    targets.map((t) => triggerWorkflow(env, t, fetchImpl, retryOptions))
   );
   const dispatched = [];
-  for (const r of results) {
+  const failed = [];
+  for (let i = 0; i < results.length; i += 1) {
+    const r = results[i];
+    const t = targets[i];
     if (r.status === "fulfilled") {
       console.log(
-        `✅ Dispatched: ${r.value.repo}/${r.value.workflow} (HTTP ${r.value.status})`
+        `✅ Dispatched: ${r.value.repo}/${r.value.workflow} (HTTP ${r.value.status}, attempts=${r.value.attempts})`
       );
       dispatched.push(r.value);
     } else {
-      console.error(`❌ ${r.reason}`);
+      const errMsg = r.reason?.message || String(r.reason);
+      console.error(
+        JSON.stringify({
+          level: "error",
+          event: "dispatch_failed",
+          cron: normalizedCron,
+          slot: matchedSlot || null,
+          repo: t.repo,
+          workflow: t.workflow,
+          error: errMsg,
+        })
+      );
+      failed.push({
+        repo: t.repo,
+        workflow: t.workflow,
+        error: errMsg,
+      });
     }
   }
-  return { skipped: false, dispatched };
+
+  if (failed.length > 0) {
+    const summary = failed
+      .map((f) => `${f.repo}/${f.workflow}: ${f.error}`)
+      .join("; ");
+    await sendTelegramAlert(
+      env,
+      `🚨 [twse-cron-dispatcher] GitHub workflow_dispatch 派發失敗\nCron: ${normalizedCron}${matchedSlot ? ` (${matchedSlot})` : ""}\n${summary}`,
+      fetchImpl
+    );
+    return {
+      skipped: false,
+      ok: false,
+      fatal: true,
+      reason: "dispatch_failed",
+      cron: normalizedCron,
+      matchedSlot: matchedSlot || null,
+      error: summary,
+      dispatched,
+      failed,
+    };
+  }
+
+  return {
+    skipped: false,
+    ok: true,
+    fatal: false,
+    cron: normalizedCron,
+    matchedSlot: matchedSlot || null,
+    dispatched,
+    failed: [],
+  };
 }
 
 export default {
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(handleScheduled(controller, env));
+    const work = (async () => {
+      const result = await handleScheduled(controller, env);
+      if (result.fatal) {
+        throw new Error(
+          result.error ||
+            `twse-cron-dispatcher failed (${result.reason || "unknown"})`
+        );
+      }
+      return result;
+    })();
+    if (ctx && typeof ctx.waitUntil === "function") {
+      ctx.waitUntil(work);
+    }
+    return work;
   },
 
-  async fetch(request) {
+  async fetch(request, env) {
     return new Response(
       JSON.stringify(
         {
           service: "twse-cron-dispatcher",
+          version: WORKER_VERSION,
           status: "ok",
-          schedules_utc: Object.keys(DISPATCH_MAP),
+          pat_configured: Boolean(env?.GITHUB_PAT),
+          telegram_alert_configured: Boolean(
+            env?.TELEGRAM_BOT_TOKEN && env?.TELEGRAM_CHAT_ID
+          ),
+          schedules_utc: ACTIVE_SCHEDULES_UTC,
+          targets_summary: TARGETS_SUMMARY,
         },
         null,
         2

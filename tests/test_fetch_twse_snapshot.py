@@ -210,3 +210,56 @@ def test_notify_telegram_counts_six_core_twse_endpoints_and_reports_tpex_separat
     msg_no_tpex = nt.build_message(meta_no_tpex, "")
     assert "6/6 正常" in msg_no_tpex
     assert "上櫃 TPEx：0 筆（尚未同步）" in msg_no_tpex
+
+
+def test_parse_roc_date_to_iso_supports_roc_iso_and_compact_formats() -> None:
+    assert fts.parse_roc_date_to_iso("115/12/30") == "2026-12-30"
+    assert fts.parse_roc_date_to_iso("115/1/2") == "2026-01-02"
+    assert fts.parse_roc_date_to_iso("2026-12-30") == "2026-12-30"
+    assert fts.parse_roc_date_to_iso("20261230") == "2026-12-30"
+    assert fts.parse_roc_date_to_iso("--") is None
+    assert fts.parse_roc_date_to_iso("115/02/30") is None
+
+
+def test_resolve_history_archive_date_uses_trade_date_for_midnight_delayed_postmarket() -> None:
+    from datetime import datetime
+
+    # Delayed Dec 30 postmarket running at Dec 31 04:32 TST -> must stamp 2026-12-30
+    delayed_tp = datetime(2026, 12, 31, 4, 32, tzinfo=fts.TAIPEI_TZ)
+    assert (
+        fts.resolve_history_archive_date(
+            "postmarket", delayed_tp, {"trade_date": "115/12/30", "t86_date": "20261230"}
+        )
+        == "2026-12-30"
+    )
+    # Fallback to t86_date if trade_date is missing
+    assert (
+        fts.resolve_history_archive_date(
+            "postmarket", delayed_tp, {"trade_date": "--", "t86_date": "20261230"}
+        )
+        == "2026-12-30"
+    )
+    # Fallback to yesterday if both missing
+    assert (
+        fts.resolve_history_archive_date(
+            "postmarket", delayed_tp, {"trade_date": "--", "t86_date": "--"}
+        )
+        == "2026-12-30"
+    )
+    # Normal postmarket at 17:48 TST uses today
+    normal_pm = datetime(2026, 12, 31, 17, 48, tzinfo=fts.TAIPEI_TZ)
+    assert (
+        fts.resolve_history_archive_date(
+            "postmarket", normal_pm, {"trade_date": "115/12/30", "t86_date": "20261230"}
+        )
+        == "2026-12-31"
+    )
+    # Premarket at 07:48 TST always uses today even though trade_date is yesterday
+    normal_am = datetime(2026, 12, 31, 7, 48, tzinfo=fts.TAIPEI_TZ)
+    assert (
+        fts.resolve_history_archive_date(
+            "premarket", normal_am, {"trade_date": "115/12/30", "t86_date": "20261230"}
+        )
+        == "2026-12-31"
+    )
+

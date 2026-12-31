@@ -16,7 +16,7 @@ import re
 import ssl
 import time
 import urllib.request
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -905,6 +905,64 @@ def compute_pulse_meta(
     return meta
 
 
+def parse_roc_date_to_iso(raw: str | None) -> str | None:
+    """Parse ROC date like '115/12/30' or ISO '2026-12-30' / '20261230' into 'YYYY-MM-DD'."""
+    text = str(raw or "").strip()
+    m_roc = re.match(r"^(\d{2,3})[/\-](\d{1,2})[/\-](\d{1,2})$", text)
+    if m_roc:
+        try:
+            return date(
+                int(m_roc.group(1)) + 1911,
+                int(m_roc.group(2)),
+                int(m_roc.group(3)),
+            ).isoformat()
+        except ValueError:
+            return None
+    m_iso = re.match(r"^(\d{4})[/\-](\d{1,2})[/\-](\d{1,2})$", text)
+    if m_iso:
+        try:
+            return date(
+                int(m_iso.group(1)),
+                int(m_iso.group(2)),
+                int(m_iso.group(3)),
+            ).isoformat()
+        except ValueError:
+            return None
+    m_ymd = re.match(r"^(\d{4})(\d{2})(\d{2})$", text)
+    if m_ymd:
+        try:
+            return date(
+                int(m_ymd.group(1)),
+                int(m_ymd.group(2)),
+                int(m_ymd.group(3)),
+            ).isoformat()
+        except ValueError:
+            return None
+    return None
+
+
+def resolve_history_archive_date(
+    session: str,
+    now_tp: datetime,
+    meta: dict[str, Any],
+) -> str:
+    """Resolve ISO date for public/data/history/YYYY-MM-DD_<session>.json.
+
+    When a postmarket run is delayed past midnight Asia/Taipei (hour < 14),
+    derive the archive date from meta['trade_date'] (falling back to t86_date
+    or yesterday) so history files are never stamped with the next calendar day.
+    """
+    if session == "postmarket" and now_tp.hour < 14:
+        trade_iso = parse_roc_date_to_iso(meta.get("trade_date"))
+        if trade_iso:
+            return trade_iso
+        t86_iso = parse_roc_date_to_iso(meta.get("t86_date"))
+        if t86_iso:
+            return t86_iso
+        return (now_tp - timedelta(days=1)).strftime("%Y-%m-%d")
+    return now_tp.strftime("%Y-%m-%d")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="抓取 TWSE 6 支官方端點快照供 TWSE Pulse 平台使用")
     parser.add_argument(
@@ -975,7 +1033,6 @@ def main() -> int:
 
     latest_path = DATA_DIR / "latest.json"
     meta_path = DATA_DIR / "meta.json"
-    hist_path = HISTORY_DIR / f"{now_tp.strftime('%Y-%m-%d')}_{args.session}.json"
 
     preserved_endpoints: list[str] = []
     if not args.sample:
@@ -990,6 +1047,8 @@ def main() -> int:
         preserved_endpoints=preserved_endpoints,
         tdcc_latest=tdcc_latest,
     )
+    archive_date = resolve_history_archive_date(args.session, now_tp, meta)
+    hist_path = HISTORY_DIR / f"{archive_date}_{args.session}.json"
     snapshot = {"meta": meta, "raw": raw}
 
     latest_path.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")

@@ -993,3 +993,276 @@ def test_python_dgpa_r3_regression_fixes():
         make_html("今天上午停止上班、停止上課。下午照常上班、照常上課。"),
         "2026-07-24",
     )["is_closed"] is True
+
+
+def _load_yaml_file(path: Path) -> dict:
+    try:
+        import yaml  # type: ignore
+
+        return yaml.safe_load(path.read_text(encoding="utf-8"))
+    except ModuleNotFoundError:
+        proc = subprocess.run(
+            [
+                "ruby",
+                "-ryaml",
+                "-rjson",
+                "-e",
+                "puts JSON.generate(YAML.safe_load(File.read(ARGV[0]), aliases: true))",
+                str(path),
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=10,
+        )
+        return json.loads(proc.stdout)
+
+
+def test_cloudflare_worker_v2_consolidation_retries_alerts_and_health():
+    import tomllib
+
+    worker_path = (REPO_ROOT / "cloudflare-cron-dispatcher" / "worker.js").resolve()
+    wrangler_path = (REPO_ROOT / "cloudflare-cron-dispatcher" / "wrangler.toml").resolve()
+    wrangler_cfg = tomllib.loads(wrangler_path.read_text(encoding="utf-8"))
+
+    # Verify wrangler.toml has exactly 4 consolidated triggers (<= 5 Free plan cap)
+    cron_matches = wrangler_cfg["triggers"]["crons"]
+    assert cron_matches == [
+        "41,48 23 * * SUN-THU",
+        "41,48 9 * * MON-FRI",
+        "8 10 * * MON-FRI",
+        "35 21 * * FRI",
+    ]
+    assert len(cron_matches) <= 5
+
+    js_script = f"""
+import assert from 'node:assert/strict';
+import {{ pathToFileURL }} from 'node:url';
+
+const mod = await import(pathToFileURL({json.dumps(str(worker_path))}).href);
+const {{
+  WORKER_VERSION,
+  ACTIVE_SCHEDULES_UTC,
+  normalizeCron,
+  resolveTargetsForCron,
+  shouldCheckTradingDayForCron,
+  triggerWorkflow,
+  handleScheduled,
+}} = mod;
+const workerDefault = mod.default;
+
+// 1. Normalization: case, extra spaces, leading zeros, Quartz numeric aliases
+assert.equal(normalizeCron('  41,48   23 * * sun-thu '), '41,48 23 * * SUN-THU');
+assert.equal(normalizeCron('41,48 09 * * 2-6'), '41,48 9 * * MON-FRI');
+assert.equal(normalizeCron('08 10 * * 2-6'), '8 10 * * MON-FRI');
+assert.equal(normalizeCron('41 23 * * 1-5'), '41 23 * * SUN-THU');
+assert.equal(normalizeCron('35 21 * * 6'), '35 21 * * FRI');
+assert.equal(shouldCheckTradingDayForCron('35 21 * * 6'), false);
+assert.equal(shouldCheckTradingDayForCron('35 21 * * fri'), false);
+assert.equal(shouldCheckTradingDayForCron('8 10 * * MON-FRI'), true);
+
+// 2. Consolidated cron time-slot routing (exact & +2m drift tolerance)
+const rAm41 = resolveTargetsForCron('41,48 23 * * SUN-THU', new Date('2026-12-23T23:41:00Z'));
+assert.equal(rAm41.targets.length, 1);
+assert.equal(rAm41.targets[0].repo, 'jaykao1115/twse-premarket-brief');
+assert.deepEqual(rAm41.targets[0].inputs, {{ skip_if_exists: 'true' }});
+
+const rAm41Drift = resolveTargetsForCron('41,48 23 * * 1-5', new Date('2026-12-23T23:43:00Z'));
+assert.equal(rAm41Drift.targets[0].repo, 'jaykao1115/twse-premarket-brief');
+
+const rAm48 = resolveTargetsForCron('41,48 23 * * SUN-THU', new Date('2026-12-23T23:48:00Z'));
+assert.equal(rAm48.targets.length, 1);
+assert.equal(rAm48.targets[0].repo, 'jaykao1115/twse-pulse');
+assert.deepEqual(rAm48.targets[0].inputs, {{ session: 'premarket', dry_run: 'false', skip_if_exists: 'true' }});
+
+const rPm41 = resolveTargetsForCron('41,48 9 * * mon-fri', new Date('2026-12-24T09:41:00Z'));
+assert.equal(rPm41.targets[0].repo, 'jaykao1115/twse-postmarket-brief');
+assert.deepEqual(rPm41.targets[0].inputs, {{ skip_if_exists: 'true' }});
+
+const rPm48 = resolveTargetsForCron('41,48 9 * * 2-6', new Date('2026-12-24T09:49:00Z'));
+assert.equal(rPm48.targets[0].repo, 'jaykao1115/twse-pulse');
+assert.deepEqual(rPm48.targets[0].inputs, {{ session: 'postmarket', dry_run: 'false', skip_if_exists: 'true' }});
+
+// Unmatched slot on consolidated cron returns empty with reason
+const rWrongHour = resolveTargetsForCron('41,48 9 * * MON-FRI', new Date('2026-12-24T12:00:00Z'));
+assert.equal(rWrongHour.targets.length, 0);
+assert.equal(rWrongHour.reason, 'unmatched_time_slot');
+
+// 3. 4th repo: twse-daytrade-dashboard & legacy cron compatibility
+const rDash = resolveTargetsForCron('8 10 * * MON-FRI', new Date('2026-12-24T10:08:00Z'));
+assert.equal(rDash.targets.length, 1);
+assert.equal(rDash.targets[0].repo, 'jaykao1115/twse-daytrade-dashboard');
+assert.equal(rDash.targets[0].workflow, 'sync-pulse-watchlist.yml');
+assert.deepEqual(rDash.targets[0].inputs, {{ skip_if_exists: 'true' }});
+
+const rLegacyPre = resolveTargetsForCron('30 22 * * SUN-THU', new Date('2026-12-23T22:30:00Z'));
+assert.equal(rLegacyPre.targets[0].repo, 'jaykao1115/twse-premarket-brief');
+
+const rWeekly = resolveTargetsForCron('35 21 * * FRI', new Date('2026-12-25T21:35:00Z'));
+assert.equal(rWeekly.targets[0].workflow, 'weekly-review.yml');
+assert.deepEqual(rWeekly.targets[0].inputs, {{ mode: 'propose', skip_if_exists: 'true' }});
+
+// 4. triggerWorkflow retries on 429 & 502 with exponential backoff, succeeds on 3rd attempt
+const sleepCalls = [];
+let attempts = 0;
+const retryRes = await triggerWorkflow(
+  {{ GITHUB_PAT: 'pat-test' }},
+  rDash.targets[0],
+  async (_url, init) => {{
+    attempts += 1;
+    assert.ok(init.signal, 'AbortSignal.timeout must be attached');
+    if (attempts === 1) return {{ ok: false, status: 502, text: async () => 'Bad Gateway' }};
+    if (attempts === 2) return {{ ok: false, status: 429, text: async () => 'Rate Limited' }};
+    return {{ ok: true, status: 204, text: async () => '' }};
+  }},
+  {{ maxAttempts: 3, baseDelayMs: 50, sleepImpl: async (ms) => {{ sleepCalls.push(ms); }} }}
+);
+assert.equal(retryRes.status, 204);
+assert.equal(retryRes.attempts, 3);
+assert.deepEqual(sleepCalls, [50, 100]);
+
+// 5. triggerWorkflow does NOT retry on 401/403/404/422
+for (const status of [401, 403, 404, 422]) {{
+  let calls = 0;
+  await assert.rejects(
+    () =>
+      triggerWorkflow(
+        {{ GITHUB_PAT: 'pat-test' }},
+        rDash.targets[0],
+        async () => {{
+          calls += 1;
+          return {{ ok: false, status, text: async () => 'Client Error' }};
+        }},
+        {{ maxAttempts: 3, baseDelayMs: 10, sleepImpl: async () => {{ throw new Error('must not sleep'); }} }}
+      ),
+    new RegExp(`HTTP ${{status}}`)
+  );
+  assert.equal(calls, 1, `HTTP ${{status}} must not retry`);
+}}
+
+// 6. Fatal failure triggers Telegram alert & default.scheduled throws Exception
+const origFetch = globalThis.fetch;
+try {{
+  const tgCalls = [];
+  globalThis.fetch = async (url, init) => {{
+    const s = String(url);
+    if (s.includes('api.telegram.org')) {{
+      tgCalls.push({{ url: s, body: JSON.parse(init.body) }});
+      return new Response(JSON.stringify({{ ok: true }}), {{ status: 200 }});
+    }}
+    if (s.includes('twse.com.tw')) {{
+      return new Response(JSON.stringify({json.dumps(SAMPLE_RWD_ZH_2026)}), {{ status: 200 }});
+    }}
+    if (s.includes('dgpa.gov.tw')) {{
+      return new Response({json.dumps(DGPA_FIXTURE_1_NORMAL)}, {{ status: 200 }});
+    }}
+    if (s.includes('api.github.com')) {{
+      return new Response('Bad credentials', {{ status: 401 }});
+    }}
+    throw new Error('Unexpected URL: ' + s);
+  }};
+
+  // 6a. Missing PAT throws & sends Telegram alert
+  await assert.rejects(
+    () =>
+      workerDefault.scheduled(
+        {{ cron: '8 10 * * MON-FRI', scheduledTime: Date.parse('2026-12-24T10:08:00Z') }},
+        {{ TELEGRAM_BOT_TOKEN: 'bot-secret', TELEGRAM_CHAT_ID: '12345' }},
+        {{ waitUntil: () => {{}} }}
+      ),
+    /Missing GITHUB_PAT/
+  );
+  assert.equal(tgCalls.length, 1);
+  assert.ok(tgCalls[0].body.text.includes('GITHUB_PAT'));
+
+  // 6b. Unknown cron throws & sends Telegram alert
+  await assert.rejects(
+    () =>
+      workerDefault.scheduled(
+        {{ cron: '0 0 * * *', scheduledTime: Date.parse('2026-12-24T00:00:00Z') }},
+        {{ GITHUB_PAT: 'pat', TELEGRAM_BOT_TOKEN: 'bot-secret', TELEGRAM_CHAT_ID: '12345' }},
+        {{ waitUntil: () => {{}} }}
+      ),
+    /No dispatch targets/
+  );
+  assert.equal(tgCalls.length, 2);
+
+  // 6c. HTTP 401 dispatch error throws & sends Telegram alert
+  await assert.rejects(
+    () =>
+      workerDefault.scheduled(
+        {{ cron: '8 10 * * MON-FRI', scheduledTime: Date.parse('2026-12-24T10:08:00Z') }},
+        {{ GITHUB_PAT: 'expired-pat', TELEGRAM_BOT_TOKEN: 'bot-secret', TELEGRAM_CHAT_ID: '12345' }},
+        {{ waitUntil: () => {{}} }}
+      ),
+    /HTTP 401/
+  );
+  assert.equal(tgCalls.length, 3);
+  assert.ok(tgCalls[2].body.text.includes('twse-daytrade-dashboard'));
+}} finally {{
+  globalThis.fetch = origFetch;
+}}
+
+// 7. Enriched fetch() health JSON (never exposes secrets)
+const healthResp1 = await workerDefault.fetch(new Request('https://example.workers.dev/'), {{
+  GITHUB_PAT: 'ghp_super_secret',
+  TELEGRAM_BOT_TOKEN: 'tg_secret',
+  TELEGRAM_CHAT_ID: '99999',
+}});
+const health1 = await healthResp1.json();
+const health1Text = JSON.stringify(health1);
+assert.equal(health1.service, 'twse-cron-dispatcher');
+assert.equal(health1.version, WORKER_VERSION);
+assert.equal(health1.status, 'ok');
+assert.equal(health1.pat_configured, true);
+assert.equal(health1.telegram_alert_configured, true);
+assert.deepEqual(health1.schedules_utc, ACTIVE_SCHEDULES_UTC);
+assert.equal(health1.schedules_utc.length, 4);
+assert.equal(health1.targets_summary.length, 6);
+assert.ok(!health1Text.includes('ghp_super_secret'));
+assert.ok(!health1Text.includes('tg_secret'));
+assert.ok(!health1Text.includes('99999'));
+
+const healthResp2 = await workerDefault.fetch(new Request('https://example.workers.dev/'), {{}});
+const health2 = await healthResp2.json();
+assert.equal(health2.pat_configured, false);
+assert.equal(health2.telegram_alert_configured, false);
+
+console.log('ALL_WORKER_V2_TESTS_PASSED');
+"""
+
+    proc = subprocess.run(
+        ["node", "--input-type=module", "-e", js_script],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+    assert proc.returncode == 0, f"Node v2 test failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+    assert "ALL_WORKER_V2_TESTS_PASSED" in proc.stdout
+
+
+def test_pulse_workflows_yaml_and_schedule_contracts():
+    daily_path = REPO_ROOT / ".github" / "workflows" / "daily-pulse-sync.yml"
+    deploy_path = REPO_ROOT / ".github" / "workflows" / "deploy-cron-dispatcher.yml"
+
+    daily = _load_yaml_file(daily_path)
+    on_block = daily.get("on") or daily.get(True) or daily.get("true")
+    crons = [item["cron"] for item in on_block["schedule"]]
+    assert crons == ["53 23 * * 0-4", "53 9 * * 1-5"]
+
+    dispatch_inputs = on_block["workflow_dispatch"]["inputs"]
+    assert set(["session", "dry_run", "skip_if_exists", "force_run"]).issubset(dispatch_inputs.keys())
+    assert daily["concurrency"]["cancel-in-progress"] is False
+
+    raw_daily = daily_path.read_text(encoding="utf-8")
+    assert '"53 9 * * 1-5"' in raw_daily
+    assert '--date "$TARGET_DATE"' in raw_daily
+    assert "git pull --rebase --autostash origin main" in raw_daily
+    assert "sleep 5" in raw_daily
+
+    deploy = _load_yaml_file(deploy_path)
+    deploy_on = deploy.get("on") or deploy.get(True) or deploy.get("true")
+    assert "workflow_dispatch" in deploy_on
+    assert "cloudflare-cron-dispatcher/**" in deploy_on["push"]["paths"]
+
