@@ -1258,6 +1258,10 @@ def test_pulse_workflows_yaml_and_schedule_contracts():
     raw_daily = daily_path.read_text(encoding="utf-8")
     assert '"53 9 * * 1-5"' in raw_daily
     assert '--date "$TARGET_DATE"' in raw_daily
+    assert 'if [ "$HOUR" -lt 14 ]; then' in raw_daily
+    assert 'if [ "$SESSION" = "postmarket" ] && [ "$HOUR" -lt 14 ]; then' in raw_daily
+    assert "+refs/heads/main:refs/remotes/origin/main" in raw_daily
+    assert "git rev-parse --verify origin/main" in raw_daily
     assert "git pull --rebase --autostash origin main" in raw_daily
     assert "sleep 5" in raw_daily
 
@@ -1265,4 +1269,172 @@ def test_pulse_workflows_yaml_and_schedule_contracts():
     deploy_on = deploy.get("on") or deploy.get(True) or deploy.get("true")
     assert "workflow_dispatch" in deploy_on
     assert "cloudflare-cron-dispatcher/**" in deploy_on["push"]["paths"]
+
+
+def test_daily_pulse_sync_dedup_midnight_meta_malformed_json_and_authoritative_origin(tmp_path):
+    import os
+
+    daily = _load_yaml_file(REPO_ROOT / ".github" / "workflows" / "daily-pulse-sync.yml")
+    steps = daily["jobs"]["sync-and-deploy"]["steps"]
+    dedup_script = next(s["run"] for s in steps if s.get("id") == "dedup")
+
+    bare = tmp_path / "origin.git"
+    work = tmp_path / "work"
+    runner = tmp_path / "runner"
+    subprocess.run(["git", "init", "--bare", "-b", "main", str(bare)], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["git", "clone", str(bare), str(work)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(["git", "-C", str(work), "config", "user.name", "test"], check=True)
+    subprocess.run(["git", "-C", str(work), "config", "user.email", "test@example.com"], check=True)
+    subprocess.run(["git", "-C", str(work), "checkout", "-b", "main"], check=True, stderr=subprocess.DEVNULL)
+
+    (work / "public" / "data" / "history").mkdir(parents=True)
+    # 1. Midnight-crossed Dec 30 postmarket run stamped updated_at_taipei=2026-12-31 01:30 but trade_date=115/12/30
+    (work / "public" / "data" / "history" / "2026-12-30_postmarket.json").write_text("{}", encoding="utf-8")
+    (work / "public" / "data" / "meta.json").write_text(
+        json.dumps(
+            {
+                "session": "postmarket",
+                "updated_at_taipei": "2026-12-31 01:30 Asia/Taipei",
+                "trade_date": "115/12/30",
+                "t86_date": "20261230",
+            }
+        ),
+        encoding="utf-8",
+    )
+    subprocess.run(["git", "-C", str(work), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(work), "commit", "-m", "midnight dec30"], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["git", "-C", str(work), "push", "-u", "origin", "main"], check=True, stderr=subprocess.DEVNULL)
+
+    subprocess.run(
+        ["git", "clone", "--depth=1", "-b", "main", str(bare), str(runner)],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+    def run_dedup(target_date: str, session: str, tag: str) -> dict[str, str]:
+        gh_out = tmp_path / f"gh_out_{tag}.txt"
+        gh_out.write_text("", encoding="utf-8")
+        env = os.environ.copy()
+        env.update(
+            {
+                "GITHUB_OUTPUT": str(gh_out),
+                "EVENT_NAME": "workflow_dispatch",
+                "SKIP_IF_EXISTS_INPUT": "true",
+                "FORCE_RUN_INPUT": "false",
+                "SESSION": session,
+                "TARGET_DATE": target_date,
+            }
+        )
+        proc = subprocess.run(
+            ["bash", "-euo", "pipefail", "-c", dedup_script],
+            cwd=str(runner),
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert proc.returncode == 0, f"dedup failed ({tag}):\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+        out: dict[str, str] = {}
+        for line in gh_out.read_text(encoding="utf-8").splitlines():
+            if "=" in line:
+                k, v = line.split("=", 1)
+                out[k] = v
+        return out
+
+    # Must NOT falsely skip Dec 31 postmarket when meta.json only has Dec 30 trade_date!
+    assert run_dedup("2026-12-31", "postmarket", "midnight_dec31")["skip"] == "false"
+    # Dec 30 postmarket IS already synced
+    assert run_dedup("2026-12-30", "postmarket", "dec30_hit")["skip"] == "true"
+
+    # 2. Malformed meta.json MUST NOT crash dedup (rc=0, skip=false)
+    (work / "public" / "data" / "meta.json").write_text("{corrupted json!!!", encoding="utf-8")
+    subprocess.run(["git", "-C", str(work), "add", "public/data/meta.json"], check=True)
+    subprocess.run(["git", "-C", str(work), "commit", "-m", "corrupt meta"], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["git", "-C", str(work), "push", "origin", "main"], check=True, stderr=subprocess.DEVNULL)
+    assert run_dedup("2026-12-31", "postmarket", "corrupt_meta")["skip"] == "false"
+
+    # 3. Deleted history file on origin/main after checkout MUST NOT fall back to stale local working tree
+    subprocess.run(
+        ["git", "-C", str(work), "rm", "public/data/history/2026-12-30_postmarket.json"],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    subprocess.run(["git", "-C", str(work), "commit", "-m", "rm dec30 hist"], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["git", "-C", str(work), "push", "origin", "main"], check=True, stderr=subprocess.DEVNULL)
+    assert (runner / "public" / "data" / "history" / "2026-12-30_postmarket.json").exists()
+    assert run_dedup("2026-12-30", "postmarket", "deleted_origin_hist")["skip"] == "false"
+
+    # 4. Premarket meta.json with updated_at_taipei matching target_date still skips cleanly
+    (work / "public" / "data" / "meta.json").write_text(
+        json.dumps(
+            {
+                "session": "premarket",
+                "updated_at_taipei": "2026-12-31 07:48 Asia/Taipei",
+                "trade_date": "115/12/30",
+            }
+        ),
+        encoding="utf-8",
+    )
+    subprocess.run(["git", "-C", str(work), "add", "public/data/meta.json"], check=True)
+    subprocess.run(["git", "-C", str(work), "commit", "-m", "premarket dec31"], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["git", "-C", str(work), "push", "origin", "main"], check=True, stderr=subprocess.DEVNULL)
+    assert run_dedup("2026-12-31", "premarket", "premarket_hit")["skip"] == "true"
+
+
+def test_cloudflare_worker_telegram_token_redaction_and_whitespace_scheduled_time():
+    worker_url = (REPO_ROOT / "cloudflare-cron-dispatcher" / "worker.js").resolve().as_uri()
+    js_script = f"""
+import assert from 'node:assert/strict';
+const mod = await import({json.dumps(worker_url)});
+const {{ sendTelegramAlert, resolveScheduledNow }} = mod;
+
+// 1. sendTelegramAlert redacts bot token from thrown fetch errors in both logs and return value
+const secretToken = '123456:ABC-DEF_secret_bot_token';
+const logged = [];
+const origErr = console.error;
+console.error = (...args) => logged.push(args.join(' '));
+let alertRes;
+try {{
+  alertRes = await sendTelegramAlert(
+    {{ TELEGRAM_BOT_TOKEN: secretToken, TELEGRAM_CHAT_ID: '999' }},
+    'Test failure alert',
+    async (url) => {{
+      throw new Error(`connect ECONNREFUSED ${{url}} (retry ${{url}})`);
+    }}
+  );
+}} finally {{
+  console.error = origErr;
+}}
+assert.equal(alertRes.sent, false);
+assert.ok(!alertRes.error.includes(secretToken), 'token leaked in return error: ' + alertRes.error);
+assert.ok(alertRes.error.includes('[REDACTED]'), 'expected [REDACTED] placeholder: ' + alertRes.error);
+assert.ok(!logged.join('\\n').includes(secretToken), 'token leaked in console.error logs');
+
+// 2. resolveScheduledNow treats whitespace-only scheduledTime as absent (falls back to ~now, NOT epoch 0)
+const before = Date.now();
+const resolvedWhitespace = resolveScheduledNow({{ cron: '41,48 23 * * SUN-THU', scheduledTime: '   ' }});
+const after = Date.now();
+assert.ok(
+  resolvedWhitespace.getTime() >= before - 50 && resolvedWhitespace.getTime() <= after + 50,
+  `Whitespace scheduledTime coerced to wrong date: ${{resolvedWhitespace.toISOString()}}`
+);
+assert.notEqual(resolvedWhitespace.getUTCFullYear(), 1970);
+
+// Valid numeric & padded numeric strings still parse accurately
+const expectedMs = Date.parse('2026-12-31T09:41:00Z');
+assert.equal(resolveScheduledNow({{ scheduledTime: `  ${{expectedMs}}  ` }}).getTime(), expectedMs);
+
+console.log('WORKER_DEFENSE_IN_DEPTH_OK');
+"""
+    proc = subprocess.run(
+        ["node", "--input-type=module", "-e", js_script],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+    assert proc.returncode == 0, f"Node defense-in-depth test failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+    assert "WORKER_DEFENSE_IN_DEPTH_OK" in proc.stdout
+
 

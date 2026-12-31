@@ -953,14 +953,16 @@ export async function sendTelegramAlert(env, message, fetchImpl = fetch) {
     }
     return { sent: true, status: resp.status };
   } catch (err) {
+    const rawErrMsg = err?.message || String(err);
+    const errMsg = token ? rawErrMsg.split(token).join("[REDACTED]") : rawErrMsg;
     console.error(
       JSON.stringify({
         level: "error",
         event: "telegram_alert_exception",
-        error: err?.message || String(err),
+        error: errMsg,
       })
     );
-    return { sent: false, error: err?.message || String(err) };
+    return { sent: false, error: errMsg };
   }
 }
 
@@ -1039,21 +1041,25 @@ export async function triggerWorkflow(
   throw lastError || new Error(`Dispatch failed for ${target.repo}/${target.workflow}`);
 }
 
-function resolveScheduledNow(controller, explicitNow) {
+export function resolveScheduledNow(controller, explicitNow) {
   if (explicitNow != null) {
     return explicitNow instanceof Date ? explicitNow : new Date(explicitNow);
   }
   const rawScheduledTime = controller?.scheduledTime;
-  if (rawScheduledTime != null && rawScheduledTime !== "") {
+  const normalizedScheduledTime =
+    typeof rawScheduledTime === "string"
+      ? rawScheduledTime.trim()
+      : rawScheduledTime;
+  if (normalizedScheduledTime != null && normalizedScheduledTime !== "") {
     const candidate =
-      rawScheduledTime instanceof Date
-        ? rawScheduledTime
+      normalizedScheduledTime instanceof Date
+        ? normalizedScheduledTime
         : new Date(
-            typeof rawScheduledTime === "number"
-              ? rawScheduledTime
-              : Number.isFinite(Number(rawScheduledTime))
-                ? Number(rawScheduledTime)
-                : rawScheduledTime
+            typeof normalizedScheduledTime === "number"
+              ? normalizedScheduledTime
+              : Number.isFinite(Number(normalizedScheduledTime))
+                ? Number(normalizedScheduledTime)
+                : normalizedScheduledTime
           );
     if (Number.isFinite(candidate.getTime())) {
       return candidate;

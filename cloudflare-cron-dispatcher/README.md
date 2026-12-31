@@ -49,6 +49,7 @@ GitHub Actions 內建 `schedule` 在高負載時段常延遲 1～8 小時；改�
      - `TELEGRAM_BOT_TOKEN`（Secret）
      - `TELEGRAM_CHAT_ID`（Secret）
      - 設定後，只要 `GITHUB_PAT` 過期（HTTP 401/403）、權限不足或 GitHub API 派發失敗，Worker 會立即發送 Telegram 告警並於 Cloudflare Dashboard 標記 `Outcome: Exception`（不再靜默吞掉錯誤）。
+   - *註：新版 Cloudflare Variables & Secrets 介面儲存 Secret 後，請務必點選 **Deploy / Save and deploy** 以使新密鑰立即套用至線上版本。*
 4. 進入 **Settings → Trigger Events → Cron Triggers**：
    - 移除舊版多餘的單點觸發器（避免超過 Free 方案 5 組上限）。
    - 依序保留以下 **4 組** UTC 排程：
@@ -92,6 +93,13 @@ npx wrangler deploy
 
 若偏好純網頁設定，可在 [cron-job.org](https://cron-job.org/) 建立 POST 任務（時區直接選 `Asia/Taipei`）：
 
+- Request URL 範本：
+  `https://api.github.com/repos/<owner>/<repo>/actions/workflows/<workflow>/dispatches`
+  - `twse-premarket-brief`（07:41）：`https://api.github.com/repos/jaykao1115/twse-premarket-brief/actions/workflows/daily-premarket.yml/dispatches`
+  - `twse-postmarket-brief`（17:41）：`https://api.github.com/repos/jaykao1115/twse-postmarket-brief/actions/workflows/daily-postmarket.yml/dispatches`
+  - `twse-pulse`（07:48 / 17:48）：`https://api.github.com/repos/jaykao1115/twse-pulse/actions/workflows/daily-pulse-sync.yml/dispatches`
+  - `twse-daytrade-dashboard`（18:08）：`https://api.github.com/repos/jaykao1115/twse-daytrade-dashboard/actions/workflows/sync-pulse-watchlist.yml/dispatches`
+  - `twse-postmarket-brief` 每週檢討（週六 05:35）：`https://api.github.com/repos/jaykao1115/twse-postmarket-brief/actions/workflows/weekly-review.yml/dispatches`
 - Headers：
   - `Authorization: Bearer <您的 GITHUB_PAT>`
   - `Accept: application/vnd.github+json`
@@ -101,6 +109,7 @@ npx wrangler deploy
   - `twse-postmarket-brief`（17:41）：`{"ref":"main","inputs":{"skip_if_exists":"true"}}`
   - `twse-pulse`（07:48 / 17:48）：`{"ref":"main","inputs":{"session":"premarket","dry_run":"false","skip_if_exists":"true"}}`（盤後改為 `"postmarket"`）
   - `twse-daytrade-dashboard`（18:08）：`{"ref":"main","inputs":{"skip_if_exists":"true"}}`
+  - `twse-postmarket-brief` 每週檢討（週六 05:35）：`{"ref":"main","inputs":{"mode":"propose","skip_if_exists":"true"}}`
 
 > **不會重複推播**：4 個 repo 的全部排程 workflow 皆已加上 `concurrency` 序列化與同日去重守衛（`schedule` 或 `skip_if_exists=true` 時皆會檢查最新 `origin/main` 歸檔）；只要 Cloudflare Worker 準點完成，晚 5～6 分鐘觸發的 GitHub 備援排程就會自動略過；萬一外部排程失效，GitHub 備援排程仍會自動補跑。
 

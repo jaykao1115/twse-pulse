@@ -78,14 +78,14 @@ jobs:
           elif [ "$EVENT_SCHEDULE" = "53 9 * * 1-5" ] || [ "$EVENT_SCHEDULE" = "48 9 * * 1-5" ]; then
             SESSION="postmarket"
           else
-            if [ "$HOUR" -lt 13 ]; then
+            if [ "$HOUR" -lt 14 ]; then
               SESSION="premarket"
             else
               SESSION="postmarket"
             fi
           fi
 
-          if [ "$SESSION" = "postmarket" ] && [ "$HOUR" -lt 12 ]; then
+          if [ "$SESSION" = "postmarket" ] && [ "$HOUR" -lt 14 ]; then
             TARGET_DATE=$(date -d 'yesterday' +%Y-%m-%d)
             echo "偵測到盤後排程跨午夜延遲（HOUR=${HOUR}），目標交易日修正為昨日 ${TARGET_DATE}。"
           else
@@ -114,9 +114,16 @@ jobs:
             exit 0
           fi
 
-          git fetch origin main --depth=1 2>/dev/null || true
+          git fetch origin +refs/heads/main:refs/remotes/origin/main --depth=1 2>/dev/null || true
           HIST_REL="public/data/history/${TARGET_DATE}_${SESSION}.json"
-          if git cat-file -e "origin/main:${HIST_REL}" 2>/dev/null || [ -f "${HIST_REL}" ]; then
+          if git rev-parse --verify origin/main >/dev/null 2>&1; then
+            HIST_EXISTS=$(git cat-file -e "origin/main:${HIST_REL}" 2>/dev/null && echo "true" || echo "false")
+          elif [ -f "${HIST_REL}" ]; then
+            HIST_EXISTS="true"
+          else
+            HIST_EXISTS="false"
+          fi
+          if [ "$HIST_EXISTS" = "true" ]; then
             echo "今日 ${TARGET_DATE} (${SESSION}) 快照已歸檔（${HIST_REL}），自動略過重複執行與推播。"
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
@@ -128,36 +135,80 @@ jobs:
           from pathlib import Path
 
           target_date, session = sys.argv[1], sys.argv[2]
-          meta = None
-          try:
-              raw = subprocess.check_output(
-                  ["git", "show", "origin/main:public/data/meta.json"],
+
+          def parse_meta_date(raw_val):
+              s = str(raw_val or "").strip()
+              if not s or s in ("--", "-", "N/A"):
+                  return None
+              m = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})$", s)
+              if m:
+                  try:
+                      return date(int(m.group(1)), int(m.group(2)), int(m.group(3))).isoformat()
+                  except ValueError:
+                      return None
+              m = re.match(r"^(\d{4})(\d{2})(\d{2})$", s)
+              if m:
+                  try:
+                      return date(int(m.group(1)), int(m.group(2)), int(m.group(3))).isoformat()
+                  except ValueError:
+                      return None
+              m = re.match(r"^(\d{2,3})[/-](\d{1,2})[/-](\d{1,2})$", s)
+              if m:
+                  try:
+                      return date(int(m.group(1)) + 1911, int(m.group(2)), int(m.group(3))).isoformat()
+                  except ValueError:
+                      return None
+              return None
+
+          has_origin_main = (
+              subprocess.run(
+                  ["git", "rev-parse", "--verify", "origin/main"],
+                  stdout=subprocess.DEVNULL,
                   stderr=subprocess.DEVNULL,
-                  text=True,
-              )
-              meta = json.loads(raw)
-          except Exception:
+              ).returncode
+              == 0
+          )
+          raw = None
+          if has_origin_main:
+              try:
+                  raw = subprocess.check_output(
+                      ["git", "show", "origin/main:public/data/meta.json"],
+                      stderr=subprocess.DEVNULL,
+                      text=True,
+                  )
+              except Exception:
+                  raw = None
+          else:
               p = Path("public/data/meta.json")
               if p.exists():
-                  meta = json.loads(p.read_text(encoding="utf-8"))
+                  try:
+                      raw = p.read_text(encoding="utf-8")
+                  except Exception:
+                      raw = None
+
+          meta = None
+          if raw:
+              try:
+                  meta = json.loads(raw)
+              except Exception:
+                  meta = None
 
           if not isinstance(meta, dict) or meta.get("session") != session:
               print("false")
               raise SystemExit(0)
 
-          updated = str(meta.get("updated_at_taipei") or "")
-          if updated.startswith(target_date):
-              print("true")
-              raise SystemExit(0)
-
-          if session == "postmarket":
-              td = str(meta.get("trade_date") or "").strip()
-              m = re.match(r"^(\d{2,3})/(\d{1,2})/(\d{1,2})$", td)
-              if m:
-                  iso = date(int(m.group(1)) + 1911, int(m.group(2)), int(m.group(3))).isoformat()
-                  if iso == target_date:
-                      print("true")
-                      raise SystemExit(0)
+          if session == "premarket":
+              updated = str(meta.get("updated_at_taipei") or "")
+              if updated.startswith(target_date):
+                  print("true")
+                  raise SystemExit(0)
+          elif session == "postmarket":
+              # postmarket 僅比對交易日（trade_date，備援 t86_date），絕不以 updated_at_taipei
+              # 判定同日已完成，避免前日跨午夜補跑或盤中 push 誤略過當日收盤同步。
+              meta_date = parse_meta_date(meta.get("trade_date")) or parse_meta_date(meta.get("t86_date"))
+              if meta_date == target_date:
+                  print("true")
+                  raise SystemExit(0)
           print("false")
           PY
           )
